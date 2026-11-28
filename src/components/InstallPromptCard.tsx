@@ -28,9 +28,12 @@ export default function InstallPromptCard() {
       window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true;
 
-    if (isStandalone || localStorage.getItem('pwa_installed') === 'true') {
+    if (isStandalone) {
       return;
     }
+
+    // Clear any stale installed flag so uninstalled users see the card again in Chrome
+    localStorage.removeItem('pwa_installed');
 
     // Don't show again if dismissed in this session
     if (sessionStorage.getItem('install_card_dismissed') === 'true') {
@@ -47,7 +50,6 @@ export default function InstallPromptCard() {
     };
 
     const handleAppInstalled = () => {
-      localStorage.setItem('pwa_installed', 'true');
       setShowCard(false);
       setDeferredPrompt(null);
     };
@@ -74,7 +76,6 @@ export default function InstallPromptCard() {
         await deferredPrompt.prompt();
         const choice = await deferredPrompt.userChoice;
         if (choice.outcome === 'accepted') {
-          localStorage.setItem('pwa_installed', 'true');
           setShowCard(false);
         } else {
           sessionStorage.setItem('install_card_dismissed', 'true');

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
-import { Globe, Menu, X, Sun, Moon, User, Download, Share, Check, LogOut } from 'lucide-react';
+import { Globe, Menu, X, Sun, Moon, User, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '@/context/ThemeContext';
@@ -18,108 +18,6 @@ export default function Header() {
   };
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
-  const [showInstallBtn, setShowInstallBtn] = useState(false);
-  const [showModal, setShowModal] = useState(false);
-  const [platform, setPlatform] = useState<'ios' | 'other'>('other');
-
-  // Installation animation states
-  const [isInstalling, setIsInstalling] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [showSuccessToast, setShowSuccessToast] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      // Check if we just completed installation (for PWA window launch handoff)
-      const justInstalled = localStorage.getItem('pwa_just_installed');
-      if (justInstalled === 'true') {
-        localStorage.removeItem('pwa_just_installed');
-        setShowSuccessToast(true);
-        setTimeout(() => {
-          setShowSuccessToast(false);
-        }, 4000);
-      }
-
-      // 1. Check if already installed / running in standalone mode
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || 
-                           (window.navigator as any).standalone === true;
-      
-      if (isStandalone) {
-        setShowInstallBtn(false);
-        return;
-      } else {
-        // Show by default on mount if not standalone
-        setShowInstallBtn(true);
-      }
-
-      // 2. Handler for beforeinstallprompt event
-      const handleBeforeInstallPrompt = (e: Event) => {
-        e.preventDefault();
-        setDeferredPrompt(e);
-        setShowInstallBtn(true);
-      };
-
-      // 3. Handler for appinstalled event
-      const handleAppInstalled = () => {
-        setDeferredPrompt(null);
-        setShowInstallBtn(false);
-        console.log('Vinayak Tuition PWA installed successfully');
-        
-        // Store flag for standalone app first-load success toast
-        localStorage.setItem('pwa_just_installed', 'true');
-        
-        setShowSuccessToast(true);
-        setTimeout(() => {
-          setShowSuccessToast(false);
-        }, 4000);
-      };
-
-      window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-      window.addEventListener('appinstalled', handleAppInstalled);
-
-      // 4. Platform check for custom guide (supports ?platform=ios override for testing)
-      const isIOS = (/iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream) ||
-                    window.location.search.includes('platform=ios');
-      setPlatform(isIOS ? 'ios' : 'other');
-
-      return () => {
-        window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-        window.removeEventListener('appinstalled', handleAppInstalled);
-      };
-    }
-  }, []);
-
-  const handleInstallClick = async () => {
-    if (platform === 'ios') {
-      // iPhone/iOS: show guide modal directly (unchanged!)
-      setShowModal(true);
-    } else {
-      // Android / Desktop: prompt native install via beforeinstallprompt
-      if (deferredPrompt) {
-        try {
-          deferredPrompt.prompt();
-          const { outcome } = await deferredPrompt.userChoice;
-          console.log(`PWA prompt outcome: ${outcome}`);
-          
-          if (outcome === 'accepted') {
-            setDeferredPrompt(null);
-            setShowInstallBtn(false);
-            localStorage.setItem('pwa_just_installed', 'true');
-            setShowSuccessToast(true);
-            setTimeout(() => {
-              setShowSuccessToast(false);
-            }, 4000);
-          }
-        } catch (err) {
-          console.error('Error invoking PWA install prompt:', err);
-          setShowModal(true);
-        }
-      } else {
-        // Fallback: If native prompt is not available, show manual browser instruction modal
-        setShowModal(true);
-      }
-    }
-  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -200,48 +98,6 @@ export default function Header() {
             </button>
           </div>
 
-          {/* Install App Button for Desktop */}
-          {showInstallBtn && (
-            <div className="relative w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center">
-              {isInstalling && (
-                <svg className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none z-10" viewBox="0 0 100 100">
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="44"
-                    stroke="rgba(59, 130, 246, 0.15)"
-                    strokeWidth="6"
-                    fill="transparent"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="44"
-                    stroke="#3B82F6"
-                    strokeWidth="8"
-                    fill="transparent"
-                    strokeDasharray="276"
-                    strokeDashoffset={276 - (276 * progress) / 100}
-                    strokeLinecap="round"
-                    className="transition-all duration-75 ease-out"
-                  />
-                </svg>
-              )}
-              <button
-                onClick={handleInstallClick}
-                disabled={isInstalling}
-                className="w-full h-full rounded-full bg-[#3B82F6] hover:bg-[#2563EB] text-white transition-colors focus:outline-none flex items-center justify-center shadow-sm disabled:opacity-100"
-                aria-label="Install App"
-              >
-                {isInstalling ? (
-                  <span className="text-[10px] font-black text-white">{progress}%</span>
-                ) : (
-                  <Download className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-          )}
-
           {user ? (
             <div className="flex items-center space-x-2">
               <Link
@@ -298,48 +154,6 @@ export default function Header() {
               <span>{language === 'EN' ? 'GJ' : 'EN'}</span>
             </button>
           </div>
-
-          {/* Install App Button for Mobile */}
-          {showInstallBtn && (
-            <div className="relative w-8 h-8 flex items-center justify-center">
-              {isInstalling && (
-                <svg className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none z-10" viewBox="0 0 100 100">
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="44"
-                    stroke="rgba(59, 130, 246, 0.15)"
-                    strokeWidth="6"
-                    fill="transparent"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="44"
-                    stroke="#3B82F6"
-                    strokeWidth="8"
-                    fill="transparent"
-                    strokeDasharray="276"
-                    strokeDashoffset={276 - (276 * progress) / 100}
-                    strokeLinecap="round"
-                    className="transition-all duration-75 ease-out"
-                  />
-                </svg>
-              )}
-              <button
-                onClick={handleInstallClick}
-                disabled={isInstalling}
-                className="w-full h-full rounded-full bg-[#3B82F6] hover:bg-[#2563EB] text-white transition-colors focus:outline-none flex items-center justify-center shadow-sm disabled:opacity-100"
-                aria-label="Install App"
-              >
-                {isInstalling ? (
-                  <span className="text-[10px] font-black text-white">{progress}%</span>
-                ) : (
-                  <Download className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-          )}
 
           {user ? (
             <Link 
@@ -490,133 +304,6 @@ export default function Header() {
               </div>
             </motion.div>
           </>
-        )}
-      </AnimatePresence>
-
-      {/* iOS/Unsupported Installation Instructions Modal */}
-      <AnimatePresence>
-        {showModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            {/* Backdrop Overlay */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setShowModal(false)}
-              className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
-            />
-
-            {/* Modal Card */}
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              transition={{ type: 'spring', duration: 0.3 }}
-              className="w-full max-w-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-2xl relative overflow-hidden z-10"
-            >
-              <div className="absolute top-0 right-0 w-24 h-24 bg-[#3B82F6]/10 rounded-full blur-2xl pointer-events-none"></div>
-
-              <div className="text-center space-y-4">
-                {/* Icon */}
-                <div className="w-12 h-12 bg-[#3B82F6]/10 text-[#3B82F6] rounded-full flex items-center justify-center mx-auto border border-[#3B82F6]/20">
-                  <Download className="w-5 h-5" />
-                </div>
-
-                <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                  {language === 'EN' ? 'Install Vinayak Tuition' : 'વિનાયક ટ્યુશન ડાઉનલોડ કરો'}
-                </h3>
-
-                <p className="text-xs text-slate-500 dark:text-slate-405 font-medium leading-relaxed">
-                  {language === 'EN' 
-                    ? 'Add this application to your home screen for quick access and offline features.'
-                    : 'ઝડપી ઍક્સેસ અને ઑફલાઇન વિશેષતાઓ માટે આ એપ્લિકેશનને તમારા હોમ સ્ક્રીન પર ઉમેરો.'}
-                </p>
-
-                {/* Step instructions */}
-                <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-150 dark:border-slate-900 rounded-2xl p-4 text-left space-y-3">
-                  {platform === 'ios' ? (
-                    <>
-                      <div className="flex items-start space-x-3 text-xs font-semibold text-slate-700 dark:text-slate-350">
-                        <div className="flex items-center justify-center w-5 h-5 rounded-full bg-[#3B82F6] text-white text-[10px] font-black shrink-0 mt-0.5">
-                          1
-                        </div>
-                        <p className="leading-5">
-                          {language === 'EN' 
-                            ? 'Tap the Share button at the bottom of Safari.' 
-                            : 'સફારી બ્રાઉઝરના તળિયે આપેલ શેર આઇકોન પર ટેપ કરો.'}
-                          <span className="inline-flex items-center align-middle ml-1.5 p-1 bg-white dark:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded shadow-sm text-slate-550 dark:text-slate-400">
-                            <Share className="w-3.5 h-3.5" />
-                          </span>
-                        </p>
-                      </div>
-
-                      <div className="flex items-start space-x-3 text-xs font-semibold text-slate-700 dark:text-slate-355">
-                        <div className="flex items-center justify-center w-5 h-5 rounded-full bg-[#3B82F6] text-white text-[10px] font-black shrink-0 mt-0.5">
-                          2
-                        </div>
-                        <p className="leading-5">
-                          {language === 'EN' 
-                            ? 'Scroll down and select "Add to Home Screen".' 
-                            : 'નીચે સ્ક્રોલ કરો અને "Add to Home Screen" પસંદ કરો.'}
-                        </p>
-                      </div>
-
-                      <div className="flex items-start space-x-3 text-xs font-semibold text-slate-700 dark:text-slate-355">
-                        <div className="flex items-center justify-center w-5 h-5 rounded-full bg-[#3B82F6] text-white text-[10px] font-black shrink-0 mt-0.5">
-                          3
-                        </div>
-                        <p className="leading-5">
-                          {language === 'EN' 
-                            ? 'Tap "Add" in the top-right corner to complete.' 
-                            : 'પૂર્ણ કરવા માટે ઉપર જમણા ખૂણામાં "Add" પર ટેપ કરો.'}
-                        </p>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="flex items-start space-x-3 text-xs font-semibold text-slate-700 dark:text-slate-355">
-                        <div className="flex items-center justify-center w-5 h-5 rounded-full bg-[#3B82F6] text-white text-[10px] font-black shrink-0 mt-0.5">
-                          A
-                        </div>
-                        <div className="leading-5">
-                          <strong className="text-slate-900 dark:text-white">{language === 'EN' ? 'On Mobile:' : 'મોબાઇલ પર:'}</strong>
-                          <p className="mt-0.5 text-slate-500 dark:text-slate-400">
-                            {language === 'EN' 
-                              ? 'Tap the browser menu icon (3 dots) and select "Install app" or "Add to Home screen".'
-                              : 'બ્રાઉઝર મેનૂ આઇકોન (3 બિંદુઓ) પર ટેપ કરો અને "Install app" અથવા "Add to Home screen" પસંદ કરો.'}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start space-x-3 text-xs font-semibold text-slate-700 dark:text-slate-355">
-                        <div className="flex items-center justify-center w-5 h-5 rounded-full bg-[#3B82F6] text-white text-[10px] font-black shrink-0 mt-0.5">
-                          B
-                        </div>
-                        <div className="leading-5">
-                          <strong className="text-slate-900 dark:text-white">{language === 'EN' ? 'On Desktop:' : 'ડેસ્કટોપ પર:'}</strong>
-                          <p className="mt-0.5 text-slate-500 dark:text-slate-400">
-                            {language === 'EN' 
-                              ? 'Click the install icon (monitor with down arrow) inside the browser address bar at the top-right.'
-                              : 'જમણી બાજુએ બ્રાઉઝર સરનામાં બારની અંદર ઇન્સ્ટોલ આઇકોન (મોનિટર અને ડાઉન એરો) પર ક્લિક કરો.'}
-                          </p>
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowModal(false)}
-                    className="w-full py-2.5 bg-[#3B82F6] hover:bg-[#2563EB] text-white text-xs font-bold rounded-xl shadow-md transition-all active:scale-[0.98] outline-none"
-                  >
-                    {language === 'EN' ? 'Got It' : 'સમજાઈ ગયું'}
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          </div>
         )}
       </AnimatePresence>
     </>
