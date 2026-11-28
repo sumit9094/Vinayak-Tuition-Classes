@@ -43,10 +43,11 @@ async function seedAdmin() {
     const hashedPassword = await bcrypt.hash(ADMIN_PASSWORD, 10);
 
     if (adminUser) {
-      console.log('Admin exists. Updating password...');
+      console.log('Admin exists. Updating email and password...');
+      adminUser.email = ADMIN_EMAIL.toLowerCase().trim();
       adminUser.password = hashedPassword;
       await adminUser.save();
-      console.log('Admin password updated successfully!');
+      console.log('Admin email and password updated successfully!');
     } else {
       console.log('Creating Admin user...');
       const newAdmin = new User({

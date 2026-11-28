@@ -69,7 +69,7 @@ export async function POST(req: Request) {
     });
 
     // 5. Generate Reset Link
-    const appUrl = process.env.APP_URL || 'http://localhost:3000';
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || 'http://localhost:3000';
     const resetLink = `${appUrl}/reset-password?token=${token}&type=${userType}`;
 
     // 6. Send email via Resend (or log to console if no API Key is set)

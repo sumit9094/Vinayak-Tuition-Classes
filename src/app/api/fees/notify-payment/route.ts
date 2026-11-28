@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
     const pushBody = `${studentName} (Std. ${standard || 'N/A'}, ${branch || 'Tuition'}) claims payment of ₹${formattedAmount} for ${monthYear} — Transaction ID: ${cleanTxnId}. Please verify in your bank app.`;
 
     // 1. Find all admin staff members
-    const adminStaff = await User.find({ type: 'staff', role: 'admin' });
+    const adminStaff = await User.find({ role: 'admin' });
 
     // 2. Dispatch Web Push Notifications to all admins
     if (adminStaff.length > 0) {

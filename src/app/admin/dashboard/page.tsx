@@ -115,7 +115,7 @@ function AdminDashboardContent() {
   const searchParams = useSearchParams();
 
   const tabParam = searchParams.get('tab');
-  const validTabs = ['students', 'teachers', 'enquiries', 'reviews', 'attendance', 'marks', 'fees', 'gallery'];
+  const validTabs = ['students', 'teachers', 'enquiries', 'reviews', 'attendance', 'marks', 'fees', 'claims', 'gallery'];
   const initialTab = tabParam && validTabs.includes(tabParam.toLowerCase()) ? tabParam.toLowerCase() : null;
 
   const [activeTab, setActiveTab] = useState<string | null>(initialTab);
@@ -142,6 +142,7 @@ function AdminDashboardContent() {
     attendance: { labelEN: 'Attendance Logs', labelGJ: 'હાજરી', icon: Calendar, desc: 'Daily attendance progress tracking' },
     marks: { labelEN: 'Marks Reports', labelGJ: 'ગુણ પત્રક', icon: Award, desc: 'Student test scores and progress analytics' },
     fees: { labelEN: 'Fees Management', labelGJ: 'ફી વ્યવસ્થાપન', icon: DollarSign, desc: 'Tuition fees liabilities and payment history' },
+    claims: { labelEN: 'Payment Claims', labelGJ: 'ચુકવણી દાવાઓ', icon: FileText, desc: 'Student UPI payment claim approvals' },
     gallery: { labelEN: 'Gallery Photos', labelGJ: 'ગેલેરી ફોટો', icon: ImageIcon, desc: 'Public gallery photos and media assets' },
   };
 
@@ -151,6 +152,8 @@ function AdminDashboardContent() {
   const [reviewsPending, setReviewsPending] = useState<any[]>([]);
   const [reviewsApproved, setReviewsApproved] = useState<any[]>([]);
   const [fees, setFees] = useState<any[]>([]);
+  const [paymentClaims, setPaymentClaims] = useState<any[]>([]);
+  const [claimsLoading, setClaimsLoading] = useState<boolean>(false);
   const [selectedStudentForMarks, setSelectedStudentForMarks] = useState<any | null>(null);
 
   // Gallery Management states
@@ -177,6 +180,9 @@ function AdminDashboardContent() {
   useEffect(() => {
     if (activeTab === 'gallery') {
       fetchGalleryImages();
+    }
+    if (activeTab === 'claims') {
+      fetchPaymentClaims();
     }
   }, [activeTab]);
 
@@ -716,13 +722,55 @@ function AdminDashboardContent() {
     }
   };
 
+  // Fetch Payment Claims
+  const fetchPaymentClaims = async () => {
+    setClaimsLoading(true);
+    try {
+      const res = await fetch('/api/fees/claims');
+      if (res.ok) {
+        const data = await res.json();
+        setPaymentClaims(data.claims || []);
+      }
+    } catch (e) {
+      console.error('Fetch payment claims error:', e);
+    } finally {
+      setClaimsLoading(false);
+    }
+  };
+
+  const handleClaimAction = async (claimId: string, action: 'confirm' | 'reject') => {
+    try {
+      const res = await fetch(`/api/fees/claims/${claimId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showSuccess(data.message || `Claim ${action}ed successfully!`);
+        fetchPaymentClaims();
+        // Also refresh fees list
+        const feesRes = await fetch('/api/fees');
+        if (feesRes.ok) {
+          const feesData = await feesRes.json();
+          setFees(feesData.fees || []);
+        }
+      } else {
+        setErrorMsg(data.error || `Failed to ${action} claim.`);
+      }
+    } catch (e) {
+      console.error(e);
+      setErrorMsg('Network error. Failed to process claim.');
+    }
+  };
+
   // Deep-linking tab auto-selection from URL query parameter
   useEffect(() => {
     const tabParam = searchParams.get('tab');
     if (tabParam) {
       let target = tabParam.toLowerCase();
       if (target === 'admissions') target = 'enquiries';
-      const validTabs = ['students', 'teachers', 'enquiries', 'reviews', 'attendance', 'marks', 'fees', 'gallery'];
+      const validTabs = ['students', 'teachers', 'enquiries', 'reviews', 'attendance', 'marks', 'fees', 'claims', 'gallery'];
       if (validTabs.includes(target)) {
         setActiveTab(target as any);
       }
@@ -2530,6 +2578,124 @@ function AdminDashboardContent() {
         )}
 
 
+        {/* Payment Claims Tab */}
+        {activeTab === 'claims' && (
+          <div className="glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-6 shadow-sm">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-base font-black text-left text-slate-900 dark:text-white flex items-center">
+                <FileText className="w-5 h-5 text-[#8B5CF6] mr-2" />
+                Student Payment Claims
+              </h3>
+              <button
+                onClick={fetchPaymentClaims}
+                disabled={claimsLoading}
+                className="px-3 py-1.5 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center space-x-1.5 cursor-pointer"
+              >
+                <RotateCw className={`w-3.5 h-3.5 ${claimsLoading ? 'animate-spin text-[#8B5CF6]' : ''}`} />
+                <span>Refresh</span>
+              </button>
+            </div>
+
+            {claimsLoading ? (
+              <div className="py-16 flex justify-center items-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
+              </div>
+            ) : paymentClaims.length === 0 ? (
+              <EmptyState icon={FileText} title="No payment claims yet." subtitle="Student UPI payment claims will appear here for approval." />
+            ) : (
+              <div className="space-y-4">
+                {/* Pending Claims */}
+                {paymentClaims.filter((c: any) => c.status === 'pending').length > 0 && (
+                  <div>
+                    <h4 className="text-xs font-black uppercase text-amber-600 dark:text-amber-400 tracking-wider mb-3 flex items-center">
+                      <AlertCircle className="w-3.5 h-3.5 mr-1.5" />
+                      Pending Approval ({paymentClaims.filter((c: any) => c.status === 'pending').length})
+                    </h4>
+                    <div className="space-y-3">
+                      {paymentClaims.filter((c: any) => c.status === 'pending').map((claim: any) => (
+                        <div key={claim._id} className="p-4 rounded-2xl border border-amber-200 dark:border-amber-900/40 bg-amber-50/40 dark:bg-amber-950/10">
+                          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                            <div className="space-y-1 text-left flex-grow">
+                              <p className="text-sm font-black text-slate-900 dark:text-white">
+                                {claim.studentId?.name || 'Unknown Student'}
+                              </p>
+                              <p className="text-xs font-semibold text-slate-500">
+                                Std. {claim.studentId?.standard} | {claim.studentId?.branch}
+                              </p>
+                              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-slate-600 dark:text-slate-400 mt-2">
+                                <span>Month: <strong className="text-slate-800 dark:text-slate-200">{formatMonthLabel(claim.monthYear)}</strong></span>
+                                <span>Amount: <strong className="text-emerald-600">₹{claim.amount?.toLocaleString()}</strong></span>
+                                <span>UTR: <strong className="font-mono text-slate-700 dark:text-slate-300">{claim.transactionId}</strong></span>
+                              </div>
+                              <p className="text-[10px] text-slate-400 mt-1">
+                                Submitted: {new Date(claim.claimedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+                              </p>
+                              {claim.screenshotUrl && (
+                                <a
+                                  href={claim.screenshotUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center text-[11px] font-bold text-[#8B5CF6] hover:underline mt-1"
+                                >
+                                  View Screenshot →
+                                </a>
+                              )}
+                            </div>
+                            <div className="flex gap-2 shrink-0">
+                              <button
+                                onClick={() => handleClaimAction(claim._id, 'confirm')}
+                                className="px-4 py-2 rounded-xl text-xs font-black bg-emerald-500 text-white hover:bg-emerald-600 transition-all shadow-sm cursor-pointer flex items-center space-x-1.5"
+                              >
+                                <CheckCircle2 className="w-4 h-4" />
+                                <span>Confirm</span>
+                              </button>
+                              <button
+                                onClick={() => handleClaimAction(claim._id, 'reject')}
+                                className="px-4 py-2 rounded-xl text-xs font-black bg-red-500 text-white hover:bg-red-600 transition-all shadow-sm cursor-pointer flex items-center space-x-1.5"
+                              >
+                                <X className="w-4 h-4" />
+                                <span>Reject</span>
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Resolved Claims */}
+                {paymentClaims.filter((c: any) => c.status !== 'pending').length > 0 && (
+                  <div className="mt-6">
+                    <h4 className="text-xs font-black uppercase text-slate-400 tracking-wider mb-3">
+                      Recently Resolved ({paymentClaims.filter((c: any) => c.status !== 'pending').length})
+                    </h4>
+                    <div className="space-y-2">
+                      {paymentClaims.filter((c: any) => c.status !== 'pending').slice(0, 10).map((claim: any) => (
+                        <div key={claim._id} className={`p-3 rounded-xl border text-xs font-semibold flex items-center justify-between ${
+                          claim.status === 'confirmed'
+                            ? 'border-emerald-200 dark:border-emerald-900/30 bg-emerald-50/30 dark:bg-emerald-950/10 text-emerald-700 dark:text-emerald-400'
+                            : 'border-red-200 dark:border-red-900/30 bg-red-50/30 dark:bg-red-950/10 text-red-600 dark:text-red-400'
+                        }`}>
+                          <span>
+                            <strong>{claim.studentId?.name}</strong> — {formatMonthLabel(claim.monthYear)} — ₹{claim.amount?.toLocaleString()} — UTR: {claim.transactionId}
+                          </span>
+                          <span className={`ml-3 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                            claim.status === 'confirmed' ? 'bg-emerald-500/10 text-emerald-600' : 'bg-red-500/10 text-red-500'
+                          }`}>
+                            {claim.status}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+
       {/* Student Fees Detail Modal */}
       <AnimatePresence>
         {selectedStudentId && studentDetails && (
@@ -2793,8 +2959,10 @@ function AdminDashboardContent() {
 
                   const unreviewedEnquiriesCount = enquiries.filter((e: any) => !e.reviewed).length;
                   const pendingReviewsCount = reviewsPending.length;
+                  const pendingClaimsCount = paymentClaims.filter((c: any) => c.status === 'pending').length;
                   const showEnquiriesBadge = key === 'enquiries' && unreviewedEnquiriesCount > 0;
                   const showReviewsBadge = key === 'reviews' && pendingReviewsCount > 0;
+                  const showClaimsBadge = key === 'claims' && pendingClaimsCount > 0;
 
                   return (
                     <button
@@ -2836,6 +3004,11 @@ function AdminDashboardContent() {
                         {showReviewsBadge && (
                           <span className="w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-[10px] font-black leading-none shadow-sm">
                             {pendingReviewsCount}
+                          </span>
+                        )}
+                        {showClaimsBadge && (
+                          <span className="w-5 h-5 bg-amber-500 text-white rounded-full flex items-center justify-center text-[10px] font-black leading-none shadow-sm">
+                            {pendingClaimsCount}
                           </span>
                         )}
                         <ChevronRight className={`w-4 h-4 transition-transform group-hover:translate-x-1 ${isActive ? 'text-white' : 'text-slate-400'}`} />

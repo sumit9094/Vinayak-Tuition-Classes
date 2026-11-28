@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import mongoose from 'mongoose';
+import { getSession } from '@/lib/auth';
 import { connectDB } from '@/lib/mongodb';
 import PaymentClaim from '@/models/PaymentClaim';
 import FeePayment from '@/models/FeePayment';
@@ -17,6 +18,11 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const session = await getSession();
+    if (!session || session.role !== 'admin') {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+    }
+
     await connectDB();
     const { id } = await params;
     const body = await req.json();
