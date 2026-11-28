@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import FloatingWhatsApp from '@/components/ui/FloatingWhatsApp';
+import InstallPromptCard from '@/components/InstallPromptCard';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function LayoutWrapper({ children }: { children: React.ReactNode }) {
@@ -36,6 +37,7 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
         </AnimatePresence>
       </main>
       {!isAuthOrDashboard && <FloatingWhatsApp />}
+      <InstallPromptCard />
       {!isAuthOrDashboard && <Footer />}
     </>
   );
