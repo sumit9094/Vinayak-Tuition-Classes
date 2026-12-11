@@ -17,8 +17,8 @@ export default function AuthCard({ children, title }: AuthCardProps) {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <div className="min-h-[100dvh] w-full flex flex-col justify-center items-center py-4 px-4 bg-slate-50 text-slate-900 dark:bg-darkObsidian dark:text-white transition-colors duration-300">
-      <div className="w-full max-w-md space-y-4">
+    <div className="min-h-screen w-full flex flex-col justify-center items-center py-8 px-4 bg-slate-50 text-slate-900 dark:bg-darkObsidian dark:text-white transition-colors duration-300">
+      <div className="w-full max-w-md space-y-6">
         {/* Top Bar: strictly 3 elements (Back, EN/GJ, Theme) */}
         <div className="flex items-center justify-between gap-2">
           <Link
