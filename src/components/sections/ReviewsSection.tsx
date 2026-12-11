@@ -152,85 +152,97 @@ export default function ReviewsSection({ initialReviews }: { initialReviews?: Te
   }
 
   return (
-    <section id="reviews" className="py-10 bg-slate-50 dark:bg-darkObsidian border-t border-slate-200 dark:border-slate-800">
-      <div className="max-w-3xl mx-auto px-4 space-y-4">
-        <SectionHeading title="Student Reviews" />
+    <section id="reviews" className="py-16 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800">
+      <div className="max-w-3xl mx-auto px-4 space-y-8">
+        <SectionHeading title="Student Feedback" subtitle="What our students and parents say" />
 
         {loading ? (
           <ListSkeleton count={1} />
-        ) : testimonials.length > 0 && (
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-full bg-[#8B5CF6] text-white font-bold text-sm flex items-center justify-center shrink-0">
+        ) : testimonials.length === 0 ? (
+          <div className="text-center py-12 text-slate-500 text-sm border border-dashed border-slate-200 dark:border-slate-800 rounded-2xl">
+            Be the first to share your experience!
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6 space-y-4">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 rounded-full bg-[#8B5CF6] text-white font-bold text-lg flex items-center justify-center shrink-0">
                   {testimonials[currentIndex].initial}
                 </div>
-                <div className="min-w-0">
-                  <h3 className="font-bold text-sm text-slate-900 dark:text-white truncate">
+                <div>
+                  <h3 className="font-bold text-base text-slate-900 dark:text-white">
                     {testimonials[currentIndex].name}
                   </h3>
-                  <div className="flex items-center gap-1.5">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-3.5 h-3.5 ${
-                          i < testimonials[currentIndex].rating
-                            ? 'text-[#fbbc04] fill-[#fbbc04]'
-                            : 'text-slate-300 dark:text-slate-700'
-                        }`}
-                      />
-                    ))}
+                  <div className="flex items-center gap-2 mt-1">
+                    <div className="flex">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={`w-4 h-4 ${
+                            i < testimonials[currentIndex].rating
+                              ? 'text-[#fbbc04] fill-[#fbbc04]'
+                              : 'text-slate-300 dark:text-slate-700'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-xs text-slate-500">{testimonials[currentIndex].time}</span>
                   </div>
                 </div>
               </div>
 
-              {testimonials.length > 1 && (
-                <div className="flex items-center gap-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={prevSlide}
-                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-[#8B5CF6]"
-                    aria-label="Previous review"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={nextSlide}
-                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-[#8B5CF6]"
-                    aria-label="Next review"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              )}
+              <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+                &ldquo;{testimonials[currentIndex].review}&rdquo;
+              </p>
             </div>
 
-            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-              &ldquo;{testimonials[currentIndex].review}&rdquo;
-            </p>
+            {testimonials.length > 1 && (
+              <div className="flex justify-center items-center gap-4">
+                <button
+                  type="button"
+                  onClick={prevSlide}
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-[#8B5CF6]"
+                  aria-label="Previous review"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <span className="text-xs font-bold text-slate-500">
+                  {currentIndex + 1} / {testimonials.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={nextSlide}
+                  className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-[#8B5CF6]"
+                  aria-label="Next review"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+              </div>
+            )}
           </div>
         )}
 
-        {/* Merged single action row */}
-        <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
+        {/* Single primary action + subtle secondary link */}
+        <div className="text-center space-y-4 pt-4">
           <button
             type="button"
             onClick={() => setIsModalOpen(true)}
-            className="min-h-[44px] px-5 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white font-bold text-xs inline-flex items-center gap-2 transition-colors"
+            className="min-h-[48px] px-6 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors"
           >
             <MessageSquare className="w-4 h-4" />
             <span>Write a Review</span>
           </button>
-          <a
-            href="https://maps.app.goo.gl/8mbaXz4kcm9KJocp6"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[44px] px-3 inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-[#8B5CF6]"
-          >
-            <span>Google Reviews</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+          <div>
+            <a
+              href="https://maps.app.goo.gl/8mbaXz4kcm9KJocp6"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#8B5CF6] py-2"
+            >
+              <span>Review on Google</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
         </div>
       </div>
 
