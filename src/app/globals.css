@@ -45,11 +45,11 @@
   }
 
   .text-glow {
-    text-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+    text-shadow: 0 0 20px rgba(15, 139, 253, 0.4);
   }
   
   .text-glow-blue {
-    text-shadow: 0 0 20px rgba(167, 139, 250, 0.5);
+    text-shadow: 0 0 20px rgba(0, 210, 255, 0.5);
   }
 }
 
@@ -66,5 +66,5 @@
   border: 1px solid rgba(255, 255, 255, 0.05);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #8B5CF6;
+  background: #0f8bfd;
 }

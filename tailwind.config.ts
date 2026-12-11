@@ -10,15 +10,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        brandBlue: "#8B5CF6",
-        skyBlue: "#ede9fe",
-        lightCyan: "#ddd6fe",
-        softOrange: "#fdba74",
+        brandBlue: "#0F8BFD",   // Dodger blue (Apna College Primary)
+        skyBlue: "#e0f2fe",     // Soft sky blue background
+        lightCyan: "#cffafe",   // Soft cyan
+        softOrange: "#fdba74",  // Soft orange highlights
         pureWhite: "#ffffff",
         darkObsidian: "#090a0f",
         darkCard: "#0f131f",
-        accentViolet: "#8B5CF6",
-        accentCyan: "#a78bfa",
+        accentViolet: "#0F8BFD", // Map violet elements to Dodger Blue
+        accentCyan: "#00d2ff",   // Map cyan elements to vibrant electric cyan
       },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",

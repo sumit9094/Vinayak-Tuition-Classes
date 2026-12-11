@@ -10,7 +10,6 @@ import AuthCard from '@/components/auth/AuthCard';
 import FormInput from '@/components/auth/FormInput';
 import PasswordInput from '@/components/auth/PasswordInput';
 import SubmitButton from '@/components/auth/SubmitButton';
-import { ListSkeleton } from '@/components/ui/Skeleton';
 
 function LoginFormContent() {
   const { t } = useLanguage();
@@ -201,7 +200,11 @@ export default function LoginPage() {
 
   return (
     <AuthCard title={t('authLoginTitle')} floatingHeader={true}>
-      <Suspense fallback={<ListSkeleton count={2} />}>
+      <Suspense fallback={
+        <div className="flex justify-center items-center py-10">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
+        </div>
+      }>
         <LoginFormContent />
       </Suspense>
     </AuthCard>

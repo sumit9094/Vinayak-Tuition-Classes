@@ -8,7 +8,6 @@ import { useLanguage } from '@/context/LanguageContext';
 import AuthCard from '@/components/auth/AuthCard';
 import PasswordInput from '@/components/auth/PasswordInput';
 import SubmitButton from '@/components/auth/SubmitButton';
-import { ListSkeleton } from '@/components/ui/Skeleton';
 
 function ResetPasswordFormContent() {
   const { language, t } = useLanguage();
@@ -196,7 +195,11 @@ export default function ResetPasswordPage() {
 
   return (
     <AuthCard title={t('authForgotPassword')}>
-      <Suspense fallback={<ListSkeleton count={2} />}>
+      <Suspense fallback={
+        <div className="flex justify-center items-center py-10">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
+        </div>
+      }>
         <ResetPasswordFormContent />
       </Suspense>
     </AuthCard>
