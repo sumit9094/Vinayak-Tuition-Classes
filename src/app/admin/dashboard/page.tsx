@@ -38,11 +38,16 @@ import {
   Image as ImageIcon,
   Upload,
   ChevronRight,
-  LogOut
+  LogOut,
+  Sun,
+  Moon,
+  Home
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SUBJECTS_BY_STANDARD } from '@/lib/constants';
 import SuccessOverlay from '@/components/ui/SuccessOverlay';
+import { useTheme } from '@/context/ThemeContext';
+import { ListSkeleton } from '@/components/ui/Skeleton';
 
 interface Student {
   _id: string;
@@ -112,6 +117,7 @@ function toTitleCase(str: string) {
 function AdminDashboardContent() {
   const { user, logout } = useAuth();
   const { language } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
   const searchParams = useSearchParams();
 
   const tabParam = searchParams.get('tab');
@@ -964,44 +970,29 @@ function AdminDashboardContent() {
 
   return (
     <div className="container mx-auto px-4 sm:px-6 py-10 max-w-6xl flex-grow flex flex-col justify-start">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4 text-left">
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-start gap-3">
-          <Link
-            href="/"
-            className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-500 hover:text-[#8B5CF6] dark:text-slate-400 dark:hover:text-white transition-all py-1.5 px-3 rounded-full bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer mb-1.5"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{language === 'GJ' ? 'હોમ પેજ' : 'Back to Home'}</span>
-          </Link>
-          <span className="text-[10px] font-black uppercase text-[#8B5CF6] tracking-[0.2em] bg-[#8B5CF6]/10 px-3 py-1 rounded-full border border-[#8B5CF6]/20">
-            Administrative Center
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-black mt-3 tracking-tight text-slate-900 dark:text-white">
-            Hello, {user?.name || 'Administrator'}!
+      {/* Clean Greeting & Single Action */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4 text-left">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white">
+            Hi, {user?.name || 'Admin'}
           </h1>
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-2">
-            Manage registrations, teachers accounts, daily attendance, and test records.
+          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            {activeTab !== null && SECTION_INFO[activeTab]
+              ? language === 'GJ'
+                ? SECTION_INFO[activeTab].labelGJ
+                : SECTION_INFO[activeTab].labelEN
+              : 'Admin Overview'}
           </p>
-        </motion.div>
+        </div>
 
-        {/* Action Controls */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-3">
-          <Link
-            href="/teacher/dashboard"
-            className="px-4 py-2 text-xs font-black bg-[#8B5CF6]/10 hover:bg-[#8B5CF6]/20 text-[#8B5CF6] border border-[#8B5CF6]/20 rounded-xl transition-all shadow-sm flex items-center"
-          >
-            Switch to Teacher Workspace
-          </Link>
-          <button
-            onClick={handleRefreshRecords}
-            disabled={isRefreshing || loading}
-            className="px-4 py-2 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-205 dark:border-slate-800 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm cursor-pointer text-slate-700 dark:text-slate-200 flex items-center space-x-1.5"
-          >
-            <RotateCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#8B5CF6]' : ''}`} />
-            <span>{isRefreshing ? 'Refreshing...' : 'Refresh Records'}</span>
-          </button>
-        </motion.div>
+        <button
+          onClick={handleRefreshRecords}
+          disabled={isRefreshing || loading}
+          className="min-h-[44px] px-4 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:border-[#8B5CF6] transition-colors text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 shrink-0"
+        >
+          <RotateCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#8B5CF6]' : ''}`} />
+          <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+        </button>
       </div>
 
       {/* Global Alerts */}
@@ -1176,59 +1167,70 @@ function AdminDashboardContent() {
             </h3>
 
             {loading ? (
-              <div className="py-16 flex justify-center items-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
-              </div>
+              <ListSkeleton count={4} />
             ) : filteredStudents.length === 0 ? (
               <EmptyState icon={Users} title="No student records found." subtitle="Students will appear here once they register." />
             ) : (
-              <div className="overflow-x-auto w-full">
-                <table className="min-w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
-                      <th className="py-3 px-4">Name</th>
-                      <th className="py-3 px-4">Branch Office</th>
-                      <th className="py-3 px-4">Standard</th>
-                      <th className="py-3 px-4">Phone</th>
-                      <th className="py-3 px-4 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
-                    {filteredStudents.map((st) => (
-                      <tr key={st._id} className="text-xs hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
-                        <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200">
-                          <div className="space-y-0.5 text-left">
-                            <span>{st.name}</span>
-                            {!st.email && (
-                              <span className="block text-[8px] uppercase tracking-wider text-amber-500 font-bold">
-                                Guest Admission Form
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="py-4 px-4 font-semibold text-slate-600 dark:text-slate-400">
-                          {st.branch || <span className="text-slate-400">-</span>}
-                        </td>
-                        <td className="py-4 px-4 font-semibold text-slate-600 dark:text-slate-400">
-                          Std. {st.standard}
-                        </td>
-                        <td className="py-4 px-4 font-bold text-slate-500 dark:text-slate-500">
-                          {st.phone || st.parentContact || 'N/A'}
-                        </td>
-                        <td className="py-4 px-4 text-right">
-                          <button
-                            onClick={() => handleDeleteStudent(st._id, st.name)}
-                            className="p-1.5 rounded-lg border border-red-200 dark:border-red-950/40 hover:bg-red-500/10 text-red-500 transition-colors cursor-pointer"
-                            title="Delete Student Account"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </td>
+              <>
+                {/* Mobile Stacked Cards */}
+                <div className="space-y-3 md:hidden">
+                  {filteredStudents.map((st) => (
+                    <div
+                      key={st._id}
+                      className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex items-center justify-between gap-4"
+                    >
+                      <div className="space-y-1 text-left min-w-0">
+                        <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{st.name}</p>
+                        <p className="text-xs text-slate-500 truncate">
+                          Std. {st.standard} • {st.branch || '-'}
+                        </p>
+                        <p className="text-xs text-slate-500">{st.phone || st.parentContact || 'N/A'}</p>
+                      </div>
+                      <button
+                        onClick={() => handleDeleteStudent(st._id, st.name)}
+                        className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-red-200 dark:border-red-900/50 text-red-500 hover:bg-red-500/10 shrink-0"
+                        title="Delete Student Account"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto w-full">
+                  <table className="min-w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
+                        <th className="py-3 px-4">Name</th>
+                        <th className="py-3 px-4">Branch Office</th>
+                        <th className="py-3 px-4">Standard</th>
+                        <th className="py-3 px-4">Phone</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
+                      {filteredStudents.map((st) => (
+                        <tr key={st._id} className="text-xs hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
+                          <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200">{st.name}</td>
+                          <td className="py-4 px-4 font-semibold text-slate-600 dark:text-slate-400">{st.branch || '-'}</td>
+                          <td className="py-4 px-4 font-semibold text-slate-600 dark:text-slate-400">Std. {st.standard}</td>
+                          <td className="py-4 px-4 font-bold text-slate-500">{st.phone || st.parentContact || 'N/A'}</td>
+                          <td className="py-4 px-4 text-right">
+                            <button
+                              onClick={() => handleDeleteStudent(st._id, st.name)}
+                              className="p-2 rounded-lg border border-red-200 dark:border-red-950/40 hover:bg-red-500/10 text-red-500 transition-colors cursor-pointer"
+                              title="Delete Student Account"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         )}
@@ -1244,71 +1246,93 @@ function AdminDashboardContent() {
               </h3>
 
               {loading ? (
-                <div className="py-16 flex justify-center items-center">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
-                </div>
+                <ListSkeleton count={3} />
               ) : filteredTeachers.length === 0 ? (
                 <EmptyState icon={Briefcase} title="No teachers registered." subtitle="Add faculty using the form below." />
               ) : (
-                <div className="overflow-x-auto w-full">
-                  <table className="min-w-full text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
-                        <th className="py-3 px-4">Teacher Name</th>
-                        <th className="py-3 px-4">Subject</th>
-                        <th className="py-3 px-4">Branches</th>
-                        <th className="py-3 px-4">Standards</th>
-                        <th className="py-3 px-4">Phone</th>
-                        <th className="py-3 px-4 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
-                      {filteredTeachers.map((tch) => (
-                        <tr key={tch._id} className="text-xs hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
-                          <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200 text-left">
-                            <div className="space-y-0.5">
-                              <span className="block">{tch.name}</span>
-                              <span className="block text-[10px] text-slate-400 font-semibold">{tch.email}</span>
-                            </div>
-                          </td>
-                          <td className="py-4 px-4 font-black text-[#8B5CF6]">
-                            {tch.subject}
-                          </td>
-                          <td className="py-4 px-4">
-                            <div className="flex flex-wrap gap-1">
-                              {tch.branches.map((br, idx) => (
-                                <span key={idx} className="bg-blue-500/10 text-blue-500 border border-blue-500/20 px-2 py-0.5 rounded text-[9px] font-black uppercase">
-                                  {br.split(' ')[1] || br}
-                                </span>
-                              ))}
-                            </div>
-                          </td>
-                          <td className="py-4 px-4">
-                            <div className="flex flex-wrap gap-1">
-                              {(tch.standards || []).map((std, idx) => (
-                                <span key={idx} className="bg-[#8B5CF6]/10 text-[#8B5CF6] border border-[#8B5CF6]/20 px-2 py-0.5 rounded text-[9px] font-black uppercase">
-                                  Std. {std}
-                                </span>
-                              ))}
-                            </div>
-                          </td>
-                          <td className="py-4 px-4 font-bold text-slate-500 dark:text-slate-500">
-                            {tch.phone}
-                          </td>
-                          <td className="py-4 px-4 text-right">
-                            <button
-                              onClick={() => handleDeleteTeacher(tch._id, tch.name)}
-                              className="p-1.5 rounded-lg border border-red-200 dark:border-red-950/40 hover:bg-red-500/10 text-red-500 transition-colors cursor-pointer"
-                              title="Delete Teacher Account"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </td>
+                <>
+                  {/* Mobile Stacked Cards */}
+                  <div className="space-y-3 md:hidden">
+                    {filteredTeachers.map((tch) => (
+                      <div
+                        key={tch._id}
+                        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex items-center justify-between gap-4"
+                      >
+                        <div className="space-y-1 text-left min-w-0">
+                          <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{tch.name}</p>
+                          <p className="text-xs font-semibold text-[#8B5CF6]">{tch.subject}</p>
+                          <p className="text-xs text-slate-500 truncate">
+                            Std. {(tch.standards || []).join(', ')} • {tch.phone}
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => handleDeleteTeacher(tch._id, tch.name)}
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-red-200 dark:border-red-900/50 text-red-500 hover:bg-red-500/10 shrink-0"
+                          title="Delete Teacher Account"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop Table */}
+                  <div className="hidden md:block overflow-x-auto w-full">
+                    <table className="min-w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
+                          <th className="py-3 px-4">Teacher Name</th>
+                          <th className="py-3 px-4">Subject</th>
+                          <th className="py-3 px-4">Branches</th>
+                          <th className="py-3 px-4">Standards</th>
+                          <th className="py-3 px-4">Phone</th>
+                          <th className="py-3 px-4 text-right">Actions</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
+                        {filteredTeachers.map((tch) => (
+                          <tr key={tch._id} className="text-xs hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
+                            <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200 text-left">
+                              <div className="space-y-0.5">
+                                <span className="block">{tch.name}</span>
+                                <span className="block text-[10px] text-slate-400 font-semibold">{tch.email}</span>
+                              </div>
+                            </td>
+                            <td className="py-4 px-4 font-black text-[#8B5CF6]">{tch.subject}</td>
+                            <td className="py-4 px-4">
+                              <div className="flex flex-wrap gap-1">
+                                {tch.branches.map((br, idx) => (
+                                  <span key={idx} className="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded text-[10px] font-bold">
+                                    {br.split(' ')[1] || br}
+                                  </span>
+                                ))}
+                              </div>
+                            </td>
+                            <td className="py-4 px-4">
+                              <div className="flex flex-wrap gap-1">
+                                {(tch.standards || []).map((std, idx) => (
+                                  <span key={idx} className="bg-[#8B5CF6]/10 text-[#8B5CF6] px-2 py-0.5 rounded text-[10px] font-bold">
+                                    Std. {std}
+                                  </span>
+                                ))}
+                              </div>
+                            </td>
+                            <td className="py-4 px-4 font-bold text-slate-500">{tch.phone}</td>
+                            <td className="py-4 px-4 text-right">
+                              <button
+                                onClick={() => handleDeleteTeacher(tch._id, tch.name)}
+                                className="p-2 rounded-lg border border-red-200 dark:border-red-950/40 hover:bg-red-500/10 text-red-500 transition-colors cursor-pointer"
+                                title="Delete Teacher Account"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </div>
 
@@ -1441,89 +1465,114 @@ function AdminDashboardContent() {
             </div>
 
             {loading ? (
-              <div className="py-16 flex justify-center items-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
-              </div>
+              <ListSkeleton count={4} />
             ) : enquiries.length === 0 ? (
               <EmptyState icon={ClipboardList} title="No enquiries submitted yet." subtitle="Visitor inquiries from the homepage form will appear here." />
             ) : (
-              <div className="overflow-x-auto w-full rounded-2xl border border-slate-200 dark:border-slate-850">
-                <table className="min-w-full text-left border-collapse">
-                  <thead>
-                    <tr className="bg-slate-50 dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-850 text-[10px] uppercase font-black tracking-wider text-slate-400">
-                      <th className="py-3 px-4">Visitor Name</th>
-                      <th className="py-3 px-4">Contact</th>
-                      <th className="py-3 px-4">Requested Standard</th>
-                      <th className="py-3 px-4">Medium</th>
-                      <th className="py-3 px-4">Message</th>
-                      <th className="py-3 px-4">Received At</th>
-                      <th className="py-3 px-4">Status</th>
-                      <th className="py-3 px-4 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
-                    {enquiries.map((enq) => (
-                      <tr key={enq._id} className="text-xs hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
-                        <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200">{enq.name}</td>
-                        <td className="py-4 px-4 font-bold text-slate-650 dark:text-slate-400">
-                          <a href={`tel:${enq.parentContact}`} className="hover:text-[#8B5CF6] transition-colors">{enq.parentContact}</a>
-                        </td>
-                        <td className="py-4 px-4 font-black text-[#8B5CF6]">{enq.standard}</td>
-                        <td className="py-4 px-4">
-                          <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase ${
-                            enq.medium === 'English' 
-                              ? 'bg-blue-500/10 text-blue-500 border border-blue-500/20' 
-                              : 'bg-orange-500/10 text-orange-500 border border-orange-500/20'
-                          }`}>
-                            {enq.medium}
-                          </span>
-                        </td>
-                        <td className="py-4 px-4 max-w-xs truncate text-slate-550 dark:text-slate-450" title={enq.message}>
-                          {enq.message || '-'}
-                        </td>
-                        <td className="py-4 px-4 text-slate-400 font-semibold">
-                          {new Date(enq.createdAt).toLocaleDateString(undefined, {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric'
-                          })}
-                        </td>
-                        <td className="py-4 px-4">
-                          <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase border ${
-                            enq.reviewed 
-                              ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' 
-                              : 'bg-amber-500/10 text-amber-500 border-amber-500/20 animate-pulse'
-                          }`}>
-                            {enq.reviewed ? 'Reviewed' : 'New'}
-                          </span>
-                        </td>
-                        <td className="py-4 px-4 text-right">
-                          <div className="flex items-center justify-end space-x-2">
-                            <button
-                              onClick={() => handleToggleEnquiryReviewed(enq._id, enq.reviewed)}
-                              className={`px-2 py-1 rounded-lg border text-[10px] font-black transition-colors cursor-pointer ${
-                                enq.reviewed 
-                                  ? 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 hover:bg-slate-200/50' 
-                                  : 'bg-[#8B5CF6]/10 border-[#8B5CF6]/20 text-[#8B5CF6] hover:bg-[#8B5CF6]/20'
-                              }`}
-                              title={enq.reviewed ? "Mark as New" : "Mark as Reviewed"}
-                            >
-                              {enq.reviewed ? 'Undo' : 'Reviewed'}
-                            </button>
-                            <button
-                              onClick={() => handleDeleteEnquiry(enq._id, enq.name)}
-                              className="p-1.5 rounded-lg border border-red-200 dark:border-red-900/40 hover:bg-red-500/10 text-red-500 transition-colors cursor-pointer"
-                              title="Delete Enquiry"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </td>
+              <>
+                {/* Mobile Stacked Cards */}
+                <div className="space-y-3 md:hidden">
+                  {enquiries.map((enq) => (
+                    <div
+                      key={enq._id}
+                      className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3 text-left"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="text-sm font-bold text-slate-900 dark:text-white">{enq.name}</p>
+                          <p className="text-xs font-semibold text-[#8B5CF6]">
+                            {enq.standard} • {enq.medium}
+                          </p>
+                        </div>
+                        <span
+                          className={`text-xs font-bold ${
+                            enq.reviewed ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+                          }`}
+                        >
+                          {enq.reviewed ? 'Reviewed' : 'New'}
+                        </span>
+                      </div>
+                      <a href={`tel:${enq.parentContact}`} className="text-xs font-semibold text-slate-600 dark:text-slate-400 block">
+                        {enq.parentContact}
+                      </a>
+                      {enq.message && <p className="text-xs text-slate-500">{enq.message}</p>}
+                      <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                        <button
+                          onClick={() => handleToggleEnquiryReviewed(enq._id, enq.reviewed)}
+                          className="flex-1 min-h-[44px] px-3 rounded-xl bg-[#8B5CF6]/10 text-[#8B5CF6] text-xs font-bold"
+                        >
+                          {enq.reviewed ? 'Mark New' : 'Mark Reviewed'}
+                        </button>
+                        <button
+                          onClick={() => handleDeleteEnquiry(enq._id, enq.name)}
+                          className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-red-200 dark:border-red-900/50 text-red-500"
+                          title="Delete Enquiry"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto w-full rounded-2xl border border-slate-200 dark:border-slate-850">
+                  <table className="min-w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-slate-50 dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-850 text-[10px] uppercase font-black tracking-wider text-slate-400">
+                        <th className="py-3 px-4">Visitor Name</th>
+                        <th className="py-3 px-4">Contact</th>
+                        <th className="py-3 px-4">Requested Standard</th>
+                        <th className="py-3 px-4">Medium</th>
+                        <th className="py-3 px-4">Message</th>
+                        <th className="py-3 px-4">Received At</th>
+                        <th className="py-3 px-4">Status</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
+                      {enquiries.map((enq) => (
+                        <tr key={enq._id} className="text-xs hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
+                          <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200">{enq.name}</td>
+                          <td className="py-4 px-4 font-bold text-slate-650 dark:text-slate-400">
+                            <a href={`tel:${enq.parentContact}`} className="hover:text-[#8B5CF6] transition-colors">{enq.parentContact}</a>
+                          </td>
+                          <td className="py-4 px-4 font-black text-[#8B5CF6]">{enq.standard}</td>
+                          <td className="py-4 px-4 font-semibold text-slate-600 dark:text-slate-300">{enq.medium}</td>
+                          <td className="py-4 px-4 max-w-xs truncate text-slate-550 dark:text-slate-450" title={enq.message}>
+                            {enq.message || '-'}
+                          </td>
+                          <td className="py-4 px-4 text-slate-400 font-semibold">
+                            {new Date(enq.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                          </td>
+                          <td className="py-4 px-4 font-bold">
+                            <span className={enq.reviewed ? 'text-emerald-500' : 'text-amber-500'}>
+                              {enq.reviewed ? 'Reviewed' : 'New'}
+                            </span>
+                          </td>
+                          <td className="py-4 px-4 text-right">
+                            <div className="flex items-center justify-end space-x-2">
+                              <button
+                                onClick={() => handleToggleEnquiryReviewed(enq._id, enq.reviewed)}
+                                className="px-3 py-1.5 rounded-lg bg-[#8B5CF6]/10 text-[#8B5CF6] text-[10px] font-black cursor-pointer"
+                              >
+                                {enq.reviewed ? 'Undo' : 'Reviewed'}
+                              </button>
+                              <button
+                                onClick={() => handleDeleteEnquiry(enq._id, enq.name)}
+                                className="p-2 rounded-lg border border-red-200 dark:border-red-900/40 hover:bg-red-500/10 text-red-500 cursor-pointer"
+                                title="Delete Enquiry"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         )}
@@ -1547,9 +1596,7 @@ function AdminDashboardContent() {
               </div>
 
               {loading ? (
-                <div className="py-16 flex justify-center items-center">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
-                </div>
+                <ListSkeleton count={3} />
               ) : reviewsPending.length === 0 ? (
                 <EmptyState icon={Star} title="No pending reviews." subtitle="New visitor testimonials awaiting approval will appear here." />
               ) : (
@@ -1717,9 +1764,7 @@ function AdminDashboardContent() {
               </div>
 
               {loading ? (
-                <div className="py-16 flex justify-center items-center">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
-                </div>
+                <ListSkeleton count={4} />
               ) : filteredFees.length === 0 ? (
                 <EmptyState
                   icon={DollarSign}
@@ -1731,58 +1776,78 @@ function AdminDashboardContent() {
                   }
                 />
               ) : (
-                <div className="overflow-x-auto w-full">
-                  <table className="min-w-full text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
-                        <th className="py-3 px-4">Student Name</th>
-                        <th className="py-3 px-4">Branch</th>
-                        <th className="py-3 px-4">Standard</th>
-                        <th className="py-3 px-4">Monthly Fee</th>
-                        <th className="py-3 px-4">Status</th>
-                        <th className="py-3 px-4 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
-                      {filteredFees.map((record) => (
-                        <tr key={record.studentId} className="text-xs hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
-                          <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200 text-left">
-                            {record.name}
-                          </td>
-                          <td className="py-4 px-4 font-semibold text-slate-600 dark:text-slate-400">
-                            {record.branch || <span className="text-slate-400">-</span>}
-                          </td>
-                          <td className="py-4 px-4 font-semibold text-slate-600 dark:text-slate-400">
-                            Std. {record.standard}
-                          </td>
-                          <td className="py-4 px-4 font-black text-slate-700 dark:text-slate-300">
-                            ₹{record.monthlyFee.toLocaleString()}
-                          </td>
-                          <td className="py-4 px-4">
-                            {record.status === 'all_paid' ? (
-                              <span className="inline-flex items-center space-x-1 text-emerald-600 dark:text-emerald-450 font-black">
-                                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping mr-1"></span>
-                                All Paid
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center text-red-500 dark:text-orange-400 font-black">
-                                {record.pendingMonths.length} months pending (₹{record.totalPending.toLocaleString()})
-                              </span>
-                            )}
-                          </td>
-                          <td className="py-4 px-4 text-right">
-                            <button
-                              onClick={() => handleViewDetails(record.studentId)}
-                              className="px-3.5 py-1.5 rounded-xl text-xs font-black text-[#8B5CF6] bg-[#8B5CF6]/10 border border-[#8B5CF6]/20 hover:bg-[#8B5CF6]/20 transition-all cursor-pointer shadow-sm"
-                            >
-                              View Details
-                            </button>
-                          </td>
+                <>
+                  {/* Mobile Stacked Cards */}
+                  <div className="space-y-3 md:hidden">
+                    {filteredFees.map((record) => (
+                      <div
+                        key={record.studentId}
+                        className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex items-center justify-between gap-4 text-left"
+                      >
+                        <div className="space-y-1 min-w-0">
+                          <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{record.name}</p>
+                          <p className="text-xs text-slate-500 truncate">
+                            Std. {record.standard} • ₹{record.monthlyFee.toLocaleString()}/mo
+                          </p>
+                          <p className={`text-xs font-bold ${record.status === 'all_paid' ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`}>
+                            {record.status === 'all_paid'
+                              ? 'All Paid'
+                              : `${record.pendingMonths.length} mo pending (₹${record.totalPending.toLocaleString()})`}
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => handleViewDetails(record.studentId)}
+                          className="min-h-[44px] px-4 rounded-xl text-xs font-bold text-white bg-[#8B5CF6] hover:bg-[#7C3AED] shrink-0"
+                        >
+                          Details
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Desktop Table */}
+                  <div className="hidden md:block overflow-x-auto w-full">
+                    <table className="min-w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
+                          <th className="py-3 px-4">Student Name</th>
+                          <th className="py-3 px-4">Branch</th>
+                          <th className="py-3 px-4">Standard</th>
+                          <th className="py-3 px-4">Monthly Fee</th>
+                          <th className="py-3 px-4">Status</th>
+                          <th className="py-3 px-4 text-right">Actions</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
+                        {filteredFees.map((record) => (
+                          <tr key={record.studentId} className="text-xs hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
+                            <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200 text-left">{record.name}</td>
+                            <td className="py-4 px-4 font-semibold text-slate-600 dark:text-slate-400">{record.branch || '-'}</td>
+                            <td className="py-4 px-4 font-semibold text-slate-600 dark:text-slate-400">Std. {record.standard}</td>
+                            <td className="py-4 px-4 font-black text-slate-700 dark:text-slate-300">₹{record.monthlyFee.toLocaleString()}</td>
+                            <td className="py-4 px-4">
+                              {record.status === 'all_paid' ? (
+                                <span className="text-emerald-600 dark:text-emerald-400 font-bold">All Paid</span>
+                              ) : (
+                                <span className="text-red-500 font-bold">
+                                  {record.pendingMonths.length} months pending (₹{record.totalPending.toLocaleString()})
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-4 px-4 text-right">
+                              <button
+                                onClick={() => handleViewDetails(record.studentId)}
+                                className="px-3.5 py-2 rounded-xl text-xs font-bold text-[#8B5CF6] bg-[#8B5CF6]/10 hover:bg-[#8B5CF6]/20 cursor-pointer"
+                              >
+                                View Details
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
             </div>
 
@@ -2029,48 +2094,68 @@ function AdminDashboardContent() {
                 No attendance recorded for {new Date(filterDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} (Std. {filterStandard}, {filterBranch}, {filterSubject}).
               </div>
             ) : (
-              <div>
-                <span className="block sm:hidden text-[9px] font-bold text-slate-400 text-right mb-1">Scroll sideways →</span>
-                <div className="overflow-x-auto w-full">
-                <table className="min-w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
-                      <th className="py-3 px-4">Student Name</th>
-                      <th className="py-3 px-4">Standard</th>
-                      <th className="py-3 px-4">Marked Date</th>
-                      <th className="py-3 px-4 text-center">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
-                    {attendanceRecords.map((rec) => (
-                      <tr key={rec._id} className="text-xs hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
-                        <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200 text-left">
+              <>
+                {/* Mobile Stacked Cards */}
+                <div className="space-y-3 md:hidden">
+                  {attendanceRecords.map((rec) => (
+                    <div
+                      key={rec._id}
+                      className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex items-center justify-between gap-4 text-left"
+                    >
+                      <div>
+                        <p className="text-sm font-bold text-slate-900 dark:text-white">
                           {rec.studentId?.name || 'Unknown Student'}
-                        </td>
-                        <td className="py-4 px-4 font-semibold text-slate-555">
-                          Std. {rec.studentId?.standard || 'N/A'}
-                        </td>
-                        <td className="py-4 px-4 font-semibold text-slate-500">
-                          {new Date(rec.date).toLocaleDateString()}
-                        </td>
-                        <td className="py-4 px-4">
-                          <div className="flex justify-center">
-                            <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
-                              rec.status === 'present'
-                                ? 'bg-emerald-500/10 text-emerald-500'
-                                : 'bg-red-500/10 text-red-500'
-                            }`}>
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          Std. {rec.studentId?.standard || 'N/A'} • {new Date(rec.date).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <span
+                        className={`text-xs font-bold capitalize ${
+                          rec.status === 'present' ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'
+                        }`}
+                      >
+                        {rec.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto w-full">
+                  <table className="min-w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
+                        <th className="py-3 px-4">Student Name</th>
+                        <th className="py-3 px-4">Standard</th>
+                        <th className="py-3 px-4">Marked Date</th>
+                        <th className="py-3 px-4 text-center">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
+                      {attendanceRecords.map((rec) => (
+                        <tr key={rec._id} className="text-xs hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
+                          <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200 text-left">
+                            {rec.studentId?.name || 'Unknown Student'}
+                          </td>
+                          <td className="py-4 px-4 font-semibold text-slate-555">
+                            Std. {rec.studentId?.standard || 'N/A'}
+                          </td>
+                          <td className="py-4 px-4 font-semibold text-slate-500">
+                            {new Date(rec.date).toLocaleDateString()}
+                          </td>
+                          <td className="py-4 px-4 text-center font-bold capitalize">
+                            <span className={rec.status === 'present' ? 'text-emerald-500' : 'text-red-500'}>
                               {rec.status}
                             </span>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
           </div>
         )}
 
@@ -2174,61 +2259,70 @@ function AdminDashboardContent() {
 
               {/* View 1: Overview Table */}
               {logsLoading ? (
-                <div className="flex justify-center items-center py-16">
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
-                </div>
+                <ListSkeleton count={4} />
               ) : studentMarksOverview.length === 0 ? (
                 <div className="text-center py-14 text-slate-400 font-semibold text-xs border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
                   No test scores recorded for Std. {filterStandard}, {filterBranch}, {filterSubject}.
                 </div>
               ) : (
-                <div className="overflow-x-auto w-full">
-                  <table className="min-w-full text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
-                        <th className="py-3 px-4">Student Name</th>
-                        <th className="py-3 px-4">Tests Taken</th>
-                        <th className="py-3 px-4">Average Score</th>
-                        <th className="py-3 px-4 text-right">Latest Test</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
-                      {studentMarksOverview.map((item) => (
-                        <tr
-                          key={item.studentId}
-                          onClick={() => setSelectedStudentForMarks(item)}
-                          className="text-xs hover:bg-slate-100/60 dark:hover:bg-slate-900/40 transition-colors cursor-pointer"
-                        >
-                          <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200 text-left">
-                            <div>
-                              <span>{item.studentName}</span>
-                              <span className="block text-[10px] font-semibold text-slate-400">Std. {item.standard}</span>
-                            </div>
-                          </td>
-                          <td className="py-4 px-4">
-                            <span className="px-2.5 py-1 rounded-md text-[10px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                              {item.testsTaken} {item.testsTaken === 1 ? 'test' : 'tests'}
-                            </span>
-                          </td>
-                          <td className="py-4 px-4">
-                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black ${
-                              item.avgPct >= 75
-                                ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
-                                : item.avgPct >= 50
-                                ? 'bg-amber-500/10 text-amber-500 border border-amber-500/20'
-                                : 'bg-red-500/10 text-red-500 border border-red-500/20'
-                            }`}>
-                              {item.avgPct}%
-                            </span>
-                          </td>
-                          <td className="py-4 px-4 text-right font-semibold text-slate-700 dark:text-slate-300">
-                            {item.latestTest}
-                          </td>
+                <>
+                  {/* Mobile Stacked Cards */}
+                  <div className="space-y-3 md:hidden">
+                    {studentMarksOverview.map((item) => (
+                      <button
+                        key={item.studentId}
+                        type="button"
+                        onClick={() => setSelectedStudentForMarks(item)}
+                        className="w-full rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex items-center justify-between gap-4 text-left hover:border-[#8B5CF6]"
+                      >
+                        <div className="space-y-1 min-w-0">
+                          <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{item.studentName}</p>
+                          <p className="text-xs text-slate-500 truncate">
+                            {item.testsTaken} {item.testsTaken === 1 ? 'test' : 'tests'} • {item.latestTest}
+                          </p>
+                        </div>
+                        <span className="text-base font-black text-[#8B5CF6] shrink-0">{item.avgPct}%</span>
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Desktop Table */}
+                  <div className="hidden md:block overflow-x-auto w-full">
+                    <table className="min-w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
+                          <th className="py-3 px-4">Student Name</th>
+                          <th className="py-3 px-4">Tests Taken</th>
+                          <th className="py-3 px-4">Average Score</th>
+                          <th className="py-3 px-4 text-right">Latest Test</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
+                        {studentMarksOverview.map((item) => (
+                          <tr
+                            key={item.studentId}
+                            onClick={() => setSelectedStudentForMarks(item)}
+                            className="text-xs hover:bg-slate-100/60 dark:hover:bg-slate-900/40 transition-colors cursor-pointer"
+                          >
+                            <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200 text-left">
+                              <div>
+                                <span>{item.studentName}</span>
+                                <span className="block text-[10px] font-semibold text-slate-400">Std. {item.standard}</span>
+                              </div>
+                            </td>
+                            <td className="py-4 px-4 font-semibold text-slate-600 dark:text-slate-300">
+                              {item.testsTaken} {item.testsTaken === 1 ? 'test' : 'tests'}
+                            </td>
+                            <td className="py-4 px-4 font-black text-[#8B5CF6]">{item.avgPct}%</td>
+                            <td className="py-4 px-4 text-right font-semibold text-slate-700 dark:text-slate-300">
+                              {item.latestTest}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
               )}
 
               {/* View 2: Student Detail Modal */}
@@ -2337,63 +2431,36 @@ function AdminDashboardContent() {
                         {/* Section Divider */}
                         <div className="border-b border-slate-200 dark:border-slate-800" />
 
-                        {/* Complete Test History Table Section */}
+                        {/* Complete Test History Stacked List */}
                         <div className="space-y-3">
                           <h4 className="text-xs font-black uppercase text-slate-400 tracking-wider">
                             Complete Test History ({studentRecords.length})
                           </h4>
-                          <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto w-full">
-                            <table className="min-w-full text-left border-collapse">
-                              <thead>
-                                <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400 bg-slate-100/70 dark:bg-slate-900/60">
-                                  <th className="py-2.5 px-3.5">Test Title</th>
-                                  <th className="py-2.5 px-3.5 text-right">Score</th>
-                                  <th className="py-2.5 px-3.5 text-right">Percentage</th>
-                                  <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Date</th>
-                                </tr>
-                              </thead>
-                              <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
-                                {studentRecords.map((rec: any, idx: number) => {
-                                  const pct = Math.round((rec.marksObtained / rec.totalMarks) * 100);
-                                  return (
-                                    <tr
-                                      key={rec._id}
-                                      className={`text-xs transition-colors hover:bg-slate-100/60 dark:hover:bg-slate-800/40 ${
-                                        idx % 2 === 0 ? 'bg-transparent' : 'bg-slate-50/50 dark:bg-slate-900/30'
-                                      }`}
-                                    >
-                                      {/* Test Title (Left-Aligned, Title Case) */}
-                                      <td className="py-3 px-3.5 font-bold text-slate-800 dark:text-slate-200" title={rec.testName}>
-                                        {toTitleCase(rec.testName)}
-                                      </td>
-
-                                      {/* Score (Right-Aligned) */}
-                                      <td className="py-3 px-3.5 text-right font-black text-blue-600 dark:text-blue-400 whitespace-nowrap font-mono">
-                                        {rec.marksObtained} / {rec.totalMarks}
-                                      </td>
-
-                                      {/* Percentage (Right-Aligned) */}
-                                      <td className="py-3 px-3.5 text-right whitespace-nowrap">
-                                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black inline-block ${
-                                          pct >= 75
-                                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                                            : pct >= 50
-                                            ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
-                                            : 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20'
-                                        }`}>
-                                          {pct}%
-                                        </span>
-                                      </td>
-
-                                      {/* Date (Right-Aligned) */}
-                                      <td className="py-3 px-3.5 text-right font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                                        {rec.createdAt ? new Date(rec.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}
-                                      </td>
-                                    </tr>
-                                  );
-                                })}
-                              </tbody>
-                            </table>
+                          <div className="space-y-2">
+                            {studentRecords.map((rec: any) => {
+                              const pct = Math.round((rec.marksObtained / rec.totalMarks) * 100);
+                              return (
+                                <div
+                                  key={rec._id}
+                                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-4 flex items-center justify-between gap-4"
+                                >
+                                  <div>
+                                    <p className="text-sm font-bold text-slate-900 dark:text-white">
+                                      {toTitleCase(rec.testName)}
+                                    </p>
+                                    <p className="text-xs text-slate-500">
+                                      {rec.createdAt ? new Date(rec.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}
+                                    </p>
+                                  </div>
+                                  <div className="text-right shrink-0">
+                                    <p className="text-sm font-black text-[#8B5CF6]">
+                                      {rec.marksObtained} / {rec.totalMarks}
+                                    </p>
+                                    <p className="text-xs font-semibold text-slate-500">{pct}%</p>
+                                  </div>
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
                       </motion.div>
@@ -2597,9 +2664,7 @@ function AdminDashboardContent() {
             </div>
 
             {claimsLoading ? (
-              <div className="py-16 flex justify-center items-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
-              </div>
+              <ListSkeleton count={3} />
             ) : paymentClaims.length === 0 ? (
               <EmptyState icon={FileText} title="No payment claims yet." subtitle="Student UPI payment claims will appear here for approval." />
             ) : (
@@ -3018,35 +3083,47 @@ function AdminDashboardContent() {
                 })}
               </div>
 
-              {/* Drawer Footer Info & Logout Option */}
-              <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 space-y-3">
+              {/* Drawer Footer Info, Quick Links & Logout Option */}
+              <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 space-y-2">
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    href="/teacher/dashboard"
+                    onClick={() => setIsNavDrawerOpen(false)}
+                    className="min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 hover:border-[#8B5CF6]"
+                  >
+                    <Briefcase className="w-4 h-4 text-[#8B5CF6]" />
+                    <span>Teacher</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={toggleTheme}
+                    className="min-h-[44px] px-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 hover:border-[#8B5CF6]"
+                  >
+                    {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-amber-400" />}
+                    <span>{theme === 'light' ? 'Dark' : 'Light'}</span>
+                  </button>
+                </div>
+
+                <Link
+                  href="/"
+                  onClick={() => setIsNavDrawerOpen(false)}
+                  className="w-full min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 hover:border-[#8B5CF6]"
+                >
+                  <Home className="w-4 h-4 text-[#8B5CF6]" />
+                  <span>{language === 'GJ' ? 'હોમ પેજ' : 'Public Website'}</span>
+                </Link>
+
                 <button
                   onClick={() => {
                     setIsNavDrawerOpen(false);
                     logout();
                     window.location.href = '/login-select';
                   }}
-                  className="w-full p-3 rounded-2xl text-xs font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/40 border border-red-200 dark:border-red-900/50 transition-all flex items-center justify-between cursor-pointer group"
+                  className="w-full min-h-[48px] px-4 rounded-xl text-xs font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-900/40 border border-red-200 dark:border-red-900/50 transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <div className="flex items-center space-x-3">
-                    <div className="p-2 rounded-xl bg-red-500 text-white shadow-sm">
-                      <LogOut className="w-4 h-4" />
-                    </div>
-                    <div className="flex flex-col items-start">
-                      <span className="font-extrabold text-sm leading-tight text-red-600 dark:text-red-400">
-                        {language === 'GJ' ? 'લૉગ આઉટ' : 'Log Out'}
-                      </span>
-                      <span className="text-[10px] font-medium text-red-500/80 dark:text-red-400/80">
-                        {language === 'GJ' ? 'એડમિન પોર્ટલ માંથી બહાર નીકળો' : 'Exit Admin Session'}
-                      </span>
-                    </div>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-red-400 transition-transform group-hover:translate-x-1" />
+                  <LogOut className="w-4 h-4" />
+                  <span>{language === 'GJ' ? 'લૉગ આઉટ' : 'Log Out'}</span>
                 </button>
-
-                <p className="text-[10px] font-bold text-slate-400 text-center">
-                  Logged in as <span className="text-[#8B5CF6] font-extrabold">{user?.name || 'Admin'}</span>
-                </p>
               </div>
             </motion.div>
           </div>
@@ -3059,11 +3136,7 @@ function AdminDashboardContent() {
 
 export default function AdminDashboardPage() {
   return (
-    <Suspense fallback={
-      <div className="flex justify-center items-center py-20">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
-      </div>
-    }>
+    <Suspense fallback={<div className="max-w-5xl mx-auto p-4"><ListSkeleton count={4} /></div>}>
       <AdminDashboardContent />
     </Suspense>
   );
