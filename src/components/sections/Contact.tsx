@@ -1,109 +1,87 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import SectionHeading from '../ui/SectionHeading';
-import { MapPin, Phone, Mail, Navigation } from 'lucide-react';
+import { MapPin, Phone, Mail, Navigation, X } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
-import { Skeleton } from '../ui/Skeleton';
 
 export default function Contact() {
   const { language, t } = useLanguage();
-  const [mapActive, setMapActive] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const [showMap, setShowMap] = useState(false);
 
   return (
-    <section id="contact" className="py-16 bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800">
-      <div className="max-w-5xl mx-auto px-4">
-        <SectionHeading title={t('contactTitle')} subtitle={t('contactSubtitle')} />
+    <section id="contact" className="py-10 bg-slate-50 dark:bg-darkObsidian border-t border-slate-200 dark:border-slate-800">
+      <div className="max-w-4xl mx-auto px-4 space-y-4">
+        <SectionHeading title={t('contactTitle')} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-          <div className="space-y-4">
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6 flex items-start gap-4">
-              <MapPin className="w-6 h-6 text-[#8B5CF6] shrink-0 mt-0.5" />
-              <div className="space-y-2 min-w-0">
-                <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">
-                  {t('contactLocDesc')}
-                </p>
-                <a
-                  href="https://maps.app.goo.gl/8mbaXz4kcm9KJocp6"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold text-[#8B5CF6] hover:underline"
-                >
-                  <span>{t('contactLocLink')}</span>
-                  <Navigation className="w-4 h-4 shrink-0" />
-                </a>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6 flex items-center gap-4">
-              <Phone className="w-6 h-6 text-[#8B5CF6] shrink-0" />
-              <a
-                href="tel:+919228174188"
-                className="min-h-[44px] flex items-center text-lg font-black text-slate-900 dark:text-white hover:text-[#8B5CF6] transition-colors"
-              >
-                +91 92281 74188
-              </a>
-            </div>
-
-            <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-6 flex items-center gap-4">
-              <Mail className="w-6 h-6 text-[#8B5CF6] shrink-0" />
-              <a
-                href="mailto:vinayaktuitionclasses76@gmail.com"
-                className="min-h-[44px] flex items-center text-sm sm:text-base font-bold text-slate-900 dark:text-white hover:text-[#8B5CF6] transition-colors break-all"
-              >
-                vinayaktuitionclasses76@gmail.com
-              </a>
-            </div>
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+          <div className="flex items-start gap-3">
+            <MapPin className="w-5 h-5 text-[#8B5CF6] shrink-0 mt-0.5" />
+            <p className="text-sm font-semibold text-slate-800 dark:text-slate-200 leading-snug">
+              {t('contactLocDesc')}
+            </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 p-2 overflow-hidden">
-            <div
-              className="relative w-full h-[360px] rounded-xl overflow-hidden cursor-pointer"
-              onClick={() => setMapActive(true)}
-              onMouseLeave={() => setMapActive(false)}
+          <div className="flex flex-wrap items-center gap-4 text-sm">
+            <a
+              href="tel:+919228174188"
+              className="inline-flex items-center gap-2 min-h-[44px] font-bold text-slate-900 dark:text-white hover:text-[#8B5CF6]"
             >
-              {mounted ? (
-                <iframe
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3667.15456201594!2d72.484111!3d23.247981!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395c259edfae65af%3A0x467808bcd7514c44!2sVinayak%20Tuition%20Classes!5e0!3m2!1sen!2sin!4v1717336000000!5m2!1sen!2sin"
-                  width="100%"
-                  height="100%"
-                  style={{ border: 0, minHeight: '360px' }}
-                  className={`w-full h-full ${mapActive ? 'pointer-events-auto' : 'pointer-events-none'}`}
-                  allowFullScreen
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              ) : (
-                <Skeleton className="w-full h-[360px]" />
-              )}
+              <Phone className="w-4 h-4 text-[#8B5CF6]" />
+              <span>+91 92281 74188</span>
+            </a>
 
-              {!mapActive && (
-                <div className="absolute inset-0 bg-slate-950/20 flex items-center justify-center md:hidden">
-                  <span className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold px-4 py-3 rounded-xl shadow-md text-sm">
-                    {language === 'EN' ? 'Tap to Use Map' : 'નકશો વાપરવા ટેપ કરો'}
-                  </span>
-                </div>
-              )}
-
-              {mapActive && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setMapActive(false);
-                  }}
-                  className="absolute top-4 right-4 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-bold px-4 py-2 rounded-xl shadow-md text-xs z-20 md:hidden"
-                >
-                  {language === 'EN' ? 'Lock Map' : 'લોક કરો'}
-                </button>
-              )}
-            </div>
+            <a
+              href="mailto:vinayaktuitionclasses76@gmail.com"
+              className="inline-flex items-center gap-2 min-h-[44px] font-semibold text-slate-700 dark:text-slate-300 hover:text-[#8B5CF6] break-all"
+            >
+              <Mail className="w-4 h-4 text-[#8B5CF6] shrink-0" />
+              <span>vinayaktuitionclasses76@gmail.com</span>
+            </a>
           </div>
+
+          <div className="flex flex-wrap gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => setShowMap(!showMap)}
+              className="min-h-[44px] px-5 rounded-xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white font-bold text-xs inline-flex items-center gap-2 transition-colors"
+            >
+              {showMap ? <X className="w-4 h-4" /> : <MapPin className="w-4 h-4" />}
+              <span>
+                {showMap
+                  ? language === 'GJ'
+                    ? 'નકશો બંધ કરો'
+                    : 'Hide Map'
+                  : language === 'GJ'
+                  ? 'નકશા પર જુઓ'
+                  : 'View on Map'}
+              </span>
+            </button>
+
+            <a
+              href="https://maps.app.goo.gl/8mbaXz4kcm9KJocp6"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 inline-flex items-center gap-1.5 hover:border-[#8B5CF6]"
+            >
+              <span>{t('contactLocLink')}</span>
+              <Navigation className="w-3.5 h-3.5" />
+            </a>
+          </div>
+
+          {showMap && (
+            <div className="pt-2">
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3667.15456201594!2d72.484111!3d23.247981!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x395c259edfae65af%3A0x467808bcd7514c44!2sVinayak%20Tuition%20Classes!5e0!3m2!1sen!2sin!4v1717336000000!5m2!1sen!2sin"
+                width="100%"
+                height="280"
+                style={{ border: 0, borderRadius: '0.75rem' }}
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+          )}
         </div>
       </div>
     </section>
