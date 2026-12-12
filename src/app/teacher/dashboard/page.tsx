@@ -325,31 +325,28 @@ function TeacherDashboardContent() {
 
     return (
     <>
-    <div className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-5xl flex-grow flex flex-col justify-start pb-28">
+    <div className="container mx-auto px-4 sm:px-6 py-5 sm:py-8 max-w-5xl flex-grow flex flex-col justify-start pb-40 lg:pb-24">
       {/* Header Info */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-3 text-left">
-        <motion.div initial={{ opacity: 0, y: -15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-start gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-5 gap-2 text-left">
+        <motion.div initial={{ opacity: 0, y: -15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-start gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <Link
               href="/"
-              className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-500 hover:text-[#8B5CF6] dark:text-slate-400 dark:hover:text-white transition-all py-1.5 px-3 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer"
+              className="inline-flex items-center space-x-1 text-xs font-bold text-slate-500 hover:text-[#8B5CF6] dark:text-slate-400 dark:hover:text-white transition-all py-1 px-2.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{isGj ? 'હોમ પેજ' : 'Back to Home'}</span>
+              <span className="hidden sm:inline">{isGj ? 'હોમ પેજ' : 'Back to Home'}</span>
             </Link>
             {user?.role === 'admin' && (
               <Link
                 href="/admin/dashboard"
-                className="inline-flex items-center space-x-1.5 text-xs font-bold text-[#8B5CF6] hover:text-white hover:bg-[#8B5CF6] transition-all py-1.5 px-3 rounded-full bg-[#8B5CF6]/10 border border-[#8B5CF6]/30 shadow-sm cursor-pointer"
+                className="inline-flex items-center space-x-1 text-[11px] font-bold text-[#8B5CF6] hover:text-white hover:bg-[#8B5CF6] transition-all py-1 px-2.5 rounded-full bg-[#8B5CF6]/10 border border-[#8B5CF6]/30 shadow-sm cursor-pointer"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
+                <ArrowLeft className="w-3 h-3" />
                 <span>{isGj ? 'એડમિન ડેશબોર્ડ' : 'Admin Panel'}</span>
               </Link>
             )}
-          </div>
-
-          <div className="flex items-center space-x-2 mt-1">
-            <span className="text-[10px] font-black uppercase text-[#8B5CF6] tracking-[0.15em] bg-[#8B5CF6]/10 px-3 py-1 rounded-full border border-[#8B5CF6]/20">
+            <span className="text-[10px] font-black uppercase text-[#8B5CF6] tracking-[0.15em] bg-[#8B5CF6]/10 px-2.5 py-1 rounded-full border border-[#8B5CF6]/20">
               {isGj ? 'શિક્ષક કાર્યક્ષેત્ર' : 'Teacher Workspace'}
             </span>
             <span className="text-xs font-bold text-slate-400">
@@ -357,7 +354,7 @@ function TeacherDashboardContent() {
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black mt-1 tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-xl sm:text-3xl font-black mt-0.5 tracking-tight text-slate-900 dark:text-white">
             Hello, {user?.name}!
           </h1>
         </motion.div>
@@ -382,32 +379,32 @@ function TeacherDashboardContent() {
       {activeTab === 'home' && (
         <div className="space-y-6 text-left">
           {/* Quick Stats Grid (3 Cards) */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {/* Card 1: Enrolled Students */}
             <div
               onClick={() => setActiveTab('attendance')}
-              className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
+              className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
             >
               <div className="flex items-start justify-between">
-                <div className="p-3 bg-purple-500/10 text-[#8B5CF6] rounded-2xl border border-[#8B5CF6]/20">
-                  <Users className="w-6 h-6" />
+                <div className="p-2.5 bg-purple-500/10 text-[#8B5CF6] rounded-xl border border-[#8B5CF6]/20">
+                  <Users className="w-5 h-5" />
                 </div>
-                <span className="text-[10px] font-black uppercase text-[#8B5CF6] bg-[#8B5CF6]/10 px-2.5 py-1 rounded-full border border-[#8B5CF6]/20">
+                <span className="text-[10px] font-black uppercase text-[#8B5CF6] bg-[#8B5CF6]/10 px-2.5 py-0.5 rounded-full border border-[#8B5CF6]/20">
                   Std. {activeStandard || 'All'}
                 </span>
               </div>
-              <div className="mt-4">
+              <div className="mt-2.5">
                 <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">
                   {isGj ? 'કુલ નોંધાયેલ વિદ્યાર્થીઓ' : 'Enrolled Students'}
                 </span>
-                <span className="text-3xl font-black text-slate-900 dark:text-white block tracking-tight">
+                <span className="text-2xl font-black text-slate-900 dark:text-white block tracking-tight">
                   {students.length}
                 </span>
                 <span className="text-[10px] font-bold text-slate-400 block mt-0.5">
                   {activeBranch || 'All Branches'}
                 </span>
               </div>
-              <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-[#8B5CF6]">
+              <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-[#8B5CF6]">
                 <span>{isGj ? 'વિદ્યાર્થી યાદી જુઓ' : 'View Student Roster'}</span>
                 <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </div>
@@ -416,13 +413,13 @@ function TeacherDashboardContent() {
             {/* Card 2: Today's Attendance Status */}
             <div
               onClick={() => setActiveTab('attendance')}
-              className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
+              className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
             >
               <div className="flex items-start justify-between">
-                <div className="p-3 bg-emerald-500/10 text-emerald-500 rounded-2xl border border-emerald-500/20">
-                  <CalendarCheck className="w-6 h-6" />
+                <div className="p-2.5 bg-emerald-500/10 text-emerald-500 rounded-xl border border-emerald-500/20">
+                  <CalendarCheck className="w-5 h-5" />
                 </div>
-                <span className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border ${
+                <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${
                   Object.keys(gridAttendance).length > 0
                     ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
                     : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
@@ -430,15 +427,15 @@ function TeacherDashboardContent() {
                   {Object.keys(gridAttendance).length > 0 ? 'Marked Today' : 'Pending'}
                 </span>
               </div>
-              <div className="mt-4">
+              <div className="mt-2.5">
                 <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">
                   {isGj ? 'આજની હાજરી સ્થિતિ' : "Today's Attendance"}
                 </span>
-                <span className="text-xl font-black text-slate-900 dark:text-white block tracking-tight">
+                <span className="text-lg font-black text-slate-900 dark:text-white block tracking-tight">
                   {Object.keys(gridAttendance).length > 0 ? `Marked for ${Object.keys(gridAttendance).length} Students` : 'Not Marked Today'}
                 </span>
               </div>
-              <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-[#8B5CF6]">
+              <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-[#8B5CF6]">
                 <span>{isGj ? 'હાજરી માર્ક કરો' : 'Mark Attendance Now'}</span>
                 <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </div>
@@ -447,28 +444,28 @@ function TeacherDashboardContent() {
             {/* Card 3: Test Marks Recorded */}
             <div
               onClick={() => setActiveTab('marks')}
-              className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
+              className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
             >
               <div className="flex items-start justify-between">
-                <div className="p-3 bg-blue-500/10 text-blue-500 rounded-2xl border border-blue-500/20">
-                  <FileSpreadsheet className="w-6 h-6" />
+                <div className="p-2.5 bg-blue-500/10 text-blue-500 rounded-xl border border-blue-500/20">
+                  <FileSpreadsheet className="w-5 h-5" />
                 </div>
-                <span className="text-[10px] font-black uppercase text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2.5 py-1 rounded-full border border-blue-500/20">
+                <span className="text-[10px] font-black uppercase text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded-full border border-blue-500/20">
                   Exams & Marks
                 </span>
               </div>
-              <div className="mt-4">
+              <div className="mt-2.5">
                 <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">
                   {isGj ? 'ટેસ્ટ ગુણ એન્ટ્રી' : 'Test Score Records'}
                 </span>
-                <span className="text-xl font-black text-slate-900 dark:text-white block tracking-tight truncate">
+                <span className="text-lg font-black text-slate-900 dark:text-white block tracking-tight truncate">
                   {testName || 'Unit Test Grade Sheet'}
                 </span>
                 <span className="text-[10px] font-bold text-slate-400 block mt-0.5">
                   Total Marks: {totalMarks}
                 </span>
               </div>
-              <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-[#8B5CF6]">
+              <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-[#8B5CF6]">
                 <span>{isGj ? 'ગુણ ઉમેરો' : 'Add Test Scores'}</span>
                 <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </div>
@@ -480,26 +477,26 @@ function TeacherDashboardContent() {
       {/* TAB 2 & 3: ATTENDANCE & MARKS SCREENS */}
       {(activeTab === 'attendance' || activeTab === 'marks') && (
         <div className="space-y-6 text-left">
-          {/* Selectors Grid (Branch & Standard & Subject) */}
-          <div className="grid md:grid-cols-3 gap-4">
-            {/* Branch Selection */}
-            <div className="rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block mb-2.5">
-                {isGj ? 'સક્રિય શાખા (Branch):' : 'Select Branch:'}
+          {/* Merged Selectors Card (Branch, Standard & Subject) */}
+          <div className="rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-2.5">
+            {/* Branch Row */}
+            <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider shrink-0 w-16">
+                {isGj ? 'શાખા:' : 'Branch:'}
               </span>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex items-center gap-1.5">
                 {assignedBranches.map((br) => (
                   <button
                     key={br}
                     onClick={() => setActiveBranch(br)}
-                    className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all border shrink-0 cursor-pointer ${
+                    className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all border shrink-0 cursor-pointer ${
                       activeBranch === br
                         ? 'bg-[#8B5CF6] text-white border-[#8B5CF6] shadow-sm'
                         : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
                     }`}
                   >
-                    <span className="flex items-center space-x-1.5">
-                      <MapPin className="w-3.5 h-3.5" />
+                    <span className="flex items-center space-x-1">
+                      <MapPin className="w-3 h-3" />
                       <span>{br}</span>
                     </span>
                   </button>
@@ -507,24 +504,24 @@ function TeacherDashboardContent() {
               </div>
             </div>
 
-            {/* Standard Selection */}
-            <div className="rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block mb-2.5">
-                {isGj ? 'સક્રિય ધોરણ (Standard):' : 'Select Standard:'}
+            {/* Standard Row */}
+            <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider shrink-0 w-16">
+                {isGj ? 'ધોરણ:' : 'Std:'}
               </span>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex items-center gap-1.5">
                 {assignedStandards.map((std) => (
                   <button
                     key={std}
                     onClick={() => setActiveStandard(std)}
-                    className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all border shrink-0 cursor-pointer ${
+                    className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all border shrink-0 cursor-pointer ${
                       activeStandard === std
                         ? 'bg-[#8B5CF6] text-white border-[#8B5CF6] shadow-sm'
                         : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
                     }`}
                   >
-                    <span className="flex items-center space-x-1.5">
-                      <BookOpen className="w-3.5 h-3.5" />
+                    <span className="flex items-center space-x-1">
+                      <BookOpen className="w-3 h-3" />
                       <span>Standard {std}</span>
                     </span>
                   </button>
@@ -532,24 +529,24 @@ function TeacherDashboardContent() {
               </div>
             </div>
 
-            {/* Subject Selection */}
-            <div className="rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider block mb-2.5">
-                {isGj ? 'સક્રિય વિષય (Subject):' : 'Select Subject:'}
+            {/* Subject Row */}
+            <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider shrink-0 w-16">
+                {isGj ? 'વિષય:' : 'Subject:'}
               </span>
-              <div className="flex flex-wrap gap-2 overflow-x-auto pb-3 pt-1 my-1">
+              <div className="flex items-center gap-1.5">
                 {getAvailableSubjects(activeStandard).map((sub) => (
                   <button
                     key={sub}
                     onClick={() => setActiveSubject(sub)}
-                    className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all border shrink-0 cursor-pointer ${
+                    className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all border shrink-0 cursor-pointer ${
                       activeSubject === sub
                         ? 'bg-[#8B5CF6] text-white border-[#8B5CF6] shadow-sm'
                         : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
                     }`}
                   >
-                    <span className="flex items-center space-x-1.5">
-                      <Globe className="w-3.5 h-3.5" />
+                    <span className="flex items-center space-x-1">
+                      <Globe className="w-3 h-3" />
                       <span>{sub}</span>
                     </span>
                   </button>
@@ -613,17 +610,17 @@ function TeacherDashboardContent() {
                 </div>
 
                 {loading ? (
-                  <div className="py-16 flex justify-center items-center">
+                  <div className="min-h-[120px] py-6 flex justify-center items-center">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
                   </div>
                 ) : filteredStudents.length === 0 ? (
-                  <div className="text-center py-16 text-slate-400 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col items-center justify-center space-y-2 p-6">
-                    <ClipboardList className="w-10 h-10 text-slate-300 dark:text-slate-700" />
+                  <div className="text-center min-h-[120px] py-6 text-slate-400 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col items-center justify-center space-y-1.5 p-4">
+                    <ClipboardList className="w-8 h-8 text-slate-300 dark:text-slate-700" />
                     <span className="text-sm font-bold text-slate-700 dark:text-slate-300">{isGj ? 'કોઈ વિદ્યાર્થીઓ મળ્યા નથી.' : 'No students found'}</span>
                     <span className="text-xs">{isGj ? 'પસંદ કરેલ શાખા અને ધોરણમાં કોઈ ડેટા નથી' : 'No student records registered in this branch & standard.'}</span>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto w-full border border-slate-200 dark:border-slate-800 rounded-2xl">
+                  <div className="overflow-x-auto w-full border border-slate-200 dark:border-slate-800 rounded-2xl [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
                     <table className="min-w-full text-left border-collapse">
                       <thead>
                         <tr className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
@@ -685,11 +682,11 @@ function TeacherDashboardContent() {
                 )}
 
                 {students.length > 0 && !loading && (
-                  <div className="flex justify-end pt-2">
+                  <div className="fixed bottom-[64px] lg:bottom-4 left-4 right-4 z-40 max-w-5xl mx-auto">
                     <button
                       type="submit"
                       disabled={saving}
-                      className="px-6 py-3 text-xs font-black text-white bg-[#8B5CF6] hover:bg-[#7C3AED] rounded-xl transition-all shadow-md shadow-[#8B5CF6]/20 flex items-center space-x-2 cursor-pointer"
+                      className="w-full py-3 px-6 text-xs font-black text-white bg-[#8B5CF6] hover:bg-[#7C3AED] rounded-xl transition-all shadow-lg shadow-[#8B5CF6]/25 flex items-center justify-center space-x-2 cursor-pointer"
                     >
                       {saving ? (
                         <span className="w-4 h-4 border-2 border-white border-t-transparent animate-spin rounded-full"></span>
@@ -747,17 +744,17 @@ function TeacherDashboardContent() {
                 </div>
 
                 {loading ? (
-                  <div className="py-16 flex justify-center items-center">
+                  <div className="min-h-[120px] py-6 flex justify-center items-center">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
                   </div>
                 ) : filteredStudents.length === 0 ? (
-                  <div className="text-center py-16 text-slate-400 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col items-center justify-center space-y-2 p-6">
-                    <ClipboardList className="w-10 h-10 text-slate-300 dark:text-slate-700" />
+                  <div className="text-center min-h-[120px] py-6 text-slate-400 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col items-center justify-center space-y-1.5 p-4">
+                    <ClipboardList className="w-8 h-8 text-slate-300 dark:text-slate-700" />
                     <span className="text-sm font-bold text-slate-700 dark:text-slate-300">{isGj ? 'કોઈ વિદ્યાર્થીઓ મળ્યા નથી.' : 'No students found'}</span>
                     <span className="text-xs">{isGj ? 'ટેસ્ટનું નામ ઉમેરો અને લિંક ડેટા પર ક્લિક કરો' : 'Enter test title and click "Load Logs"'}</span>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto w-full border border-slate-200 dark:border-slate-800 rounded-2xl">
+                  <div className="overflow-x-auto w-full border border-slate-200 dark:border-slate-800 rounded-2xl [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
                     <table className="min-w-full text-left border-collapse">
                       <thead>
                         <tr className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
@@ -795,11 +792,11 @@ function TeacherDashboardContent() {
                 )}
 
                 {students.length > 0 && !loading && (
-                  <div className="flex justify-end pt-2">
+                  <div className="fixed bottom-[64px] lg:bottom-4 left-4 right-4 z-40 max-w-5xl mx-auto">
                     <button
                       type="submit"
                       disabled={saving}
-                      className="px-6 py-3 text-xs font-black text-white bg-blue-500 hover:bg-blue-600 rounded-xl transition-all shadow-md shadow-blue-500/20 flex items-center space-x-2 cursor-pointer"
+                      className="w-full py-3 px-6 text-xs font-black text-white bg-blue-500 hover:bg-blue-600 rounded-xl transition-all shadow-lg shadow-blue-500/25 flex items-center justify-center space-x-2 cursor-pointer"
                     >
                       {saving ? (
                         <span className="w-4 h-4 border-2 border-white border-t-transparent animate-spin rounded-full"></span>
