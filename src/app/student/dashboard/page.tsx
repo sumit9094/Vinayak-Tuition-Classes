@@ -18,7 +18,11 @@ import {
   CheckCircle,
   XCircle,
   ArrowLeft,
-  DollarSign,
+  IndianRupee,
+  CreditCard,
+  Briefcase,
+  TrendingUp,
+  BarChart3,
   Check,
   Copy,
   ExternalLink,
@@ -29,7 +33,6 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import QRCode from 'qrcode';
 import { MONTHLY_FEE_BY_STANDARD } from '@/lib/constants';
 
 interface AttendanceRecord {
@@ -48,6 +51,34 @@ interface TestMarkRecord {
   marksObtained: number;
   totalMarks: number;
   createdAt: string;
+}
+
+const subjectIcon = (s: string) => {
+  const k = s.toLowerCase();
+  if (k.includes('account')) return CreditCard;
+  if (k.includes('business')) return Briefcase;
+  if (k.includes('econom')) return TrendingUp;
+  if (k.includes('stat')) return BarChart3;
+  return BookOpen;
+};
+
+function SummaryCard({ onClick, Icon, iconClass, badge, badgeClass, label, children }: {
+  onClick: () => void; Icon: React.ElementType; iconClass: string; badge: string; badgeClass: string; label: string; children: React.ReactNode;
+}) {
+  return (
+    <button type="button" onClick={onClick}
+      className="relative text-left rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm active:scale-[0.98] transition-transform flex flex-col justify-between min-h-[150px]">
+      <div className="flex items-start justify-between gap-2">
+        <div className={`p-2.5 rounded-xl ${iconClass}`}><Icon className="w-5 h-5" /></div>
+        <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full whitespace-nowrap ${badgeClass}`}>{badge}</span>
+      </div>
+      <div className="mt-3 pr-5 min-w-0">
+        <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">{label}</span>
+        {children}
+      </div>
+      <ChevronRight className="absolute bottom-4 right-3 w-4 h-4 text-slate-300 dark:text-slate-600" />
+    </button>
+  );
 }
 
 function StudentDashboardContent() {
@@ -176,6 +207,7 @@ function StudentDashboardContent() {
 
     try {
       // Use standard upi:// scheme for QR code generation
+      const QRCode = (await import('qrcode')).default;
       const qrLink = `upi://pay?${upiParams}`;
       const url = await QRCode.toDataURL(qrLink, { width: 240, margin: 2 });
       setQrDataUrl(url);
@@ -228,10 +260,10 @@ function StudentDashboardContent() {
           subject: selectedSubject,
         });
 
-        // 1. Fetch attendance
-        const attRes = await fetch(`/api/attendance?${queryParams.toString()}`);
-        // 2. Fetch marks
-        const marksRes = await fetch(`/api/marks?${queryParams.toString()}`);
+        const [attRes, marksRes] = await Promise.all([
+          fetch(`/api/attendance?${queryParams.toString()}`),
+          fetch(`/api/marks?${queryParams.toString()}`),
+        ]);
 
         if (attRes.ok && marksRes.ok) {
           const attData = await attRes.json();
@@ -274,8 +306,9 @@ function StudentDashboardContent() {
     fetchFees();
   }, [user]);
 
-  // Fetch UPI Settings
+  // Fetch UPI Settings only when Fees tab is active
   useEffect(() => {
+    if (activeTab !== 'fees' || upiSettings) return;
     const fetchUpiSettings = async () => {
       try {
         const res = await fetch('/api/settings/upi');
@@ -288,7 +321,7 @@ function StudentDashboardContent() {
       }
     };
     fetchUpiSettings();
-  }, []);
+  }, [activeTab, upiSettings]);
 
   // Calculate statistics
   const totalClasses = attendance.length;
@@ -305,11 +338,11 @@ function StudentDashboardContent() {
   return (
     <div className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-5xl flex-grow flex flex-col justify-start text-left pb-28">
       {/* Header Banner */}
-      <motion.div initial={{ opacity: 0, y: -15 }} animate={{ opacity: 1, y: 0 }} className="mb-5 flex flex-col items-start gap-1.5">
+      <div className="mb-5 flex flex-col items-start gap-1.5">
         <div className="flex items-center flex-wrap gap-2">
           <Link
             href="/"
-            className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-500 hover:text-[#8B5CF6] dark:text-slate-400 dark:hover:text-white transition-all py-1.5 px-2.5 sm:px-3 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer"
+            className="inline-flex items-center justify-center sm:space-x-1.5 text-xs font-bold text-slate-500 hover:text-[#8B5CF6] dark:text-slate-400 dark:hover:text-white transition-all w-8 h-8 sm:w-auto sm:h-auto sm:py-1.5 sm:px-3 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">{language === 'EN' ? 'Back to Home' : 'હોમ પેજ'}</span>
@@ -324,7 +357,7 @@ function StudentDashboardContent() {
         <h1 className="text-xl sm:text-3xl font-black mt-0.5 text-slate-900 dark:text-white tracking-tight">
           {language === 'EN' ? `Welcome back, ${user?.name}!` : `સ્વાગત છે, ${user?.name}!`}
         </h1>
-      </motion.div>
+      </div>
 
       {/* Global Error Banner */}
       {error && (
@@ -346,130 +379,58 @@ function StudentDashboardContent() {
               <button
                 key={sub}
                 onClick={() => setSelectedSubject(sub)}
-                className={`px-3.5 py-1.5 text-xs font-bold rounded-xl transition-all border shrink-0 cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-xl transition-all border shrink-0 cursor-pointer ${
                   selectedSubject === sub
                     ? 'bg-[#8B5CF6] text-white border-[#8B5CF6] shadow-sm'
                     : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50'
                 }`}
               >
-                {sub}
+                {React.createElement(subjectIcon(sub), { className: 'w-3.5 h-3.5' })}
+                <span>{sub}</span>
               </button>
             ))}
           </div>
 
           {/* 4 Interactive Summary Cards Grid */}
           <div className="grid grid-cols-2 gap-3">
-            {/* Card 1: Attendance */}
-            <div
-              onClick={() => handleTabChange('attendance')}
-              className="relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
-            >
-              <div className="flex items-start justify-between gap-1">
-                <div className="p-2 bg-emerald-500/10 text-emerald-500 rounded-2xl border border-emerald-500/20">
-                  <Percent className="w-5 h-5" />
-                </div>
-                <span className="text-[10px] font-black uppercase text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                  {presentCount} / {totalClasses} Days
-                </span>
-              </div>
-              <div className="mt-3">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">
-                  {language === 'EN' ? 'Attendance Rate' : 'હાજરીનો દર'}
-                </span>
-                <div className="flex items-baseline space-x-1.5">
-                  <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">{attendanceRate}%</span>
-                  <span className="text-xs font-bold text-slate-400">Present</span>
-                </div>
-              </div>
-              <ChevronRight className="absolute bottom-3 right-3 w-4 h-4 text-slate-300 dark:text-slate-700 transition-transform group-hover:translate-x-1 group-hover:text-[#8B5CF6]" />
-            </div>
+            <SummaryCard onClick={() => handleTabChange('attendance')} Icon={Percent}
+              iconClass="bg-emerald-500/10 text-emerald-500" badge={`${presentCount}/${totalClasses} Days`}
+              badgeClass="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+              label={language === 'EN' ? 'Attendance Rate' : 'હાજરીનો દર'}>
+              <span className="text-2xl font-black text-slate-900 dark:text-white">{attendanceRate}%</span>
+            </SummaryCard>
 
-            {/* Card 2: Latest Test Marks */}
-            <div
-              onClick={() => handleTabChange('marks')}
-              className="relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
-            >
-              <div className="flex items-start justify-between gap-1">
-                <div className="p-2 bg-blue-500/10 text-blue-500 rounded-2xl border border-blue-500/20">
-                  <Award className="w-5 h-5" />
-                </div>
-                <span className="text-[10px] font-black uppercase text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full border border-blue-500/20">
-                  Avg {averageTestScore}%
+            <SummaryCard onClick={() => handleTabChange('marks')} Icon={Award}
+              iconClass="bg-blue-500/10 text-blue-500" badge={`Avg ${averageTestScore}%`}
+              badgeClass="bg-blue-500/10 text-blue-600 dark:text-blue-400"
+              label={language === 'EN' ? 'Latest Test Score' : 'છેલ્લા ટેસ્ટ ગુણ'}>
+              <span className="text-2xl font-black text-slate-900 dark:text-white block truncate">
+                {marks.length > 0 ? `${marks[0].marksObtained}/${marks[0].totalMarks}` : 'No Tests'}
+              </span>
+              {marks.length > 0 && (
+                <span className="text-[11px] font-bold text-slate-400 block truncate">
+                  <span className="text-[#8B5CF6]">{Math.round((marks[0].marksObtained / marks[0].totalMarks) * 100)}%</span> {marks[0].testName}
                 </span>
-              </div>
-              <div className="mt-3">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">
-                  {language === 'EN' ? 'Latest Test Score' : 'છેલ્લા ટેસ્ટ ગુણ'}
-                </span>
-                <div className="flex items-baseline space-x-1.5">
-                  <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white truncate max-w-[110px]">
-                    {marks.length > 0 ? `${marks[0].marksObtained}/${marks[0].totalMarks}` : 'No Tests'}
-                  </span>
-                  <span className="text-xs font-bold text-[#8B5CF6]">
-                    {marks.length > 0 ? `${Math.round((marks[0].marksObtained/marks[0].totalMarks)*100)}%` : ''}
-                  </span>
-                </div>
-                <span className="text-[10px] font-bold text-slate-400 block mt-0.5 truncate pr-4">
-                  {marks.length > 0 ? marks[0].testName : 'No test marks recorded'}
-                </span>
-              </div>
-              <ChevronRight className="absolute bottom-3 right-3 w-4 h-4 text-slate-300 dark:text-slate-700 transition-transform group-hover:translate-x-1 group-hover:text-[#8B5CF6]" />
-            </div>
+              )}
+            </SummaryCard>
 
-            {/* Card 3: Fees Status */}
-            <div
-              onClick={() => handleTabChange('fees')}
-              className="relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
-            >
-              <div className="flex items-start justify-between gap-1">
-                <div className={`p-2 rounded-2xl border ${totalPendingFees > 0 ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'}`}>
-                  <DollarSign className="w-5 h-5" />
-                </div>
-                <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
-                  totalPendingFees > 0
-                    ? 'bg-red-500/10 text-red-500 border-red-500/20'
-                    : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
-                }`}>
-                  {totalPendingFees > 0 ? 'Pending' : 'All Paid ✓'}
-                </span>
-              </div>
-              <div className="mt-3">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">
-                  {language === 'EN' ? 'Tuition Fees Status' : 'ટ્યુશન ફી સ્થિતિ'}
-                </span>
-                <span className={`text-xl sm:text-2xl font-black block tracking-tight ${totalPendingFees > 0 ? 'text-red-500 dark:text-orange-400' : 'text-emerald-500'}`}>
-                  {totalPendingFees > 0 ? `₹${totalPendingFees.toLocaleString('en-IN')}` : 'All Paid ✓'}
-                </span>
-              </div>
-              <ChevronRight className="absolute bottom-3 right-3 w-4 h-4 text-slate-300 dark:text-slate-700 transition-transform group-hover:translate-x-1 group-hover:text-[#8B5CF6]" />
-            </div>
+            <SummaryCard onClick={() => handleTabChange('fees')} Icon={IndianRupee}
+              iconClass={totalPendingFees > 0 ? 'bg-amber-500/10 text-amber-500' : 'bg-emerald-500/10 text-emerald-500'}
+              badge={totalPendingFees > 0 ? 'Pending' : 'All Paid ✓'}
+              badgeClass={totalPendingFees > 0 ? 'bg-red-500/10 text-red-500' : 'bg-emerald-500/10 text-emerald-500'}
+              label={language === 'EN' ? 'Tuition Fees' : 'ટ્યુશન ફી'}>
+              <span className={`text-2xl font-black block ${totalPendingFees > 0 ? 'text-red-500' : 'text-emerald-500'}`}>
+                {totalPendingFees > 0 ? `₹${totalPendingFees.toLocaleString('en-IN')}` : 'All Paid ✓'}
+              </span>
+            </SummaryCard>
 
-            {/* Card 4: Student Profile Summary */}
-            <div
-              onClick={() => handleTabChange('profile')}
-              className="relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
-            >
-              <div className="flex items-start justify-between gap-1">
-                <div className="p-2 bg-purple-500/10 text-[#8B5CF6] rounded-2xl border border-[#8B5CF6]/20">
-                  <User className="w-5 h-5" />
-                </div>
-                <span className="text-[10px] font-black uppercase text-[#8B5CF6] bg-[#8B5CF6]/10 px-2 py-0.5 rounded-full border border-[#8B5CF6]/20">
-                  Std. {user?.standard || '10'}
-                </span>
-              </div>
-              <div className="mt-3">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">
-                  {language === 'EN' ? 'Student Profile' : 'પ્રોફાઇલ માહિતી'}
-                </span>
-                <span className="text-base sm:text-lg font-black text-slate-900 dark:text-white block truncate">
-                  {user?.name}
-                </span>
-                <span className="text-xs font-semibold text-slate-400 block truncate mt-0.5 pr-4">
-                  {user?.branch}
-                </span>
-              </div>
-              <ChevronRight className="absolute bottom-3 right-3 w-4 h-4 text-slate-300 dark:text-slate-700 transition-transform group-hover:translate-x-1 group-hover:text-[#8B5CF6]" />
-            </div>
+            <SummaryCard onClick={() => handleTabChange('profile')} Icon={User}
+              iconClass="bg-purple-500/10 text-[#8B5CF6]" badge={`Std. ${user?.standard || '10'}`}
+              badgeClass="bg-[#8B5CF6]/10 text-[#8B5CF6]"
+              label={language === 'EN' ? 'Student Profile' : 'પ્રોફાઇલ માહિતી'}>
+              <span className="text-base font-black text-slate-900 dark:text-white block truncate">{user?.name}</span>
+              <span className="text-[11px] font-semibold text-slate-400 block truncate">{user?.branch}</span>
+            </SummaryCard>
           </div>
         </div>
       )}
@@ -494,13 +455,14 @@ function StudentDashboardContent() {
                 <button
                   key={sub}
                   onClick={() => setSelectedSubject(sub)}
-                  className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all border shrink-0 cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl transition-all border shrink-0 cursor-pointer ${
                     selectedSubject === sub
                       ? 'bg-[#8B5CF6] text-white border-[#8B5CF6]'
                       : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
                   }`}
                 >
-                  {sub}
+                  {React.createElement(subjectIcon(sub), { className: 'w-3.5 h-3.5' })}
+                  <span>{sub}</span>
                 </button>
               ))}
             </div>
@@ -580,13 +542,14 @@ function StudentDashboardContent() {
                 <button
                   key={sub}
                   onClick={() => setSelectedSubject(sub)}
-                  className={`px-3 py-1.5 text-xs font-bold rounded-xl transition-all border shrink-0 cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl transition-all border shrink-0 cursor-pointer ${
                     selectedSubject === sub
                       ? 'bg-[#8B5CF6] text-white border-[#8B5CF6]'
                       : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
                   }`}
                 >
-                  {sub}
+                  {React.createElement(subjectIcon(sub), { className: 'w-3.5 h-3.5' })}
+                  <span>{sub}</span>
                 </button>
               ))}
             </div>
@@ -643,7 +606,7 @@ function StudentDashboardContent() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
               <div className="flex items-center space-x-3">
                 <div className="p-3 bg-emerald-500/10 text-emerald-500 rounded-2xl border border-emerald-500/20">
-                  <DollarSign className="w-6 h-6" />
+                  <IndianRupee className="w-6 h-6" />
                 </div>
                 <div>
                   <h2 className="text-base font-black text-slate-900 dark:text-white uppercase tracking-wider">
@@ -672,7 +635,7 @@ function StudentDashboardContent() {
                     onClick={handleOpenPayModal}
                     className="mt-2 w-full sm:w-auto inline-flex items-center justify-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-black bg-emerald-500 text-white hover:bg-emerald-600 active:scale-95 transition-all shadow-md shadow-emerald-500/20 cursor-pointer"
                   >
-                    <DollarSign className="w-4 h-4" />
+                    <IndianRupee className="w-4 h-4" />
                     <span>{language === 'EN' ? 'Pay Fees Online' : 'ઓનલાઇન ફી ચૂકવો'}</span>
                   </button>
                 )}
@@ -888,7 +851,7 @@ function StudentDashboardContent() {
               <div className="flex items-start justify-between pb-3 border-b border-slate-100 dark:border-slate-800 gap-2">
                 <div className="flex items-center space-x-2">
                   <div className="p-2 bg-emerald-500/10 text-emerald-500 rounded-xl shrink-0">
-                    <DollarSign className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <IndianRupee className="w-4 h-4 sm:w-5 sm:h-5" />
                   </div>
                   <div>
                     <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white leading-tight">
@@ -991,7 +954,7 @@ function StudentDashboardContent() {
             { id: 'home', labelEN: 'Home', labelGJ: 'હોમ', icon: Home },
             { id: 'attendance', labelEN: 'Attendance', labelGJ: 'હાજરી', icon: Calendar },
             { id: 'marks', labelEN: 'Marks', labelGJ: 'ગુણ', icon: Award },
-            { id: 'fees', labelEN: 'Fees', labelGJ: 'ફી', icon: DollarSign },
+            { id: 'fees', labelEN: 'Fees', labelGJ: 'ફી', icon: IndianRupee },
             { id: 'profile', labelEN: 'Profile', labelGJ: 'પ્રોફાઇલ', icon: User },
           ].map((item) => {
             const IconComp = item.icon;
@@ -1012,6 +975,7 @@ function StudentDashboardContent() {
                 <span className="text-[10px] mt-0.5 tracking-tight">
                   {language === 'GJ' ? item.labelGJ : item.labelEN}
                 </span>
+                {isActive && <span className="w-1 h-1 rounded-full bg-[#8B5CF6] mt-0.5" />}
               </button>
             );
           })}
