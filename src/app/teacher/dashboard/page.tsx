@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import SuccessOverlay from '@/components/ui/SuccessOverlay';
+import { SkeletonRows } from '@/components/ui/Skeleton';
 
 interface Student {
   _id: string;
@@ -41,7 +42,7 @@ interface Student {
 
 export default function TeacherDashboardPage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<div className="container mx-auto px-4 sm:px-6 py-8 max-w-5xl"><SkeletonRows rows={4} /></div>}>
       <TeacherDashboardContent />
     </Suspense>
   );
@@ -209,6 +210,14 @@ function TeacherDashboardContent() {
     setGridAttendance(prev => ({ ...prev, [studentId]: status }));
   };
 
+  const markAll = (status: 'present' | 'absent') => {
+    setGridAttendance(prev => {
+      const next = { ...prev };
+      filteredStudents.forEach(s => { next[s._id] = status; });
+      return next;
+    });
+  };
+
   const handleMarkChange = (studentId: string, value: string) => {
     setGridMarks(prev => ({ ...prev, [studentId]: value }));
   };
@@ -246,11 +255,11 @@ function TeacherDashboardContent() {
         showSuccess(isGj ? 'હાજરી સાચવી!' : 'Attendance Saved!');
       } else {
         const data = await response.json();
-        setErrorMsg(data.error || 'Failed to submit attendance logs');
+        setErrorMsg(data.error || (isGj ? 'હાજરી સાચવવામાં નિષ્ફળ' : 'Failed to submit attendance logs'));
       }
     } catch (err) {
       console.error(err);
-      setErrorMsg('Failed to connect to the server');
+      setErrorMsg(isGj ? 'સર્વર સાથે જોડાણ નિષ્ફળ' : 'Failed to connect to the server');
     } finally {
       setSaving(false);
     }
@@ -308,11 +317,11 @@ function TeacherDashboardContent() {
         showSuccess(isGj ? 'ગુણ સાચવ્યા!' : 'Marks Saved!');
       } else {
         const data = await response.json();
-        setErrorMsg(data.error || 'Failed to submit exam grades');
+        setErrorMsg(data.error || (isGj ? 'ગુણ સાચવવામાં નિષ્ફળ' : 'Failed to submit exam grades'));
       }
     } catch (err) {
       console.error(err);
-      setErrorMsg('Failed to connect to the server');
+      setErrorMsg(isGj ? 'સર્વર સાથે જોડાણ નિષ્ફળ' : 'Failed to connect to the server');
     } finally {
       setSaving(false);
     }
@@ -360,12 +369,12 @@ function TeacherDashboardContent() {
               {isGj ? 'શિક્ષક કાર્યક્ષેત્ર' : 'Teacher Workspace'}
             </span>
             <span className="text-xs font-bold text-slate-400">
-              {activeSubject || user?.subject || 'All Subjects'}
+              {activeSubject || user?.subject || (isGj ? 'બધા વિષયો' : 'All Subjects')}
             </span>
           </div>
 
           <h1 className="text-xl sm:text-3xl font-black mt-0.5 tracking-tight text-slate-900 dark:text-white">
-            Hello, {user?.name}!
+            {isGj ? `નમસ્તે, ${user?.name}!` : `Hello, ${user?.name}!`}
           </h1>
         </motion.div>
       </div>
@@ -400,7 +409,7 @@ function TeacherDashboardContent() {
                   <Users className="w-5 h-5" />
                 </div>
                 <span className="text-[10px] font-black uppercase text-[#8B5CF6] bg-[#8B5CF6]/10 px-2.5 py-0.5 rounded-full border border-[#8B5CF6]/20">
-                  Std. {activeStandard || 'All'}
+                  {isGj ? `ધોરણ ${activeStandard || 'બધા'}` : `Std. ${activeStandard || 'All'}`}
                 </span>
               </div>
               <div className="mt-2.5">
@@ -411,7 +420,7 @@ function TeacherDashboardContent() {
                   {students.length}
                 </span>
                 <span className="text-[10px] font-bold text-slate-400 block mt-0.5">
-                  {activeBranch || 'All Branches'}
+                  {activeBranch || (isGj ? 'બધી શાખાઓ' : 'All Branches')}
                 </span>
               </div>
               <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-[#8B5CF6]">
@@ -434,7 +443,9 @@ function TeacherDashboardContent() {
                     ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
                     : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
                 }`}>
-                  {Object.keys(gridAttendance).length > 0 ? 'Marked Today' : 'Pending'}
+                  {Object.keys(gridAttendance).length > 0
+                    ? (isGj ? 'આજે નોંધાયું' : 'Marked Today')
+                    : (isGj ? 'બાકી' : 'Pending')}
                 </span>
               </div>
               <div className="mt-2.5">
@@ -442,7 +453,9 @@ function TeacherDashboardContent() {
                   {isGj ? 'આજની હાજરી સ્થિતિ' : "Today's Attendance"}
                 </span>
                 <span className="text-lg font-black text-slate-900 dark:text-white block tracking-tight">
-                  {Object.keys(gridAttendance).length > 0 ? `Marked for ${Object.keys(gridAttendance).length} Students` : 'Not Marked Today'}
+                  {Object.keys(gridAttendance).length > 0
+                    ? (isGj ? `${Object.keys(gridAttendance).length} વિદ્યાર્થીઓ માટે નોંધાયું` : `Marked for ${Object.keys(gridAttendance).length} Students`)
+                    : (isGj ? 'આજે નોંધાયું નથી' : 'Not Marked Today')}
                 </span>
               </div>
               <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-[#8B5CF6]">
@@ -461,7 +474,7 @@ function TeacherDashboardContent() {
                   <FileSpreadsheet className="w-5 h-5" />
                 </div>
                 <span className="text-[10px] font-black uppercase text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded-full border border-blue-500/20">
-                  Exams & Marks
+                  {isGj ? 'પરીક્ષા અને ગુણ' : 'Exams & Marks'}
                 </span>
               </div>
               <div className="mt-2.5">
@@ -469,10 +482,10 @@ function TeacherDashboardContent() {
                   {isGj ? 'ટેસ્ટ ગુણ એન્ટ્રી' : 'Test Score Records'}
                 </span>
                 <span className="text-lg font-black text-slate-900 dark:text-white block tracking-tight truncate">
-                  {testName || 'Unit Test Grade Sheet'}
+                  {testName || (isGj ? 'યુનિટ ટેસ્ટ ગુણપત્રક' : 'Unit Test Grade Sheet')}
                 </span>
                 <span className="text-[10px] font-bold text-slate-400 block mt-0.5">
-                  Total Marks: {totalMarks}
+                  {isGj ? 'કુલ ગુણ' : 'Total Marks'}: {totalMarks}
                 </span>
               </div>
               <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-[#8B5CF6]">
@@ -532,7 +545,7 @@ function TeacherDashboardContent() {
                   >
                     <span className="flex items-center space-x-1">
                       <BookOpen className="w-3 h-3" />
-                      <span>Standard {std}</span>
+                      <span>{isGj ? 'ધોરણ' : 'Standard'} {std}</span>
                     </span>
                   </button>
                 ))}
@@ -606,13 +619,19 @@ function TeacherDashboardContent() {
                       className="px-3 py-2 text-xs font-bold text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-[#8B5CF6] focus:outline-none" />
                     <button type="button" onClick={() => shiftDate(1)} className="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-center"><ChevronRight className="w-4 h-4" /></button>
                   </div>
-                  <p className="text-center text-[10px] font-bold text-slate-400">{presentCountT} Present • {filteredStudents.length - presentCountT} Absent</p>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold text-slate-400">
+                      {Object.values(gridAttendance).filter(v => v === 'present').length} {isGj ? 'હાજર' : 'Present'} • {Object.values(gridAttendance).filter(v => v === 'absent').length} {isGj ? 'ગેરહાજર' : 'Absent'}
+                    </span>
+                    <div className="flex gap-2">
+                      <button type="button" onClick={() => markAll('present')} className="px-3 py-1.5 text-[11px] font-black rounded-lg bg-emerald-500/10 text-emerald-600 border border-emerald-500/30">{isGj ? 'બધા હાજર' : 'All Present'}</button>
+                      <button type="button" onClick={() => markAll('absent')} className="px-3 py-1.5 text-[11px] font-black rounded-lg bg-red-500/10 text-red-500 border border-red-500/30">{isGj ? 'બધા ગેરહાજર' : 'All Absent'}</button>
+                    </div>
+                  </div>
                 </div>
 
                 {loading ? (
-                  <div className="min-h-[120px] py-6 flex justify-center items-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
-                  </div>
+                  <SkeletonRows rows={5} />
                 ) : filteredStudents.length === 0 ? (
                   <div className="text-center min-h-[120px] py-6 text-slate-400 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col items-center justify-center space-y-1.5 p-4">
                     <ClipboardList className="w-8 h-8 text-slate-300 dark:text-slate-700" />
@@ -672,7 +691,7 @@ function TeacherDashboardContent() {
                       <input
                         type="text"
                         required
-                        placeholder="e.g. Unit Test 1"
+                        placeholder={isGj ? 'દા.ત. યુનિટ ટેસ્ટ 1' : 'e.g. Unit Test 1'}
                         value={testName}
                         onChange={(e) => setTestName(e.target.value)}
                         className="flex-1 min-w-0 px-3.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-[#8B5CF6] focus:outline-none"
@@ -704,9 +723,7 @@ function TeacherDashboardContent() {
                 </div>
 
                 {loading ? (
-                  <div className="min-h-[120px] py-6 flex justify-center items-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
-                  </div>
+                  <SkeletonRows rows={5} />
                 ) : filteredStudents.length === 0 ? (
                   <div className="text-center min-h-[120px] py-6 text-slate-400 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col items-center justify-center space-y-1.5 p-4">
                     <ClipboardList className="w-8 h-8 text-slate-300 dark:text-slate-700" />
@@ -727,7 +744,7 @@ function TeacherDashboardContent() {
                             type="number"
                             min="0"
                             max={totalMarks}
-                            placeholder="Ab"
+                            placeholder={isGj ? 'ગેર' : 'Ab'}
                             value={val}
                             onChange={(e) => handleMarkChange(student._id, e.target.value)}
                             className="w-20 px-2.5 py-1.5 text-center text-xs font-bold bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg focus:border-[#8B5CF6] focus:outline-none shrink-0"
@@ -775,24 +792,24 @@ function TeacherDashboardContent() {
                   {user?.name}
                 </h2>
                 <p className="text-xs font-semibold text-[#8B5CF6]">
-                  Teacher • {user?.subject || 'Faculty Member'}
+                  {isGj ? 'શિક્ષક' : 'Teacher'} • {user?.subject || (isGj ? 'શિક્ષક સભ્ય' : 'Faculty Member')}
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800/60 space-y-1">
-                <span className="text-[10px] font-black uppercase text-slate-400 block">Registered Email</span>
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">{user?.email || 'N/A'}</span>
+                <span className="text-[10px] font-black uppercase text-slate-400 block">{isGj ? 'નોંધાયેલ ઈમેલ' : 'Registered Email'}</span>
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">{user?.email || <span className="text-slate-400">{isGj ? 'ઉમેરેલ નથી' : 'Not added'}</span>}</span>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800/60 space-y-1">
-                <span className="text-[10px] font-black uppercase text-slate-400 block">Phone Contact</span>
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">{(user as any)?.phone || 'N/A'}</span>
+                <span className="text-[10px] font-black uppercase text-slate-400 block">{isGj ? 'ફોન નંબર' : 'Phone Contact'}</span>
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">{(user as any)?.phone || <span className="text-slate-400">{isGj ? 'ઉમેરેલ નથી' : 'Not added'}</span>}</span>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800/60 space-y-1">
-                <span className="text-[10px] font-black uppercase text-slate-400 block">Assigned Branches</span>
+                <span className="text-[10px] font-black uppercase text-slate-400 block">{isGj ? 'સોંપેલ શાખાઓ' : 'Assigned Branches'}</span>
                 <div className="flex flex-wrap gap-1 mt-1">
                   {assignedBranches.map((b) => (
                     <span key={b} className="px-2 py-0.5 text-[10px] font-bold bg-[#8B5CF6]/10 text-[#8B5CF6] rounded-md border border-[#8B5CF6]/20">
@@ -803,11 +820,11 @@ function TeacherDashboardContent() {
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800/60 space-y-1">
-                <span className="text-[10px] font-black uppercase text-slate-400 block">Assigned Standards</span>
+                <span className="text-[10px] font-black uppercase text-slate-400 block">{isGj ? 'સોંપેલ ધોરણો' : 'Assigned Standards'}</span>
                 <div className="flex flex-wrap gap-1 mt-1">
                   {assignedStandards.map((s) => (
                     <span key={s} className="px-2 py-0.5 text-[10px] font-bold bg-[#8B5CF6]/10 text-[#8B5CF6] rounded-md border border-[#8B5CF6]/20">
-                      Std. {s}
+                      {isGj ? 'ધોરણ' : 'Std.'} {s}
                     </span>
                   ))}
                 </div>
