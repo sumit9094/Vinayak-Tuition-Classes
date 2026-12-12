@@ -39,7 +39,7 @@ export default function ConfirmDialog({
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 30, opacity: 0 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-2xl text-left"
+            className="w-full max-w-sm rounded-2xl glass p-5 shadow-2xl text-left"
           >
             <div className="flex items-start gap-3">
               <div

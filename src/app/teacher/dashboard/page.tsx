@@ -788,7 +788,7 @@ function TeacherDashboardContent() {
     </AnimatePresence>
 
     {/* Fixed Bottom Navigation Bar for Teacher Workspace */}
-    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-slate-900/95 border-t border-slate-200 dark:border-slate-800 shadow-xl backdrop-blur-md">
+    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 glass border-t border-white/40 dark:border-white/10 shadow-xl">
       <div className="max-w-md mx-auto flex items-center justify-around py-2 px-2">
         {[
           { id: 'home', labelEN: 'Home', labelGJ: 'હોમ', icon: Home },

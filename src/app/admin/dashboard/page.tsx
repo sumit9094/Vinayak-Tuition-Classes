@@ -1112,7 +1112,7 @@ function AdminDashboardContent() {
             <button
               type="button"
               onClick={() => handleTabChange('students')}
-              className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm text-left flex flex-col justify-between gap-2 active:scale-[0.98] transition-transform cursor-pointer"
+              className="rounded-2xl glass p-4 shadow-sm text-left flex flex-col justify-between gap-2 active:scale-[0.98] transition-transform cursor-pointer"
             >
               <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center">
                 <Users className="w-4 h-4" />
@@ -1126,7 +1126,7 @@ function AdminDashboardContent() {
             <button
               type="button"
               onClick={() => handleTabChange('teachers')}
-              className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm text-left flex flex-col justify-between gap-2 active:scale-[0.98] transition-transform cursor-pointer"
+              className="rounded-2xl glass p-4 shadow-sm text-left flex flex-col justify-between gap-2 active:scale-[0.98] transition-transform cursor-pointer"
             >
               <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
                 <GraduationCap className="w-4 h-4" />
@@ -1140,7 +1140,7 @@ function AdminDashboardContent() {
             <button
               type="button"
               onClick={() => handleTabChange('fees')}
-              className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm text-left flex flex-col justify-between gap-2 active:scale-[0.98] transition-transform cursor-pointer"
+              className="rounded-2xl glass p-4 shadow-sm text-left flex flex-col justify-between gap-2 active:scale-[0.98] transition-transform cursor-pointer"
             >
               <div className="w-9 h-9 rounded-xl bg-[#8B5CF6]/10 text-[#8B5CF6] flex items-center justify-center">
                 <IndianRupee className="w-4 h-4" />
@@ -1156,10 +1156,10 @@ function AdminDashboardContent() {
             <button
               type="button"
               onClick={() => handleTabChange('enquiries')}
-              className={`relative rounded-2xl border p-4 shadow-sm text-left flex flex-col justify-between gap-2 active:scale-[0.98] transition-transform cursor-pointer ${
+              className={`relative rounded-2xl glass p-4 shadow-sm text-left flex flex-col justify-between gap-2 active:scale-[0.98] transition-transform cursor-pointer ${
                 unreviewedEnquiriesCount > 0
-                  ? 'border-amber-300 dark:border-amber-700/60 bg-amber-50/70 dark:bg-amber-950/20'
-                  : 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900'
+                  ? 'border-amber-300 dark:border-amber-600/70'
+                  : ''
               }`}
             >
               {unreviewedEnquiriesCount > 0 && (
@@ -1623,7 +1623,7 @@ function AdminDashboardContent() {
             {/* Bottom-sheet / Modal: Add teacher form */}
             {showAddTeacherModal && (
               <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setShowAddTeacherModal(false)}>
-                <div onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xl text-left">
+                <div onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl glass p-5 shadow-2xl text-left">
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center">
                       <PlusCircle className="w-4 h-4 text-[#8B5CF6] mr-2" />
@@ -2981,7 +2981,7 @@ function AdminDashboardContent() {
             {/* Bottom-sheet / Modal: Upload Form */}
             {showUploadGalleryModal && (
               <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setShowUploadGalleryModal(false)}>
-                <div onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xl">
+                <div onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl glass p-5 shadow-2xl">
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center">
                       <ImageIcon className="w-4 h-4 text-[#8B5CF6] mr-2" />
@@ -3641,7 +3641,7 @@ function AdminDashboardContent() {
         )}
       </AnimatePresence>
       {/* Fixed Mobile Bottom Navigation (5 Tabs) */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-50 glass border-t border-white/40 dark:border-white/10">
         <div className="max-w-md mx-auto flex items-center justify-around py-1.5 px-1">
           {NAV.map((item) => {
             const IconComp = item.Icon;

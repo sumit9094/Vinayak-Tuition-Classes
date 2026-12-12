@@ -26,8 +26,7 @@ export default function SuccessOverlay({ message, onClose, duration = 2500 }: Su
       className="fixed inset-0 z-[9999] flex items-center justify-center"
       aria-live="polite"
     >
-      {/* Blurred backdrop */}
-      <div className="absolute inset-0 bg-black/20 dark:bg-black/40 backdrop-blur-sm" />
+      <div className="absolute inset-0 bg-black/30 dark:bg-black/50" />
 
       {/* Card */}
       <motion.div
@@ -35,7 +34,7 @@ export default function SuccessOverlay({ message, onClose, duration = 2500 }: Su
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.9, y: -10 }}
         transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-        className="relative z-10 flex flex-col items-center gap-4 bg-white dark:bg-slate-900 rounded-3xl px-10 py-8 shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden cursor-pointer"
+        className="relative z-10 flex flex-col items-center gap-4 glass rounded-3xl px-10 py-8 shadow-2xl overflow-hidden cursor-pointer"
         onClick={onClose}
         role="alertdialog"
         aria-label={message}

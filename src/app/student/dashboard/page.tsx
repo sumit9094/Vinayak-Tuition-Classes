@@ -68,7 +68,7 @@ function SummaryCard({ onClick, Icon, iconClass, badge, badgeClass, label, child
 }) {
   return (
     <button type="button" onClick={onClick}
-      className="relative text-left rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm active:scale-[0.98] transition-transform flex flex-col justify-between min-h-[132px] cursor-pointer">
+      className="relative text-left rounded-2xl glass p-4 shadow-sm active:scale-[0.98] transition-transform flex flex-col justify-between min-h-[132px] cursor-pointer">
       <div className="flex items-start justify-between gap-2">
         <div className={`p-2 rounded-xl ${iconClass}`}><Icon className="w-4 h-4" /></div>
         <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full whitespace-nowrap ${badgeClass}`}>{badge}</span>
@@ -777,7 +777,7 @@ function StudentDashboardContent() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowPayModal(false)}
-              className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
+              className="fixed inset-0 bg-slate-950/50"
             />
 
             {/* Modal Content */}
@@ -785,7 +785,7 @@ function StudentDashboardContent() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="relative z-10 w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-2xl overflow-y-auto max-h-[85vh] text-left space-y-3 sm:space-y-3.5"
+              className="relative z-10 w-full max-w-md glass rounded-3xl p-4 sm:p-5 shadow-2xl overflow-y-auto max-h-[85vh] text-left space-y-3 sm:space-y-3.5"
             >
               {/* Top Bar Header */}
               <div className="flex items-start justify-between pb-3 border-b border-slate-100 dark:border-slate-800 gap-2">
@@ -888,7 +888,7 @@ function StudentDashboardContent() {
       </AnimatePresence>
 
       {/* Fixed Bottom Navigation Bar for Student Dashboard */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-slate-900/95 border-t border-slate-200 dark:border-slate-800 shadow-xl backdrop-blur-md">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 glass border-t border-white/40 dark:border-white/10 shadow-xl">
         <div className="max-w-md mx-auto flex items-center justify-around py-2 px-2">
           {[
             { id: 'home', labelEN: 'Home', labelGJ: 'હોમ', icon: Home },

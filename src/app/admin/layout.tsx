@@ -37,9 +37,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-darkObsidian dark:text-white transition-colors duration-300">
+    <div className="min-h-screen flex flex-col app-bg text-slate-900 dark:text-white transition-colors duration-300">
       {/* Protected Dashboard Header */}
-      <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-950/60 backdrop-blur-md border-b border-slate-200 dark:border-slate-850 py-2.5 shadow-sm">
+      <header className="sticky top-0 z-40 glass border-b border-white/40 dark:border-white/10 py-2.5 shadow-sm">
         <div className="container mx-auto px-4 sm:px-6 flex justify-between items-center">
           {/* Left: Logo */}
           <div className="flex items-center space-x-3">
