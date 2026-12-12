@@ -323,6 +323,16 @@ function TeacherDashboardContent() {
     s.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const fmtLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const shiftDate = (days: number) => {
+    const d = new Date(attendanceDate + 'T00:00:00');
+    d.setDate(d.getDate() + days);
+    setAttendanceDate(fmtLocal(d));
+  };
+  const avatarColors = ['bg-emerald-100 text-emerald-700', 'bg-violet-100 text-violet-700', 'bg-amber-100 text-amber-700', 'bg-blue-100 text-blue-700', 'bg-pink-100 text-pink-700'];
+  const initialsOf = (n: string) => n.split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+  const presentCountT = filteredStudents.filter(s => (gridAttendance[s._id] || 'present') === 'present').length;
+
     return (
     <>
     <div className="container mx-auto px-4 sm:px-6 py-5 sm:py-8 max-w-5xl flex-grow flex flex-col justify-start pb-40 lg:pb-24">
@@ -335,7 +345,7 @@ function TeacherDashboardContent() {
               className="inline-flex items-center space-x-1 text-xs font-bold text-slate-500 hover:text-[#8B5CF6] dark:text-slate-400 dark:hover:text-white transition-all py-1 px-2.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{isGj ? 'હોમ પેજ' : 'Back to Home'}</span>
+              <span>{isGj ? 'હોમ પેજ' : 'Back to Home'}</span>
             </Link>
             {user?.role === 'admin' && (
               <Link
@@ -588,25 +598,15 @@ function TeacherDashboardContent() {
           <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm">
             {activeTab === 'attendance' ? (
               /* ATTENDANCE FORM */
-              <form onSubmit={handleBulkAttendanceSubmit} className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800 text-left">
-                  <div className="space-y-0.5">
-                    <span className="text-xs font-black text-slate-800 dark:text-slate-200 block">
-                      {isGj ? 'હાજરી તારીખ સેટ કરો' : 'Attendance Date'}
-                    </span>
-                    <span className="text-[10px] text-slate-400 block font-semibold">
-                      {isGj ? 'આ તારીખના ગ્રીડ ડેટા આપોઆપ લોડ થશે' : 'Existing entries for this date will pre-fill'}
-                    </span>
+              <form onSubmit={handleBulkAttendanceSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-center gap-2">
+                    <button type="button" onClick={() => shiftDate(-1)} className="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-center"><ChevronRight className="w-4 h-4 rotate-180" /></button>
+                    <input type="date" value={attendanceDate} onChange={(e) => setAttendanceDate(e.target.value)} required
+                      className="px-3 py-2 text-xs font-bold text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-[#8B5CF6] focus:outline-none" />
+                    <button type="button" onClick={() => shiftDate(1)} className="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-center"><ChevronRight className="w-4 h-4" /></button>
                   </div>
-                  <div>
-                    <input
-                      type="date"
-                      value={attendanceDate}
-                      onChange={(e) => setAttendanceDate(e.target.value)}
-                      required
-                      className="px-3.5 py-2 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-[#8B5CF6] focus:outline-none"
-                    />
-                  </div>
+                  <p className="text-center text-[10px] font-bold text-slate-400">{presentCountT} Present • {filteredStudents.length - presentCountT} Absent</p>
                 </div>
 
                 {loading ? (
@@ -620,64 +620,24 @@ function TeacherDashboardContent() {
                     <span className="text-xs">{isGj ? 'પસંદ કરેલ શાખા અને ધોરણમાં કોઈ ડેટા નથી' : 'No student records registered in this branch & standard.'}</span>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto w-full border border-slate-200 dark:border-slate-800 rounded-2xl [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
-                    <table className="min-w-full text-left border-collapse">
-                      <thead>
-                        <tr className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
-                          <th className="py-3 px-4 sm:px-6 w-3/5">{isGj ? 'વિદ્યાર્થીનું નામ' : 'Student Name'}</th>
-                          <th className="py-3 px-4 sm:px-6 text-center">{isGj ? 'હાજર' : 'Present'}</th>
-                          <th className="py-3 px-4 sm:px-6 text-center">{isGj ? 'ગેરહાજર' : 'Absent'}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-                        {filteredStudents.map((student) => {
-                          const currentStatus = gridAttendance[student._id] || 'present';
-                          return (
-                            <tr key={student._id} className="text-xs hover:bg-slate-50/50 dark:hover:bg-slate-900/40">
-                              <td className="py-3.5 px-4 sm:px-6 font-bold text-slate-800 dark:text-slate-200">
-                                {student.name}
-                              </td>
-                              <td className="py-3.5 px-4 sm:px-6 text-center">
-                                <label className="inline-flex items-center cursor-pointer">
-                                  <input
-                                    type="radio"
-                                    name={`status-${student._id}`}
-                                    checked={currentStatus === 'present'}
-                                    onChange={() => handleAttendanceChange(student._id, 'present')}
-                                    className="sr-only"
-                                  />
-                                  <div className={`w-6 h-6 rounded-full border flex items-center justify-center transition-all ${
-                                    currentStatus === 'present'
-                                      ? 'bg-emerald-500 text-white border-emerald-500'
-                                      : 'border-slate-300 dark:border-slate-700'
-                                  }`}>
-                                    {currentStatus === 'present' && <Check className="w-3.5 h-3.5" />}
-                                  </div>
-                                </label>
-                              </td>
-                              <td className="py-3.5 px-4 sm:px-6 text-center">
-                                <label className="inline-flex items-center cursor-pointer">
-                                  <input
-                                    type="radio"
-                                    name={`status-${student._id}`}
-                                    checked={currentStatus === 'absent'}
-                                    onChange={() => handleAttendanceChange(student._id, 'absent')}
-                                    className="sr-only"
-                                  />
-                                  <div className={`w-6 h-6 rounded-full border flex items-center justify-center transition-all ${
-                                    currentStatus === 'absent'
-                                      ? 'bg-red-500 text-white border-red-500'
-                                      : 'border-slate-300 dark:border-slate-700'
-                                  }`}>
-                                    {currentStatus === 'absent' && <X className="w-3.5 h-3.5" />}
-                                  </div>
-                                </label>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+                  <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800/60 overflow-hidden">
+                    {filteredStudents.map((student, i) => {
+                      const status = gridAttendance[student._id] || 'present';
+                      return (
+                        <div key={student._id} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-[11px] font-black ${avatarColors[i % avatarColors.length]}`}>{initialsOf(student.name)}</span>
+                            <span className="text-sm font-bold text-slate-800 dark:text-slate-200 truncate">{student.name}</span>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button type="button" onClick={() => handleAttendanceChange(student._id, 'present')}
+                              className={`w-10 h-9 rounded-lg text-xs font-black border transition-all ${status === 'present' ? 'bg-emerald-500 text-white border-emerald-500' : 'border-emerald-500/40 text-emerald-600'}`}>P</button>
+                            <button type="button" onClick={() => handleAttendanceChange(student._id, 'absent')}
+                              className={`w-10 h-9 rounded-lg text-xs font-black border transition-all ${status === 'absent' ? 'bg-red-500 text-white border-red-500' : 'border-red-500/40 text-red-500'}`}>A</button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
 
@@ -693,7 +653,7 @@ function TeacherDashboardContent() {
                       ) : (
                         <>
                           <Save className="w-4 h-4" />
-                          <span>{isGj ? 'હાજરી સબમિટ કરો' : 'Submit Attendance Register'}</span>
+                          <span>{isGj ? `હાજરી સબમિટ કરો (${students.length})` : `Submit Attendance Register (${students.length})`}</span>
                         </>
                       )}
                     </button>
@@ -754,40 +714,27 @@ function TeacherDashboardContent() {
                     <span className="text-xs">{isGj ? 'ટેસ્ટનું નામ ઉમેરો અને લિંક ડેટા પર ક્લિક કરો' : 'Enter test title and click "Load Logs"'}</span>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto w-full border border-slate-200 dark:border-slate-800 rounded-2xl [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
-                    <table className="min-w-full text-left border-collapse">
-                      <thead>
-                        <tr className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
-                          <th className="py-3 px-4 sm:px-6 w-3/5">{isGj ? 'વિદ્યાર્થીનું નામ' : 'Student Name'}</th>
-                          <th className="py-3 px-4 sm:px-6 text-center">{isGj ? 'મેળવેલ ગુણ' : 'Marks Obtained'}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
-                        {filteredStudents.map((student) => {
-                          const val = gridMarks[student._id] || '';
-                          return (
-                            <tr key={student._id} className="text-xs hover:bg-slate-50/50 dark:hover:bg-slate-900/40">
-                              <td className="py-3.5 px-4 sm:px-6 font-bold text-slate-800 dark:text-slate-200">
-                                {student.name}
-                              </td>
-                              <td className="py-3 px-4 sm:px-6 text-center">
-                                <div className="flex justify-center">
-                                  <input
-                                    type="number"
-                                    min="0"
-                                    max={totalMarks}
-                                    placeholder="Ab"
-                                    value={val}
-                                    onChange={(e) => handleMarkChange(student._id, e.target.value)}
-                                    className="w-full max-w-[90px] px-2.5 py-1 text-center font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg focus:border-[#8B5CF6] focus:outline-none"
-                                  />
-                                </div>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
+                  <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800/60 overflow-hidden">
+                    {filteredStudents.map((student, i) => {
+                      const val = gridMarks[student._id] || '';
+                      return (
+                        <div key={student._id} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span className={`w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-[11px] font-black ${avatarColors[i % avatarColors.length]}`}>{initialsOf(student.name)}</span>
+                            <span className="text-sm font-bold text-slate-800 dark:text-slate-200 truncate">{student.name}</span>
+                          </div>
+                          <input
+                            type="number"
+                            min="0"
+                            max={totalMarks}
+                            placeholder="Ab"
+                            value={val}
+                            onChange={(e) => handleMarkChange(student._id, e.target.value)}
+                            className="w-20 px-2.5 py-1.5 text-center text-xs font-bold bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg focus:border-[#8B5CF6] focus:outline-none shrink-0"
+                          />
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
 

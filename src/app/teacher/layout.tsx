@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { LogOut, Sun, Moon, Globe, Briefcase } from 'lucide-react';
+import { LogOut, Sun, Moon, Globe, Briefcase, GraduationCap } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -38,10 +38,11 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-darkObsidian dark:text-white transition-colors duration-300">
       {/* Teacher Portal Header */}
-      <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-950/60 backdrop-blur-md border-b border-slate-200 dark:border-slate-850 py-4 shadow-sm">
+      <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-950/60 backdrop-blur-md border-b border-slate-200 dark:border-slate-850 py-3 shadow-sm">
         <div className="container mx-auto px-4 sm:px-6 flex justify-between items-center">
           {/* Logo / Brand */}
-          <Link href="/" className="flex items-center space-x-2 group">
+          <Link href="/" className="flex items-center gap-2 group">
+            <span className="w-8 h-8 rounded-xl bg-[#8B5CF6]/10 text-[#8B5CF6] flex items-center justify-center"><GraduationCap className="w-4 h-4" /></span>
             <div>
               <span className="text-lg font-black text-slate-900 dark:text-white tracking-tight block">VINAYAK</span>
               <span className="text-[9px] font-bold text-accentCyan tracking-[0.2em] uppercase -mt-1 block">
@@ -92,7 +93,7 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
 
             <button
               onClick={handleSignOut}
-              className="flex items-center space-x-1 text-xs font-bold py-1.5 px-3 rounded-full text-white bg-red-500 hover:bg-red-600 shadow-sm transition-colors focus:outline-none cursor-pointer"
+              className="flex items-center space-x-1 text-xs font-bold p-2 sm:py-1.5 sm:px-3 rounded-full text-white bg-red-500 hover:bg-red-600 shadow-sm transition-colors focus:outline-none cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{t('authLogoutBtn')}</span>
