@@ -38,13 +38,19 @@ import {
   Image as ImageIcon,
   Upload,
   ChevronRight,
-  LogOut
+  LogOut,
+  Home,
+  IndianRupee,
+  MoreHorizontal,
+  RefreshCw,
+  Plus
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SUBJECTS_BY_STANDARD } from '@/lib/constants';
 import SuccessOverlay from '@/components/ui/SuccessOverlay';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { SkeletonRows } from '@/components/ui/Skeleton';
+import Segmented from '@/components/admin/Segmented';
 
 interface Student {
   _id: string;
@@ -123,6 +129,17 @@ function AdminDashboardContent() {
   const [activeTab, setActiveTab] = useState<string | null>(initialTab);
   const [isNavDrawerOpen, setIsNavDrawerOpen] = useState<boolean>(false);
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
+  const [showSearch, setShowSearch] = useState<boolean>(false);
+  const [showAddTeacherModal, setShowAddTeacherModal] = useState<boolean>(false);
+  const [showUploadGalleryModal, setShowUploadGalleryModal] = useState<boolean>(false);
+
+  const NAV = [
+    { id: 'home',    Icon: Home,           en: 'Home',    gj: 'હોમ',    sections: [] as string[] },
+    { id: 'people',  Icon: Users,          en: 'People',  gj: 'લોકો',   sections: ['students', 'teachers'] },
+    { id: 'fees',    Icon: IndianRupee,    en: 'Fees',    gj: 'ફી',     sections: ['fees', 'claims'] },
+    { id: 'records', Icon: ClipboardList,  en: 'Records', gj: 'રેકોર્ડ', sections: ['attendance', 'marks'] },
+    { id: 'more',    Icon: MoreHorizontal, en: 'More',    gj: 'વધુ',    sections: ['enquiries', 'reviews', 'gallery'] },
+  ];
 
   const handleTabChange = (tab: any) => {
     setActiveTab(tab);
@@ -138,15 +155,15 @@ function AdminDashboardContent() {
   };
 
   const SECTION_INFO: Record<string, { labelEN: string; labelGJ: string; icon: any; desc: string }> = {
-    students: { labelEN: 'Students', labelGJ: 'વિદ્યાર્થીઓ', icon: Users, desc: 'Registered student accounts and profiles' },
-    teachers: { labelEN: 'Teachers', labelGJ: 'શિક્ષકો', icon: Briefcase, desc: 'Registered faculty accounts and subject permissions' },
-    enquiries: { labelEN: 'Admissions / Enquiries', labelGJ: 'પ્રવેશ / પૂછપરછ', icon: ClipboardList, desc: 'New online admission form submissions' },
-    reviews: { labelEN: 'Reviews / Testimonials', labelGJ: 'રિવ્યૂ / પ્રતિભાવ', icon: Star, desc: 'Student and parent review submissions' },
-    attendance: { labelEN: 'Attendance Logs', labelGJ: 'હાજરી નોંધ', icon: Calendar, desc: 'Daily attendance progress tracking' },
-    marks: { labelEN: 'Marks Reports', labelGJ: 'ગુણ રિપોર્ટ', icon: Award, desc: 'Student test scores and progress analytics' },
-    fees: { labelEN: 'Fees Management', labelGJ: 'ફી વ્યવસ્થાપન', icon: DollarSign, desc: 'Tuition fees liabilities and payment history' },
-    claims: { labelEN: 'Payment Claims', labelGJ: 'ચુકવણી દાવા', icon: FileText, desc: 'Student UPI payment claim approvals' },
-    gallery: { labelEN: 'Gallery Photos', labelGJ: 'ગેલેરી ફોટા', icon: ImageIcon, desc: 'Public gallery photos and media assets' },
+    students: { labelEN: 'Students', labelGJ: 'વિદ્યાર્થીઓ', icon: Users, desc: '' },
+    teachers: { labelEN: 'Teachers', labelGJ: 'શિક્ષકો', icon: Briefcase, desc: '' },
+    enquiries: { labelEN: 'Enquiries', labelGJ: 'પૂછપરછ', icon: ClipboardList, desc: '' },
+    reviews: { labelEN: 'Reviews', labelGJ: 'રિવ્યૂ', icon: Star, desc: '' },
+    attendance: { labelEN: 'Attendance', labelGJ: 'હાજરી', icon: Calendar, desc: '' },
+    marks: { labelEN: 'Marks', labelGJ: 'ગુણ', icon: Award, desc: '' },
+    fees: { labelEN: 'Fees', labelGJ: 'ફી', icon: DollarSign, desc: '' },
+    claims: { labelEN: 'Claims', labelGJ: 'દાવા', icon: FileText, desc: '' },
+    gallery: { labelEN: 'Gallery', labelGJ: 'ગેલેરી', icon: ImageIcon, desc: '' },
   };
 
   const [confirmState, setConfirmState] = useState<null | { title: string; message: string; danger: boolean; onConfirm: () => void }>(null);
@@ -964,48 +981,114 @@ function AdminDashboardContent() {
   const allSubjects = ["English", "Maths", "Social Science", "Science", "Account", "Business Administration", "Economics", "Statistics"];
   const availableSubjects = SUBJECTS_BY_STANDARD[filterStandard] || allSubjects;
 
+  const isGj = language === 'GJ';
+  const firstName = (user?.name || (isGj ? 'એડમિન' : 'Admin')).split(' ')[0];
+  const unreviewedEnquiriesCount = enquiries.filter((e: any) => !e.reviewed).length;
+  const pendingReviewsCount = reviewsPending.length;
+  const pendingClaimsCount = paymentClaims.filter((c: any) => c.status === 'pending').length;
+  const totalPendingFees = fees.reduce((sum: number, r: any) => sum + (r.totalPending || 0), 0);
+  const activeNavId = activeTab === null
+    ? 'home'
+    : activeTab === 'more'
+    ? 'more'
+    : (NAV.find(n => n.sections.includes(activeTab))?.id || 'home');
+
   return (
-    <div className="container mx-auto px-3 sm:px-6 py-5 sm:py-8 max-w-6xl flex-grow flex flex-col justify-start">
-      {/* Header Banner */}
-      <div className="mb-4 space-y-2 text-left">
-        {/* Row 1: Back to Home + Refresh + Switch to Teacher Workspace */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/"
-            className="inline-flex items-center space-x-1 text-xs font-bold text-slate-500 hover:text-[#8B5CF6] dark:text-slate-400 dark:hover:text-white transition-all py-1 px-2.5 rounded-full bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{language === 'GJ' ? 'હોમ પેજ' : 'Back to Home'}</span>
-          </Link>
-          <button
-            onClick={handleRefreshRecords}
-            disabled={isRefreshing || loading}
-            className="px-2.5 py-1 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm cursor-pointer text-slate-700 dark:text-slate-200 inline-flex items-center space-x-1"
-          >
-            <RotateCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#8B5CF6]' : ''}`} />
-            <span>{isRefreshing ? (language === 'GJ' ? 'રિફ્રેશ થઈ રહ્યું છે...' : 'Refreshing...') : (language === 'GJ' ? 'રિફ્રેશ' : 'Refresh')}</span>
-          </button>
-          <Link
-            href="/teacher/dashboard"
-            className="px-2.5 py-1 text-xs font-black bg-[#8B5CF6]/10 hover:bg-[#8B5CF6]/20 text-[#8B5CF6] border border-[#8B5CF6]/20 rounded-full transition-all shadow-sm inline-flex items-center"
-          >
-            {language === 'GJ' ? 'શિક્ષક વર્કસ્પેસ પર જાઓ' : 'Switch to Teacher Workspace'}
-          </Link>
+    <div className="container mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8 max-w-6xl flex-grow flex flex-col justify-start">
+      {/* Slim Top Row */}
+      <div className="flex items-center justify-between gap-2 mb-4 text-left">
+        <div className="flex items-center gap-2.5 min-w-0">
+          {activeTab === null ? (
+            <Link
+              href="/"
+              aria-label={isGj ? 'પાછળ' : 'Back'}
+              className="w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#8B5CF6] shadow-sm shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => handleTabChange(null)}
+              aria-label={isGj ? 'પાછળ' : 'Back'}
+              className="w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#8B5CF6] shadow-sm shrink-0 cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+          )}
+          <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-white truncate">
+            {activeTab === null
+              ? (isGj ? `નમસ્તે, ${firstName}` : `Hello, ${firstName}`)
+              : activeTab === 'more'
+              ? (isGj ? 'વધુ' : 'More')
+              : (isGj ? SECTION_INFO[activeTab]?.labelGJ : SECTION_INFO[activeTab]?.labelEN)}
+          </h1>
         </div>
 
-        {/* Row 2: Pill + Greeting + Description */}
-        <div className="space-y-1">
-          <span className="inline-block text-[10px] font-black uppercase text-[#8B5CF6] tracking-[0.2em] bg-[#8B5CF6]/10 px-2.5 py-0.5 rounded-full border border-[#8B5CF6]/20">
-            {language === 'GJ' ? 'એડમિન કેન્દ્ર' : 'Administrative Center'}
-          </span>
-          <h1 className="text-xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-            {language === 'GJ' ? `નમસ્તે, ${user?.name || 'એડમિન'}!` : `Hello, ${user?.name || 'Administrator'}!`}
-          </h1>
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            {language === 'GJ' ? 'નોંધણી, શિક્ષક ખાતા, દૈનિક હાજરી અને ટેસ્ટ ગુણનું સંચાલન કરો.' : 'Manage registrations, teachers accounts, daily attendance, and test records.'}
-          </p>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {(activeTab === 'students' || activeTab === 'teachers' || activeTab === 'fees') && (
+            <button
+              type="button"
+              onClick={() => setShowSearch((prev) => !prev)}
+              aria-label={isGj ? 'શોધો' : 'Search'}
+              className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+                showSearch
+                  ? 'bg-[#8B5CF6] text-white border-[#8B5CF6]'
+                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              <Search className="w-4 h-4" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleRefreshRecords}
+            disabled={isRefreshing || loading}
+            aria-label={isGj ? 'રિફ્રેશ' : 'Refresh'}
+            className="w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#8B5CF6] shadow-sm cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#8B5CF6]' : ''}`} />
+          </button>
         </div>
       </div>
+
+      {/* Segmented Switch for People, Fees, and Records */}
+      {activeTab && ['students', 'teachers'].includes(activeTab) && (
+        <div className="mb-3">
+          <Segmented
+            items={[
+              { id: 'students', label: isGj ? 'વિદ્યાર્થીઓ' : 'Students' },
+              { id: 'teachers', label: isGj ? 'શિક્ષકો' : 'Teachers' },
+            ]}
+            value={activeTab}
+            onChange={(v) => handleTabChange(v)}
+          />
+        </div>
+      )}
+      {activeTab && ['fees', 'claims'].includes(activeTab) && (
+        <div className="mb-3">
+          <Segmented
+            items={[
+              { id: 'fees', label: isGj ? 'ફી' : 'Fees' },
+              { id: 'claims', label: isGj ? 'દાવા' : 'Claims' },
+            ]}
+            value={activeTab}
+            onChange={(v) => handleTabChange(v)}
+          />
+        </div>
+      )}
+      {activeTab && ['attendance', 'marks'].includes(activeTab) && (
+        <div className="mb-3">
+          <Segmented
+            items={[
+              { id: 'attendance', label: isGj ? 'હાજરી' : 'Attendance' },
+              { id: 'marks', label: isGj ? 'ગુણ' : 'Marks' },
+            ]}
+            value={activeTab}
+            onChange={(v) => handleTabChange(v)}
+          />
+        </div>
+      )}
 
       {/* Global Alerts */}
       {errorMsg && (
@@ -1022,161 +1105,260 @@ function AdminDashboardContent() {
         </div>
       )}
 
-      {/* Stats Summary Grid & Sections Grid — Only displayed on Admin Dashboard default landing view when no section is selected */}
+      {/* Home Overview (2x2 Grid + Needs Attention) */}
       {activeTab === null && (
-        <div className="space-y-4">
-          {/* Enrolled Students & Registered Faculty side by side */}
+        <div className="space-y-4 text-left">
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm flex items-center justify-between text-left gap-2">
-              <div className="space-y-0.5 min-w-0">
-                <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 block truncate">
-                  {language === 'GJ' ? 'નોંધાયેલ વિદ્યાર્થીઓ' : 'Enrolled Students'}
-                </span>
-                <span className="text-2xl sm:text-3xl font-black tracking-tight block text-slate-900 dark:text-white">
-                  {loading ? '...' : students.length}
-                </span>
-                <span className="text-[10px] font-semibold text-slate-400 block">{language === 'GJ' ? '૨ શાખાઓમાં' : 'Across 2 branches'}</span>
+            <button
+              type="button"
+              onClick={() => handleTabChange('students')}
+              className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm text-left flex flex-col justify-between gap-2 active:scale-[0.98] transition-transform cursor-pointer"
+            >
+              <div className="w-9 h-9 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center">
+                <Users className="w-4 h-4" />
               </div>
-              <div className="p-2.5 rounded-xl border bg-blue-500/10 text-blue-500 border-blue-500/20 shrink-0">
-                <Users className="w-5 h-5" />
+              <div>
+                <span className="text-2xl font-black text-slate-900 dark:text-white block">{loading ? '...' : students.length}</span>
+                <span className="text-[11px] font-bold text-slate-400">{isGj ? 'વિદ્યાર્થીઓ' : 'Students'}</span>
               </div>
-            </div>
+            </button>
 
-            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm flex items-center justify-between text-left gap-2">
-              <div className="space-y-0.5 min-w-0">
-                <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 block truncate">
-                  {language === 'GJ' ? 'નોંધાયેલ શિક્ષકો' : 'Registered Faculty'}
-                </span>
-                <span className="text-2xl sm:text-3xl font-black tracking-tight block text-slate-900 dark:text-white">
-                  {loading ? '...' : teachers.length}
-                </span>
-                <span className="text-[10px] font-semibold text-slate-400 block">{language === 'GJ' ? 'સોંપેલ ધોરણ અને વિષયો' : 'Assigned standard subjects'}</span>
+            <button
+              type="button"
+              onClick={() => handleTabChange('teachers')}
+              className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm text-left flex flex-col justify-between gap-2 active:scale-[0.98] transition-transform cursor-pointer"
+            >
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
+                <GraduationCap className="w-4 h-4" />
               </div>
-              <div className="p-2.5 rounded-xl border bg-emerald-500/10 text-emerald-500 border-emerald-500/20 shrink-0">
-                <GraduationCap className="w-5 h-5" />
+              <div>
+                <span className="text-2xl font-black text-slate-900 dark:text-white block">{loading ? '...' : teachers.length}</span>
+                <span className="text-[11px] font-bold text-slate-400">{isGj ? 'શિક્ષકો' : 'Faculty'}</span>
               </div>
-            </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleTabChange('fees')}
+              className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm text-left flex flex-col justify-between gap-2 active:scale-[0.98] transition-transform cursor-pointer"
+            >
+              <div className="w-9 h-9 rounded-xl bg-[#8B5CF6]/10 text-[#8B5CF6] flex items-center justify-center">
+                <IndianRupee className="w-4 h-4" />
+              </div>
+              <div>
+                <span className="text-2xl font-black text-slate-900 dark:text-white block truncate">
+                  {loading ? '...' : `₹${totalPendingFees.toLocaleString('en-IN')}`}
+                </span>
+                <span className="text-[11px] font-bold text-slate-400">{isGj ? 'બાકી ફી' : 'Fees pending'}</span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => handleTabChange('enquiries')}
+              className={`relative rounded-2xl border p-4 shadow-sm text-left flex flex-col justify-between gap-2 active:scale-[0.98] transition-transform cursor-pointer ${
+                unreviewedEnquiriesCount > 0
+                  ? 'border-amber-300 dark:border-amber-700/60 bg-amber-50/70 dark:bg-amber-950/20'
+                  : 'border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900'
+              }`}
+            >
+              {unreviewedEnquiriesCount > 0 && (
+                <span className="absolute top-3 right-3 w-2.5 h-2.5 rounded-full bg-amber-500" />
+              )}
+              <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
+                <ClipboardList className="w-4 h-4" />
+              </div>
+              <div>
+                <span className="text-2xl font-black text-slate-900 dark:text-white block">{loading ? '...' : unreviewedEnquiriesCount}</span>
+                <span className="text-[11px] font-bold text-slate-400">{isGj ? 'પૂછપરછ' : 'Enquiries'}</span>
+              </div>
+            </button>
           </div>
 
-          {/* Slim Full-Width Admin Access Row */}
-          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 shadow-sm flex items-center gap-3 text-left">
-            <div className="p-2 rounded-xl border bg-[#8B5CF6]/10 text-[#8B5CF6] border-[#8B5CF6]/20 shrink-0">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-            <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200">
-              {language === 'GJ' ? 'શાળા વહીવટ • સંપૂર્ણ એડમિન ઍક્સેસ' : 'School Administration • Full Administrative Access'}
-            </span>
-          </div>
-
-          {/* Quick Sections Grid */}
-          <div className="space-y-2.5 pt-1 text-left">
-            <h2 className="text-xs font-black uppercase tracking-wider text-slate-400">
-              {language === 'GJ' ? 'વિભાગો' : 'Sections'}
-            </h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-              {(Object.keys(SECTION_INFO) as Array<keyof typeof SECTION_INFO>).map((key) => {
-                const info = SECTION_INFO[key];
-                const IconComponent = info.icon;
-                const unreviewedEnquiriesCount = enquiries.filter((e: any) => !e.reviewed).length;
-                const pendingReviewsCount = reviewsPending.length;
-                const pendingClaimsCount = paymentClaims.filter((c: any) => c.status === 'pending').length;
-                const badgeCount =
-                  key === 'enquiries'
-                    ? unreviewedEnquiriesCount
-                    : key === 'reviews'
-                    ? pendingReviewsCount
-                    : key === 'claims'
-                    ? pendingClaimsCount
-                    : 0;
-
-                return (
+          {(unreviewedEnquiriesCount > 0 || pendingClaimsCount > 0 || pendingReviewsCount > 0) && (
+            <div className="space-y-2 pt-1">
+              <h2 className="text-xs font-black uppercase tracking-wider text-slate-400">
+                {isGj ? 'ધ્યાન આપો' : 'Needs attention'}
+              </h2>
+              <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800/60 overflow-hidden">
+                {unreviewedEnquiriesCount > 0 && (
                   <button
-                    key={key}
                     type="button"
-                    onClick={() => handleTabChange(key)}
-                    className="relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 text-left flex items-center gap-2.5 shadow-sm hover:border-[#8B5CF6]/40 active:scale-[0.98] transition-all cursor-pointer"
+                    onClick={() => handleTabChange('enquiries')}
+                    className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
                   >
-                    <div className="p-2 rounded-xl bg-[#8B5CF6]/10 text-[#8B5CF6] shrink-0">
-                      <IconComponent className="w-4 h-4" />
+                    <div className="flex items-center gap-2.5">
+                      <ClipboardList className="w-4 h-4 text-amber-500" />
+                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200">{isGj ? 'પૂછપરછ' : 'Enquiries'}</span>
                     </div>
-                    <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100 leading-tight truncate pr-4">
-                      {language === 'GJ' ? info.labelGJ : info.labelEN}
-                    </span>
-                    {badgeCount > 0 && (
-                      <span className="absolute top-2 right-2 min-w-[18px] h-[18px] px-1 bg-red-500 text-white rounded-full flex items-center justify-center text-[10px] font-black leading-none">
-                        {badgeCount}
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/10 text-amber-600">{unreviewedEnquiriesCount}</span>
+                      <ChevronRight className="w-4 h-4 text-slate-400" />
+                    </div>
                   </button>
-                );
-              })}
+                )}
+                {pendingClaimsCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange('claims')}
+                    className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <FileText className="w-4 h-4 text-[#8B5CF6]" />
+                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200">{isGj ? 'દાવા' : 'Claims'}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#8B5CF6]/10 text-[#8B5CF6]">{pendingClaimsCount}</span>
+                      <ChevronRight className="w-4 h-4 text-slate-400" />
+                    </div>
+                  </button>
+                )}
+                {pendingReviewsCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => handleTabChange('reviews')}
+                    className="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <Star className="w-4 h-4 text-emerald-500" />
+                      <span className="text-xs font-bold text-slate-800 dark:text-slate-200">{isGj ? 'રિવ્યૂ' : 'Reviews'}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/10 text-emerald-600">{pendingReviewsCount}</span>
+                      <ChevronRight className="w-4 h-4 text-slate-400" />
+                    </div>
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
 
-      {/* Active Section Line & Search Filters — Only displayed when a section is explicitly selected */}
-      {activeTab !== null && (
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 mb-3 text-left">
-          {/* Left: One-line Section Header */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[10px] font-black uppercase text-[#8B5CF6] bg-[#8B5CF6]/10 px-2 py-0.5 rounded-md border border-[#8B5CF6]/20 whitespace-nowrap">
-              {language === 'GJ'
-                ? `વિભાગ ${SECTION_INFO[activeTab] ? Object.keys(SECTION_INFO).indexOf(activeTab) + 1 : 1} / ${Object.keys(SECTION_INFO).length}`
-                : `SECTION ${SECTION_INFO[activeTab] ? Object.keys(SECTION_INFO).indexOf(activeTab) + 1 : 1} OF ${Object.keys(SECTION_INFO).length}`}
-            </span>
-            <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center">
-              {React.createElement(SECTION_INFO[activeTab]?.icon || Users, { className: 'w-4 h-4 text-[#8B5CF6] mr-1.5 shrink-0' })}
-              <span>{language === 'GJ' ? SECTION_INFO[activeTab]?.labelGJ : SECTION_INFO[activeTab]?.labelEN}</span>
-            </h2>
-          </div>
+      {/* Mobile More Tab */}
+      {activeTab === 'more' && (
+        <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800/60 overflow-hidden text-left">
+          <button
+            type="button"
+            onClick={() => handleTabChange('enquiries')}
+            className="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
+          >
+            <div className="flex items-center gap-3">
+              <ClipboardList className="w-4 h-4 text-[#8B5CF6]" />
+              <span className="text-sm font-bold text-slate-800 dark:text-slate-100">{isGj ? 'પૂછપરછ' : 'Enquiries'}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              {unreviewedEnquiriesCount > 0 && (
+                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-black flex items-center justify-center">{unreviewedEnquiriesCount}</span>
+              )}
+              <ChevronRight className="w-4 h-4 text-slate-400" />
+            </div>
+          </button>
 
-          {/* Right: Search Input & Filters (for Students & Teachers) */}
-          {(activeTab === 'students' || activeTab === 'teachers') && (
-            <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto items-start sm:items-center">
-              {/* Search Input */}
-              <div className="relative w-full sm:w-56">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder={activeTab === 'students' ? (language === 'GJ' ? 'નામથી શોધો...' : 'Search by name...') : (language === 'GJ' ? 'નામ/વિષયથી શોધો...' : 'Search by name/subject...')}
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 text-xs font-semibold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-[#8B5CF6] focus:outline-none transition-colors"
-                />
-              </div>
+          <button
+            type="button"
+            onClick={() => handleTabChange('reviews')}
+            className="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
+          >
+            <div className="flex items-center gap-3">
+              <Star className="w-4 h-4 text-[#8B5CF6]" />
+              <span className="text-sm font-bold text-slate-800 dark:text-slate-100">{isGj ? 'રિવ્યૂ' : 'Reviews'}</span>
+            </div>
+            <div className="flex items-center gap-2">
+              {pendingReviewsCount > 0 && (
+                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-black flex items-center justify-center">{pendingReviewsCount}</span>
+              )}
+              <ChevronRight className="w-4 h-4 text-slate-400" />
+            </div>
+          </button>
 
-              {/* Branch Filter */}
-              <select
-                value={activeTab === 'students' ? studentBranchFilter : teacherBranchFilter}
-                onChange={(e) => {
-                  if (activeTab === 'students') setStudentBranchFilter(e.target.value);
-                  else setTeacherBranchFilter(e.target.value);
-                }}
-                className="px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-[#8B5CF6] focus:outline-none w-full sm:w-auto cursor-pointer"
-              >
-                <option value="">{language === 'GJ' ? 'બધી શાખાઓ' : 'All Branches'}</option>
-                {branchOptions.map((br, idx) => (
-                  <option key={idx} value={br}>{br}</option>
-                ))}
-              </select>
+          <button
+            type="button"
+            onClick={() => handleTabChange('gallery')}
+            className="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer"
+          >
+            <div className="flex items-center gap-3">
+              <ImageIcon className="w-4 h-4 text-[#8B5CF6]" />
+              <span className="text-sm font-bold text-slate-800 dark:text-slate-100">{isGj ? 'ગેલેરી' : 'Gallery'}</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-slate-400" />
+          </button>
 
-              {/* Standard Filter */}
-              <select
-                value={activeTab === 'students' ? studentStandardFilter : teacherStandardFilter}
-                onChange={(e) => {
-                  if (activeTab === 'students') setStudentStandardFilter(e.target.value);
-                  else setTeacherStandardFilter(e.target.value);
-                }}
-                className="px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-[#8B5CF6] focus:outline-none w-full sm:w-auto cursor-pointer"
-              >
-                <option value="">{language === 'GJ' ? 'બધા ધોરણો' : 'All Standards'}</option>
-                {["9", "10", "11", "12"].map((std, idx) => (
-                  <option key={idx} value={std}>Std. {std}</option>
-                ))}
-              </select>
+          <div className="h-2 bg-slate-50 dark:bg-slate-950/60" />
+
+          <Link
+            href="/teacher/dashboard"
+            className="w-full px-4 py-3.5 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-800/40"
+          >
+            <div className="flex items-center gap-3">
+              <Briefcase className="w-4 h-4 text-slate-500" />
+              <span className="text-sm font-bold text-slate-800 dark:text-slate-100">{isGj ? 'શિક્ષક વર્કસ્પેસ' : 'Teacher Workspace'}</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-slate-400" />
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => askConfirm(
+              isGj ? 'લૉગ આઉટ કરવું છે?' : 'Log out?',
+              isGj ? 'તમે એડમિન પોર્ટલમાંથી બહાર નીકળશો.' : 'You will be signed out of the admin portal.',
+              () => { logout(); }
+            )}
+            className="w-full px-4 py-3.5 flex items-center justify-between hover:bg-red-500/5 text-red-500 cursor-pointer"
+          >
+            <div className="flex items-center gap-3">
+              <LogOut className="w-4 h-4" />
+              <span className="text-sm font-bold">{isGj ? 'લૉગ આઉટ' : 'Log out'}</span>
+            </div>
+            <ChevronRight className="w-4 h-4 text-red-400" />
+          </button>
+        </div>
+      )}
+
+      {/* Search & Filters (Students & Teachers) */}
+      {(activeTab === 'students' || activeTab === 'teachers') && (
+        <div className="flex flex-col gap-2 mb-3 text-left">
+          {showSearch && (
+            <div className="relative w-full">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <input
+                type="text"
+                placeholder={activeTab === 'students' ? (isGj ? 'નામથી શોધો...' : 'Search by name...') : (isGj ? 'નામ/વિષયથી શોધો...' : 'Search by name/subject...')}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 text-xs font-semibold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-[#8B5CF6] focus:outline-none transition-colors"
+              />
             </div>
           )}
+          <div className="grid grid-cols-2 gap-2">
+            <select
+              value={activeTab === 'students' ? studentBranchFilter : teacherBranchFilter}
+              onChange={(e) => {
+                if (activeTab === 'students') setStudentBranchFilter(e.target.value);
+                else setTeacherBranchFilter(e.target.value);
+              }}
+              className="px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-[#8B5CF6] focus:outline-none w-full cursor-pointer"
+            >
+              <option value="">{isGj ? 'બધી શાખાઓ' : 'All Branches'}</option>
+              {branchOptions.map((br, idx) => (
+                <option key={idx} value={br}>{br}</option>
+              ))}
+            </select>
+
+            <select
+              value={activeTab === 'students' ? studentStandardFilter : teacherStandardFilter}
+              onChange={(e) => {
+                if (activeTab === 'students') setStudentStandardFilter(e.target.value);
+                else setTeacherStandardFilter(e.target.value);
+              }}
+              className="px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-[#8B5CF6] focus:outline-none w-full cursor-pointer"
+            >
+              <option value="">{isGj ? 'બધા ધોરણો' : 'All Standards'}</option>
+              {["9", "10", "11", "12"].map((std, idx) => (
+                <option key={idx} value={std}>{isGj ? 'ધોરણ' : 'Std.'} {std}</option>
+              ))}
+            </select>
+          </div>
         </div>
       )}
 
@@ -1185,11 +1367,6 @@ function AdminDashboardContent() {
         {/* Students Tab */}
         {activeTab === 'students' && (
           <div className="glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-4 sm:p-6 shadow-sm">
-            <h3 className="text-base font-black text-left text-slate-900 dark:text-white mb-4 flex items-center">
-              <Users className="w-5 h-5 text-[#8B5CF6] mr-2" />
-              Registered Student Accounts
-            </h3>
-
             {loading ? (
               <SkeletonRows rows={4} />
             ) : filteredStudents.length === 0 ? (
@@ -1307,18 +1484,12 @@ function AdminDashboardContent() {
 
         {/* Teachers Tab */}
         {activeTab === 'teachers' && (
-          <div className="grid md:grid-cols-3 gap-6">
-            {/* Left: Teachers list */}
-            <div className="md:col-span-2 w-full overflow-hidden glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-4 sm:p-6 shadow-sm">
-              <h3 className="text-base font-black text-left text-slate-900 dark:text-white mb-4 flex items-center">
-                <Briefcase className="w-5 h-5 text-[#8B5CF6] mr-2" />
-                Teaching Faculty members
-              </h3>
-
+          <div>
+            <div className="w-full overflow-hidden glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-4 sm:p-6 shadow-sm">
               {loading ? (
                 <SkeletonRows rows={4} />
               ) : filteredTeachers.length === 0 ? (
-                <EmptyState icon={Briefcase} title="No teachers registered." subtitle="Add faculty using the form below." />
+                <EmptyState icon={Briefcase} title={isGj ? 'કોઈ શિક્ષકો નથી.' : 'No teachers registered.'} />
               ) : (
                 <>
                   {/* Mobile Expandable Card List */}
@@ -1439,14 +1610,31 @@ function AdminDashboardContent() {
               )}
             </div>
 
-            {/* Right: Add teacher form */}
-            <div className="md:col-span-1 glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-4 sm:p-6 shadow-sm text-left">
-              <h3 className="text-sm font-black text-slate-900 dark:text-white mb-4 flex items-center">
-                <PlusCircle className="w-4 h-4 text-[#8B5CF6] mr-2" />
-                Add New Faculty
-              </h3>
+            {/* Floating + Button for Add Teacher */}
+            <button
+              type="button"
+              onClick={() => setShowAddTeacherModal(true)}
+              aria-label={isGj ? 'નવો શિક્ષક ઉમેરો' : 'Add New Faculty'}
+              className="fixed bottom-20 right-4 lg:bottom-6 z-40 w-12 h-12 rounded-full bg-[#8B5CF6] hover:bg-[#7C3AED] text-white shadow-lg shadow-[#8B5CF6]/30 flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
+            >
+              <Plus className="w-6 h-6" />
+            </button>
 
-              <form onSubmit={handleAddTeacherSubmit} className="space-y-2.5">
+            {/* Bottom-sheet / Modal: Add teacher form */}
+            {showAddTeacherModal && (
+              <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setShowAddTeacherModal(false)}>
+                <div onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xl text-left">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center">
+                      <PlusCircle className="w-4 h-4 text-[#8B5CF6] mr-2" />
+                      {isGj ? 'નવો શિક્ષક ઉમેરો' : 'Add New Faculty'}
+                    </h3>
+                    <button type="button" onClick={() => setShowAddTeacherModal(false)} className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer">
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <form onSubmit={handleAddTeacherSubmit} className="space-y-3">
                 <div className="space-y-1">
                   <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Name</label>
                   <input
@@ -1547,14 +1735,16 @@ function AdminDashboardContent() {
                   disabled={formSubmitting}
                   className="w-full py-2.5 mt-4 text-xs font-black text-white bg-[#8B5CF6] hover:bg-[#7C3AED] rounded-xl transition-all shadow-md shadow-[#8B5CF6]/10 flex items-center justify-center space-x-2"
                 >
-                  {formSubmitting ? (
-                    <span className="w-4 h-4 border-2 border-white border-t-transparent animate-spin rounded-full"></span>
-                  ) : (
-                    <span>Register Teacher</span>
-                  )}
-                </button>
-              </form>
-            </div>
+                    {formSubmitting ? (
+                      <span className="w-4 h-4 border-2 border-white border-t-transparent animate-spin rounded-full"></span>
+                    ) : (
+                      <span>{isGj ? 'શિક્ષક ઉમેરો' : 'Register Teacher'}</span>
+                    )}
+                  </button>
+                </form>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -2778,19 +2968,29 @@ function AdminDashboardContent() {
         {/* Gallery Tab Panel */}
         {activeTab === 'gallery' && (
           <div className="space-y-4 text-left">
-            {/* Upload Form Card */}
-            <div className="glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-4 sm:p-6 shadow-sm">
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center">
-                    <ImageIcon className="w-5 h-5 text-[#8B5CF6] mr-2" />
-                    Gallery Photo Management
-                  </h3>
-                  <p className="text-xs font-medium text-slate-400 mt-1">
-                    Upload new photos to showcase in the public Gallery page (Classroom, Events, Achievements, Facility).
-                  </p>
-                </div>
-              </div>
+            {/* Floating + Button for Upload Photo */}
+            <button
+              type="button"
+              onClick={() => setShowUploadGalleryModal(true)}
+              aria-label={isGj ? 'ફોટો અપલોડ કરો' : 'Upload Photo'}
+              className="fixed bottom-20 right-4 lg:bottom-6 z-40 w-12 h-12 rounded-full bg-[#8B5CF6] hover:bg-[#7C3AED] text-white shadow-lg shadow-[#8B5CF6]/30 flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
+            >
+              <Plus className="w-6 h-6" />
+            </button>
+
+            {/* Bottom-sheet / Modal: Upload Form */}
+            {showUploadGalleryModal && (
+              <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setShowUploadGalleryModal(false)}>
+                <div onClick={(e) => e.stopPropagation()} className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xl">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center">
+                      <ImageIcon className="w-4 h-4 text-[#8B5CF6] mr-2" />
+                      {isGj ? 'ફોટો અપલોડ કરો' : 'Upload Photo'}
+                    </h3>
+                    <button type="button" onClick={() => setShowUploadGalleryModal(false)} className="p-1.5 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer">
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
 
               {galleryMsg && (
                 <div className={`p-3 mb-4 rounded-2xl text-xs font-semibold flex items-center justify-between ${
@@ -2865,18 +3065,20 @@ function AdminDashboardContent() {
                     {uploadingGallery ? (
                       <>
                         <div className="animate-spin rounded-full h-3.5 w-3.5 border-b-2 border-white"></div>
-                        <span>Uploading...</span>
+                        <span>{isGj ? 'અપલોડ થાય છે...' : 'Uploading...'}</span>
                       </>
                     ) : (
                       <>
                         <Upload className="w-4 h-4" />
-                        <span>Upload Photo</span>
+                        <span>{isGj ? 'ફોટો અપલોડ કરો' : 'Upload Photo'}</span>
                       </>
                     )}
                   </button>
                 </div>
               </form>
-            </div>
+                </div>
+              </div>
+            )}
 
             {/* Management Grid Card */}
             <div className="glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-4 sm:p-6 shadow-sm">
@@ -3438,6 +3640,38 @@ function AdminDashboardContent() {
           </div>
         )}
       </AnimatePresence>
+      {/* Fixed Mobile Bottom Navigation (5 Tabs) */}
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800">
+        <div className="max-w-md mx-auto flex items-center justify-around py-1.5 px-1">
+          {NAV.map((item) => {
+            const IconComp = item.Icon;
+            const isActive = activeNavId === item.id;
+            const targetTab = item.id === 'home' ? null : item.id === 'more' ? 'more' : item.sections[0];
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleTabChange(targetTab)}
+                className={`relative flex flex-col items-center justify-center py-1 px-2.5 rounded-xl transition-all cursor-pointer ${
+                  isActive ? 'text-[#8B5CF6] font-extrabold' : 'text-slate-400 dark:text-slate-500 font-semibold'
+                }`}
+              >
+                <div className={`relative px-3 py-1 rounded-full transition-colors ${isActive ? 'bg-[#8B5CF6]/15' : ''}`}>
+                  <IconComp className="w-4 h-4" />
+                  {item.id === 'more' && unreviewedEnquiriesCount > 0 && (
+                    <span className="absolute -top-0.5 right-0.5 min-w-[15px] h-[15px] px-1 bg-red-500 text-white rounded-full text-[9px] font-black flex items-center justify-center leading-none">
+                      {unreviewedEnquiriesCount}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[10px] mt-0.5 leading-none">{isGj ? item.gj : item.en}</span>
+                {isActive && <span className="w-1 h-1 rounded-full bg-[#8B5CF6] mt-0.5" />}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
       <ConfirmDialog
         open={!!confirmState}
         title={confirmState?.title || ''}

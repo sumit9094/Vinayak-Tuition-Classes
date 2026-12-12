@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { LogOut, Sun, Moon, Globe, Shield, Menu, GraduationCap } from 'lucide-react';
+import { Sun, Moon, Menu, GraduationCap } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -39,7 +39,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-darkObsidian dark:text-white transition-colors duration-300">
       {/* Protected Dashboard Header */}
-      <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-950/60 backdrop-blur-md border-b border-slate-200 dark:border-slate-850 py-3 shadow-sm">
+      <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-950/60 backdrop-blur-md border-b border-slate-200 dark:border-slate-850 py-2.5 shadow-sm">
         <div className="container mx-auto px-4 sm:px-6 flex justify-between items-center">
           {/* Left: Logo */}
           <div className="flex items-center space-x-3">
@@ -50,10 +50,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <span className="text-[9px] font-bold text-accentCyan tracking-[0.2em] uppercase -mt-1 block">
                   Tuition Classes
                 </span>
-              </div>
-              <div className="hidden md:flex bg-[#8B5CF6]/10 text-[#8B5CF6] text-[9px] font-black uppercase px-2 py-0.5 rounded-full items-center border border-[#8B5CF6]/20">
-                <Shield className="w-2.5 h-2.5 mr-1" />
-                {language === 'GJ' ? 'એડમિન પોર્ટલ' : 'Admin Portal'}
               </div>
             </Link>
           </div>
@@ -94,14 +90,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               {user?.name} ({user?.role})
             </span>
 
-            {/* Menu Drawer Trigger (Right Side) */}
+            {/* Menu Drawer Trigger (Desktop lg+ only) */}
             <button
               onClick={() => window.dispatchEvent(new CustomEvent('toggle-admin-drawer'))}
-              className="p-2 rounded-full sm:rounded-xl bg-[#8B5CF6] text-white hover:bg-[#7C3AED] transition-colors shadow-sm flex items-center space-x-1.5 cursor-pointer shrink-0 ml-1"
-              title="Open Navigation Drawer"
+              className="hidden lg:flex p-2 rounded-xl bg-[#8B5CF6] text-white hover:bg-[#7C3AED] transition-colors shadow-sm items-center space-x-1.5 cursor-pointer shrink-0 ml-1"
+              title={language === 'GJ' ? 'મેનુ' : 'Menu'}
             >
               <Menu className="w-4 h-4" />
-              <span className="text-xs font-black hidden sm:inline-block">{language === 'GJ' ? 'મેનુ' : 'Menu'}</span>
+              <span className="text-xs font-black">{language === 'GJ' ? 'મેનુ' : 'Menu'}</span>
             </button>
           </div>
         </div>
