@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { LogOut, Sun, Moon, Globe, Briefcase, GraduationCap } from 'lucide-react';
+import { LogOut, Sun, Moon, GraduationCap } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -38,7 +38,7 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-darkObsidian dark:text-white transition-colors duration-300">
       {/* Teacher Portal Header */}
-      <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-950/60 backdrop-blur-md border-b border-slate-200 dark:border-slate-850 py-3 shadow-sm">
+      <header className="sticky top-0 z-40 bg-white/80 dark:bg-slate-950/60 backdrop-blur-md border-b border-slate-200 dark:border-slate-850 py-2.5 shadow-sm">
         <div className="container mx-auto px-4 sm:px-6 flex justify-between items-center">
           {/* Logo / Brand */}
           <Link href="/" className="flex items-center gap-2 group">
@@ -48,10 +48,6 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
               <span className="text-[9px] font-bold text-accentCyan tracking-[0.2em] uppercase -mt-1 block">
                 Tuition Classes
               </span>
-            </div>
-            <div className="hidden sm:flex bg-[#8B5CF6]/10 text-[#8B5CF6] text-[9px] font-black uppercase px-2 py-0.5 rounded-full items-center border border-[#8B5CF6]/20">
-              <Briefcase className="w-2.5 h-2.5 mr-1" />
-              {language === 'GJ' ? 'શિક્ષક પોર્ટલ' : 'Teacher Workspace'}
             </div>
           </Link>
 
@@ -93,10 +89,10 @@ export default function TeacherLayout({ children }: { children: React.ReactNode 
 
             <button
               onClick={handleSignOut}
-              className="flex items-center space-x-1 text-xs font-bold p-2 sm:py-1.5 sm:px-3 rounded-full text-white bg-red-500 hover:bg-red-600 shadow-sm transition-colors focus:outline-none cursor-pointer"
+              aria-label={t('authLogoutBtn')}
+              className="flex items-center justify-center w-8 h-8 rounded-full text-white bg-red-500 hover:bg-red-600 shadow-sm transition-colors focus:outline-none cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{t('authLogoutBtn')}</span>
             </button>
           </div>
         </div>

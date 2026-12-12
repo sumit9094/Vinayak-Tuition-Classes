@@ -24,9 +24,10 @@ import {
   Home,
   User,
   Award,
-  ChevronRight
+  ChevronRight,
+  Shield
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import SuccessOverlay from '@/components/ui/SuccessOverlay';
 import { SkeletonRows } from '@/components/ui/Skeleton';
 
@@ -346,37 +347,34 @@ function TeacherDashboardContent() {
     <>
     <div className="container mx-auto px-4 sm:px-6 py-5 sm:py-8 max-w-5xl flex-grow flex flex-col justify-start pb-40 lg:pb-24">
       {/* Header Info */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-5 gap-2 text-left">
-        <motion.div initial={{ opacity: 0, y: -15 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-start gap-1.5">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Link
-              href="/"
-              className="inline-flex items-center space-x-1 text-xs font-bold text-slate-500 hover:text-[#8B5CF6] dark:text-slate-400 dark:hover:text-white transition-all py-1 px-2.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{isGj ? 'હોમ પેજ' : 'Back to Home'}</span>
-            </Link>
-            {user?.role === 'admin' && (
-              <Link
-                href="/admin/dashboard"
-                className="inline-flex items-center space-x-1 text-[11px] font-bold text-[#8B5CF6] hover:text-white hover:bg-[#8B5CF6] transition-all py-1 px-2.5 rounded-full bg-[#8B5CF6]/10 border border-[#8B5CF6]/30 shadow-sm cursor-pointer"
-              >
-                <ArrowLeft className="w-3 h-3" />
-                <span>{isGj ? 'એડમિન ડેશબોર્ડ' : 'Admin Panel'}</span>
-              </Link>
+      <div className="flex items-center justify-between mb-4 gap-2 text-left">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Link
+            href="/"
+            aria-label={isGj ? 'પાછળ' : 'Back'}
+            className="w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#8B5CF6] shadow-sm shrink-0"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
+          <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-white truncate">
+            {isGj ? `નમસ્તે, ${user?.name}` : `Hello, ${user?.name}`}
+            {(activeSubject || user?.subject) && (
+              <span className="text-xs font-semibold text-slate-400 ml-2">
+                • {activeSubject || user?.subject}
+              </span>
             )}
-            <span className="text-[10px] font-black uppercase text-[#8B5CF6] tracking-[0.15em] bg-[#8B5CF6]/10 px-2.5 py-1 rounded-full border border-[#8B5CF6]/20">
-              {isGj ? 'શિક્ષક કાર્યક્ષેત્ર' : 'Teacher Workspace'}
-            </span>
-            <span className="text-xs font-bold text-slate-400">
-              {activeSubject || user?.subject || (isGj ? 'બધા વિષયો' : 'All Subjects')}
-            </span>
-          </div>
-
-          <h1 className="text-xl sm:text-3xl font-black mt-0.5 tracking-tight text-slate-900 dark:text-white">
-            {isGj ? `નમસ્તે, ${user?.name}!` : `Hello, ${user?.name}!`}
           </h1>
-        </motion.div>
+        </div>
+
+        {user?.role === 'admin' && (
+          <Link
+            href="/admin/dashboard"
+            aria-label={isGj ? 'એડમિન પેનલ' : 'Admin Panel'}
+            className="w-9 h-9 rounded-full bg-[#8B5CF6]/10 border border-[#8B5CF6]/30 text-[#8B5CF6] hover:bg-[#8B5CF6] hover:text-white flex items-center justify-center shadow-sm transition-colors shrink-0"
+          >
+            <Shield className="w-4 h-4" />
+          </Link>
+        )}
       </div>
 
       {/* Global Alerts */}
@@ -394,105 +392,69 @@ function TeacherDashboardContent() {
         </div>
       )}
 
-      {/* TAB 1: TEACHER HOME OVERVIEW SCREEN */}
+      {/* TAB 1: TEACHER HOME OVERVIEW SCREEN (3 slim tappable rows) */}
       {activeTab === 'home' && (
-        <div className="space-y-6 text-left">
-          {/* Quick Stats Grid (3 Cards) */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {/* Card 1: Enrolled Students */}
-            <div
-              onClick={() => setActiveTab('attendance')}
-              className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
-            >
-              <div className="flex items-start justify-between">
-                <div className="p-2.5 bg-purple-500/10 text-[#8B5CF6] rounded-xl border border-[#8B5CF6]/20">
-                  <Users className="w-5 h-5" />
-                </div>
-                <span className="text-[10px] font-black uppercase text-[#8B5CF6] bg-[#8B5CF6]/10 px-2.5 py-0.5 rounded-full border border-[#8B5CF6]/20">
-                  {isGj ? `ધોરણ ${activeStandard || 'બધા'}` : `Std. ${activeStandard || 'All'}`}
-                </span>
+        <div className="space-y-2.5 text-left">
+          <div
+            onClick={() => handleTabChange('attendance')}
+            className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="p-2.5 bg-purple-500/10 text-[#8B5CF6] rounded-xl shrink-0">
+                <Users className="w-5 h-5" />
               </div>
-              <div className="mt-2.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">
-                  {isGj ? 'કુલ નોંધાયેલ વિદ્યાર્થીઓ' : 'Enrolled Students'}
+              <div className="min-w-0">
+                <span className="text-sm font-black text-slate-900 dark:text-white block">
+                  {isGj ? 'વિદ્યાર્થીઓ' : 'Students'}
                 </span>
-                <span className="text-2xl font-black text-slate-900 dark:text-white block tracking-tight">
-                  {students.length}
+                <span className="text-xs font-semibold text-slate-400 block truncate">
+                  {students.length} • {isGj ? 'ધોરણ' : 'Std'} {activeStandard || (isGj ? 'બધા' : 'All')} • {activeBranch || (isGj ? 'બધી શાખાઓ' : 'All')}
                 </span>
-                <span className="text-[10px] font-bold text-slate-400 block mt-0.5">
-                  {activeBranch || (isGj ? 'બધી શાખાઓ' : 'All Branches')}
-                </span>
-              </div>
-              <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-[#8B5CF6]">
-                <span>{isGj ? 'વિદ્યાર્થી યાદી જુઓ' : 'View Student Roster'}</span>
-                <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </div>
             </div>
+            <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+          </div>
 
-            {/* Card 2: Today's Attendance Status */}
-            <div
-              onClick={() => setActiveTab('attendance')}
-              className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
-            >
-              <div className="flex items-start justify-between">
-                <div className="p-2.5 bg-emerald-500/10 text-emerald-500 rounded-xl border border-emerald-500/20">
-                  <CalendarCheck className="w-5 h-5" />
-                </div>
-                <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${
-                  Object.keys(gridAttendance).length > 0
-                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
-                    : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20'
-                }`}>
-                  {Object.keys(gridAttendance).length > 0
-                    ? (isGj ? 'આજે નોંધાયું' : 'Marked Today')
-                    : (isGj ? 'બાકી' : 'Pending')}
-                </span>
+          <div
+            onClick={() => handleTabChange('attendance')}
+            className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="p-2.5 bg-emerald-500/10 text-emerald-500 rounded-xl shrink-0">
+                <CalendarCheck className="w-5 h-5" />
               </div>
-              <div className="mt-2.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">
-                  {isGj ? 'આજની હાજરી સ્થિતિ' : "Today's Attendance"}
+              <div className="min-w-0">
+                <span className="text-sm font-black text-slate-900 dark:text-white block">
+                  {isGj ? 'હાજરી' : 'Attendance'}
                 </span>
-                <span className="text-lg font-black text-slate-900 dark:text-white block tracking-tight">
+                <span className="text-xs font-semibold text-slate-400 block truncate">
                   {Object.keys(gridAttendance).length > 0
-                    ? (isGj ? `${Object.keys(gridAttendance).length} વિદ્યાર્થીઓ માટે નોંધાયું` : `Marked for ${Object.keys(gridAttendance).length} Students`)
-                    : (isGj ? 'આજે નોંધાયું નથી' : 'Not Marked Today')}
+                    ? (isGj ? `નોંધાયેલ ${Object.keys(gridAttendance).length}` : `Marked ${Object.keys(gridAttendance).length}`)
+                    : (isGj ? 'આજે નોંધાયું નથી' : 'Not marked today')}
                 </span>
-              </div>
-              <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-[#8B5CF6]">
-                <span>{isGj ? 'હાજરી માર્ક કરો' : 'Mark Attendance Now'}</span>
-                <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </div>
             </div>
+            <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+          </div>
 
-            {/* Card 3: Test Marks Recorded */}
-            <div
-              onClick={() => setActiveTab('marks')}
-              className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
-            >
-              <div className="flex items-start justify-between">
-                <div className="p-2.5 bg-blue-500/10 text-blue-500 rounded-xl border border-blue-500/20">
-                  <FileSpreadsheet className="w-5 h-5" />
-                </div>
-                <span className="text-[10px] font-black uppercase text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded-full border border-blue-500/20">
-                  {isGj ? 'પરીક્ષા અને ગુણ' : 'Exams & Marks'}
-                </span>
+          <div
+            onClick={() => handleTabChange('marks')}
+            className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="p-2.5 bg-blue-500/10 text-blue-500 rounded-xl shrink-0">
+                <FileSpreadsheet className="w-5 h-5" />
               </div>
-              <div className="mt-2.5">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">
-                  {isGj ? 'ટેસ્ટ ગુણ એન્ટ્રી' : 'Test Score Records'}
+              <div className="min-w-0">
+                <span className="text-sm font-black text-slate-900 dark:text-white block">
+                  {isGj ? 'ગુણ' : 'Marks'}
                 </span>
-                <span className="text-lg font-black text-slate-900 dark:text-white block tracking-tight truncate">
-                  {testName || (isGj ? 'યુનિટ ટેસ્ટ ગુણપત્રક' : 'Unit Test Grade Sheet')}
+                <span className="text-xs font-semibold text-slate-400 block truncate">
+                  {testName || (isGj ? 'યુનિટ ટેસ્ટ' : 'Unit Test')} • {totalMarks}
                 </span>
-                <span className="text-[10px] font-bold text-slate-400 block mt-0.5">
-                  {isGj ? 'કુલ ગુણ' : 'Total Marks'}: {totalMarks}
-                </span>
-              </div>
-              <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-[#8B5CF6]">
-                <span>{isGj ? 'ગુણ ઉમેરો' : 'Add Test Scores'}</span>
-                <ChevronRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
               </div>
             </div>
+            <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
           </div>
         </div>
       )}
@@ -500,14 +462,10 @@ function TeacherDashboardContent() {
       {/* TAB 2 & 3: ATTENDANCE & MARKS SCREENS */}
       {(activeTab === 'attendance' || activeTab === 'marks') && (
         <div className="space-y-6 text-left">
-          {/* Merged Selectors Card (Branch, Standard & Subject) */}
-          <div className="rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-2.5">
-            {/* Branch Row */}
-            <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider shrink-0 w-16">
-                {isGj ? 'શાખા:' : 'Branch:'}
-              </span>
-              <div className="flex items-center gap-1.5">
+          {/* Merged Compact Selectors Card (No Row Labels) */}
+          <div className="rounded-2xl p-3 border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm space-y-2">
+            {assignedBranches.length > 1 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {assignedBranches.map((br) => (
                   <button
                     key={br}
@@ -525,39 +483,26 @@ function TeacherDashboardContent() {
                   </button>
                 ))}
               </div>
+            )}
+
+            <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {assignedStandards.map((std, idx) => (
+                <button
+                  key={std}
+                  onClick={() => setActiveStandard(std)}
+                  className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all border shrink-0 cursor-pointer ${
+                    activeStandard === std
+                      ? 'bg-[#8B5CF6] text-white border-[#8B5CF6] shadow-sm'
+                      : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
+                  }`}
+                >
+                  {idx === 0 ? `${isGj ? 'ધો. ' : 'Std '}${std}` : std}
+                </button>
+              ))}
             </div>
 
-            {/* Standard Row */}
-            <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider shrink-0 w-16">
-                {isGj ? 'ધોરણ:' : 'Std:'}
-              </span>
-              <div className="flex items-center gap-1.5">
-                {assignedStandards.map((std) => (
-                  <button
-                    key={std}
-                    onClick={() => setActiveStandard(std)}
-                    className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all border shrink-0 cursor-pointer ${
-                      activeStandard === std
-                        ? 'bg-[#8B5CF6] text-white border-[#8B5CF6] shadow-sm'
-                        : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
-                    }`}
-                  >
-                    <span className="flex items-center space-x-1">
-                      <BookOpen className="w-3 h-3" />
-                      <span>{isGj ? 'ધોરણ' : 'Standard'} {std}</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Subject Row */}
-            <div className="flex items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider shrink-0 w-16">
-                {isGj ? 'વિષય:' : 'Subject:'}
-              </span>
-              <div className="flex items-center gap-1.5">
+            {getAvailableSubjects(activeStandard).length > 1 && (
+              <div className="flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {getAvailableSubjects(activeStandard).map((sub) => (
                   <button
                     key={sub}
@@ -568,28 +513,25 @@ function TeacherDashboardContent() {
                         : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100'
                     }`}
                   >
-                    <span className="flex items-center space-x-1">
-                      <Globe className="w-3 h-3" />
-                      <span>{sub}</span>
-                    </span>
+                    {sub}
                   </button>
                 ))}
               </div>
-            </div>
+            )}
           </div>
 
           {/* Sub-Header & Search Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
             <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center">
               {activeTab === 'attendance' ? (
                 <>
                   <CalendarCheck className="w-5 h-5 text-[#8B5CF6] mr-2" />
-                  <span>{isGj ? 'હાજરી પત્રક (Attendance Register)' : 'Daily Attendance Register'}</span>
+                  <span>{isGj ? 'હાજરી' : 'Attendance'}</span>
                 </>
               ) : (
                 <>
                   <FileSpreadsheet className="w-5 h-5 text-[#8B5CF6] mr-2" />
-                  <span>{isGj ? 'ટેસ્ટ ગુણ (Test Marks Register)' : 'Test Marks Entry Register'}</span>
+                  <span>{isGj ? 'ગુણ' : 'Marks'}</span>
                 </>
               )}
             </h2>
@@ -672,7 +614,7 @@ function TeacherDashboardContent() {
                       ) : (
                         <>
                           <Save className="w-4 h-4" />
-                          <span>{isGj ? `હાજરી સબમિટ કરો (${students.length})` : `Submit Attendance Register (${students.length})`}</span>
+                          <span>{isGj ? `સાચવો (${students.length})` : `Save (${students.length})`}</span>
                         </>
                       )}
                     </button>
@@ -767,7 +709,7 @@ function TeacherDashboardContent() {
                       ) : (
                         <>
                           <Save className="w-4 h-4" />
-                          <span>{isGj ? 'ગુણ સબમિટ કરો' : 'Submit Test Marks'}</span>
+                          <span>{isGj ? 'સાચવો' : 'Save'}</span>
                         </>
                       )}
                     </button>
@@ -781,11 +723,11 @@ function TeacherDashboardContent() {
 
       {/* TAB 4: TEACHER PROFILE */}
       {activeTab === 'profile' && (
-        <div className="space-y-6 text-left">
-          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
-            <div className="flex items-center space-x-3 pb-4 border-b border-slate-100 dark:border-slate-800 mb-5">
-              <div className="p-3 bg-[#8B5CF6]/10 text-[#8B5CF6] rounded-2xl border border-[#8B5CF6]/20">
-                <User className="w-6 h-6" />
+        <div className="space-y-4 text-left">
+          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm">
+            <div className="flex items-center space-x-3 pb-3.5 border-b border-slate-100 dark:border-slate-800">
+              <div className="p-2.5 bg-[#8B5CF6]/10 text-[#8B5CF6] rounded-xl border border-[#8B5CF6]/20">
+                <User className="w-5 h-5" />
               </div>
               <div>
                 <h2 className="text-base font-black text-slate-900 dark:text-white">
@@ -797,20 +739,20 @@ function TeacherDashboardContent() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800/60 space-y-1">
-                <span className="text-[10px] font-black uppercase text-slate-400 block">{isGj ? 'નોંધાયેલ ઈમેલ' : 'Registered Email'}</span>
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">{user?.email || <span className="text-slate-400">{isGj ? 'ઉમેરેલ નથી' : 'Not added'}</span>}</span>
+            <div className="divide-y divide-slate-100 dark:divide-slate-800/60">
+              <div className="py-3 flex items-center justify-between gap-3">
+                <span className="text-xs font-bold text-slate-400">{isGj ? 'નોંધાયેલ ઈમેલ' : 'Registered Email'}</span>
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{user?.email || <span className="text-slate-400">{isGj ? 'ઉમેરેલ નથી' : 'Not added'}</span>}</span>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800/60 space-y-1">
-                <span className="text-[10px] font-black uppercase text-slate-400 block">{isGj ? 'ફોન નંબર' : 'Phone Contact'}</span>
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">{(user as any)?.phone || <span className="text-slate-400">{isGj ? 'ઉમેરેલ નથી' : 'Not added'}</span>}</span>
+              <div className="py-3 flex items-center justify-between gap-3">
+                <span className="text-xs font-bold text-slate-400">{isGj ? 'ફોન નંબર' : 'Phone Contact'}</span>
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-200">{(user as any)?.phone || <span className="text-slate-400">{isGj ? 'ઉમેરેલ નથી' : 'Not added'}</span>}</span>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800/60 space-y-1">
-                <span className="text-[10px] font-black uppercase text-slate-400 block">{isGj ? 'સોંપેલ શાખાઓ' : 'Assigned Branches'}</span>
-                <div className="flex flex-wrap gap-1 mt-1">
+              <div className="py-3 flex items-center justify-between gap-3">
+                <span className="text-xs font-bold text-slate-400 shrink-0">{isGj ? 'સોંપેલ શાખાઓ' : 'Assigned Branches'}</span>
+                <div className="flex flex-wrap justify-end gap-1">
                   {assignedBranches.map((b) => (
                     <span key={b} className="px-2 py-0.5 text-[10px] font-bold bg-[#8B5CF6]/10 text-[#8B5CF6] rounded-md border border-[#8B5CF6]/20">
                       {b}
@@ -819,9 +761,9 @@ function TeacherDashboardContent() {
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-slate-800/60 space-y-1">
-                <span className="text-[10px] font-black uppercase text-slate-400 block">{isGj ? 'સોંપેલ ધોરણો' : 'Assigned Standards'}</span>
-                <div className="flex flex-wrap gap-1 mt-1">
+              <div className="py-3 flex items-center justify-between gap-3">
+                <span className="text-xs font-bold text-slate-400 shrink-0">{isGj ? 'સોંપેલ ધોરણો' : 'Assigned Standards'}</span>
+                <div className="flex flex-wrap justify-end gap-1">
                   {assignedStandards.map((s) => (
                     <span key={s} className="px-2 py-0.5 text-[10px] font-bold bg-[#8B5CF6]/10 text-[#8B5CF6] rounded-md border border-[#8B5CF6]/20">
                       {isGj ? 'ધોરણ' : 'Std.'} {s}
