@@ -305,15 +305,15 @@ function StudentDashboardContent() {
   return (
     <div className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 max-w-5xl flex-grow flex flex-col justify-start text-left pb-28">
       {/* Header Banner */}
-      <motion.div initial={{ opacity: 0, y: -15 }} animate={{ opacity: 1, y: 0 }} className="mb-6 flex flex-col items-start gap-2.5">
-        <Link
-          href="/"
-          className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-500 hover:text-[#8B5CF6] dark:text-slate-400 dark:hover:text-white transition-all py-1.5 px-3 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer mb-1"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>{language === 'EN' ? 'Back to Home' : 'હોમ પેજ'}</span>
-        </Link>
-        <div className="flex items-center space-x-2">
+      <motion.div initial={{ opacity: 0, y: -15 }} animate={{ opacity: 1, y: 0 }} className="mb-5 flex flex-col items-start gap-1.5">
+        <div className="flex items-center flex-wrap gap-2">
+          <Link
+            href="/"
+            className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-500 hover:text-[#8B5CF6] dark:text-slate-400 dark:hover:text-white transition-all py-1.5 px-2.5 sm:px-3 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{language === 'EN' ? 'Back to Home' : 'હોમ પેજ'}</span>
+          </Link>
           <span className="text-[10px] font-black uppercase text-[#8B5CF6] tracking-[0.15em] bg-[#8B5CF6]/10 px-3 py-1 rounded-full border border-[#8B5CF6]/20">
             {language === 'EN' ? 'Student Dashboard' : 'વિદ્યાર્થી ક્ષેત્ર'}
           </span>
@@ -321,7 +321,7 @@ function StudentDashboardContent() {
             Std. {user?.standard || '10'} • {user?.branch || 'Vinayak'}
           </span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black mt-1 text-slate-900 dark:text-white tracking-tight">
+        <h1 className="text-xl sm:text-3xl font-black mt-0.5 text-slate-900 dark:text-white tracking-tight">
           {language === 'EN' ? `Welcome back, ${user?.name}!` : `સ્વાગત છે, ${user?.name}!`}
         </h1>
       </motion.div>
@@ -338,7 +338,7 @@ function StudentDashboardContent() {
       {activeTab === 'home' && (
         <div className="space-y-6">
           {/* Subject Filter Bar */}
-          <div className="flex items-center space-x-2 overflow-x-auto pb-2">
+          <div className="flex items-center space-x-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-2 shrink-0">
               {language === 'EN' ? 'Subject:' : 'વિષય:'}
             </span>
@@ -358,74 +358,74 @@ function StudentDashboardContent() {
           </div>
 
           {/* 4 Interactive Summary Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3">
             {/* Card 1: Attendance */}
             <div
               onClick={() => handleTabChange('attendance')}
-              className="relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
+              className="relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
             >
-              <div className="flex items-start justify-between">
-                <div className="p-3 bg-emerald-500/10 text-emerald-500 rounded-2xl border border-emerald-500/20">
-                  <Percent className="w-6 h-6" />
+              <div className="flex items-start justify-between gap-1">
+                <div className="p-2 bg-emerald-500/10 text-emerald-500 rounded-2xl border border-emerald-500/20">
+                  <Percent className="w-5 h-5" />
                 </div>
-                <span className="text-[10px] font-black uppercase text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/20">
+                <span className="text-[10px] font-black uppercase text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                   {presentCount} / {totalClasses} Days
                 </span>
               </div>
-              <div className="mt-4">
+              <div className="mt-3">
                 <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">
                   {language === 'EN' ? 'Attendance Rate' : 'હાજરીનો દર'}
                 </span>
-                <div className="flex items-baseline space-x-2">
-                  <span className="text-3xl font-black text-slate-900 dark:text-white">{attendanceRate}%</span>
+                <div className="flex items-baseline space-x-1.5">
+                  <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">{attendanceRate}%</span>
                   <span className="text-xs font-bold text-slate-400">Present</span>
                 </div>
               </div>
-              <ChevronRight className="absolute bottom-4 right-4 w-4 h-4 text-slate-300 dark:text-slate-700 transition-transform group-hover:translate-x-1 group-hover:text-[#8B5CF6]" />
+              <ChevronRight className="absolute bottom-3 right-3 w-4 h-4 text-slate-300 dark:text-slate-700 transition-transform group-hover:translate-x-1 group-hover:text-[#8B5CF6]" />
             </div>
 
             {/* Card 2: Latest Test Marks */}
             <div
               onClick={() => handleTabChange('marks')}
-              className="relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
+              className="relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
             >
-              <div className="flex items-start justify-between">
-                <div className="p-3 bg-blue-500/10 text-blue-500 rounded-2xl border border-blue-500/20">
-                  <Award className="w-6 h-6" />
+              <div className="flex items-start justify-between gap-1">
+                <div className="p-2 bg-blue-500/10 text-blue-500 rounded-2xl border border-blue-500/20">
+                  <Award className="w-5 h-5" />
                 </div>
-                <span className="text-[10px] font-black uppercase text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2.5 py-1 rounded-full border border-blue-500/20">
+                <span className="text-[10px] font-black uppercase text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded-full border border-blue-500/20">
                   Avg {averageTestScore}%
                 </span>
               </div>
-              <div className="mt-4">
+              <div className="mt-3">
                 <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">
                   {language === 'EN' ? 'Latest Test Score' : 'છેલ્લા ટેસ્ટ ગુણ'}
                 </span>
-                <div className="flex items-baseline space-x-2">
-                  <span className="text-2xl font-black text-slate-900 dark:text-white truncate max-w-[180px]">
+                <div className="flex items-baseline space-x-1.5">
+                  <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white truncate max-w-[110px]">
                     {marks.length > 0 ? `${marks[0].marksObtained}/${marks[0].totalMarks}` : 'No Tests'}
                   </span>
                   <span className="text-xs font-bold text-[#8B5CF6]">
                     {marks.length > 0 ? `${Math.round((marks[0].marksObtained/marks[0].totalMarks)*100)}%` : ''}
                   </span>
                 </div>
-                <span className="text-[10px] font-bold text-slate-400 block mt-0.5 truncate">
+                <span className="text-[10px] font-bold text-slate-400 block mt-0.5 truncate pr-4">
                   {marks.length > 0 ? marks[0].testName : 'No test marks recorded'}
                 </span>
               </div>
-              <ChevronRight className="absolute bottom-4 right-4 w-4 h-4 text-slate-300 dark:text-slate-700 transition-transform group-hover:translate-x-1 group-hover:text-[#8B5CF6]" />
+              <ChevronRight className="absolute bottom-3 right-3 w-4 h-4 text-slate-300 dark:text-slate-700 transition-transform group-hover:translate-x-1 group-hover:text-[#8B5CF6]" />
             </div>
 
             {/* Card 3: Fees Status */}
             <div
               onClick={() => handleTabChange('fees')}
-              className="relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
+              className="relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
             >
-              <div className="flex items-start justify-between">
-                <div className={`p-3 rounded-2xl border ${totalPendingFees > 0 ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'}`}>
-                  <DollarSign className="w-6 h-6" />
+              <div className="flex items-start justify-between gap-1">
+                <div className={`p-2 rounded-2xl border ${totalPendingFees > 0 ? 'bg-amber-500/10 text-amber-500 border-amber-500/20' : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'}`}>
+                  <DollarSign className="w-5 h-5" />
                 </div>
-                <span className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border ${
+                <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
                   totalPendingFees > 0
                     ? 'bg-red-500/10 text-red-500 border-red-500/20'
                     : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
@@ -433,42 +433,42 @@ function StudentDashboardContent() {
                   {totalPendingFees > 0 ? 'Pending' : 'All Paid ✓'}
                 </span>
               </div>
-              <div className="mt-4">
+              <div className="mt-3">
                 <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">
                   {language === 'EN' ? 'Tuition Fees Status' : 'ટ્યુશન ફી સ્થિતિ'}
                 </span>
-                <span className={`text-2xl font-black block tracking-tight ${totalPendingFees > 0 ? 'text-red-500 dark:text-orange-400' : 'text-emerald-500'}`}>
+                <span className={`text-xl sm:text-2xl font-black block tracking-tight ${totalPendingFees > 0 ? 'text-red-500 dark:text-orange-400' : 'text-emerald-500'}`}>
                   {totalPendingFees > 0 ? `₹${totalPendingFees.toLocaleString('en-IN')}` : 'All Paid ✓'}
                 </span>
               </div>
-              <ChevronRight className="absolute bottom-4 right-4 w-4 h-4 text-slate-300 dark:text-slate-700 transition-transform group-hover:translate-x-1 group-hover:text-[#8B5CF6]" />
+              <ChevronRight className="absolute bottom-3 right-3 w-4 h-4 text-slate-300 dark:text-slate-700 transition-transform group-hover:translate-x-1 group-hover:text-[#8B5CF6]" />
             </div>
 
             {/* Card 4: Student Profile Summary */}
             <div
               onClick={() => handleTabChange('profile')}
-              className="relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
+              className="relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer group flex flex-col justify-between"
             >
-              <div className="flex items-start justify-between">
-                <div className="p-3 bg-purple-500/10 text-[#8B5CF6] rounded-2xl border border-[#8B5CF6]/20">
-                  <User className="w-6 h-6" />
+              <div className="flex items-start justify-between gap-1">
+                <div className="p-2 bg-purple-500/10 text-[#8B5CF6] rounded-2xl border border-[#8B5CF6]/20">
+                  <User className="w-5 h-5" />
                 </div>
-                <span className="text-[10px] font-black uppercase text-[#8B5CF6] bg-[#8B5CF6]/10 px-2.5 py-1 rounded-full border border-[#8B5CF6]/20">
+                <span className="text-[10px] font-black uppercase text-[#8B5CF6] bg-[#8B5CF6]/10 px-2 py-0.5 rounded-full border border-[#8B5CF6]/20">
                   Std. {user?.standard || '10'}
                 </span>
               </div>
-              <div className="mt-4">
+              <div className="mt-3">
                 <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-0.5">
                   {language === 'EN' ? 'Student Profile' : 'પ્રોફાઇલ માહિતી'}
                 </span>
-                <span className="text-lg font-black text-slate-900 dark:text-white block truncate">
+                <span className="text-base sm:text-lg font-black text-slate-900 dark:text-white block truncate">
                   {user?.name}
                 </span>
-                <span className="text-xs font-semibold text-slate-400 block truncate mt-0.5">
+                <span className="text-xs font-semibold text-slate-400 block truncate mt-0.5 pr-4">
                   {user?.branch}
                 </span>
               </div>
-              <ChevronRight className="absolute bottom-4 right-4 w-4 h-4 text-slate-300 dark:text-slate-700 transition-transform group-hover:translate-x-1 group-hover:text-[#8B5CF6]" />
+              <ChevronRight className="absolute bottom-3 right-3 w-4 h-4 text-slate-300 dark:text-slate-700 transition-transform group-hover:translate-x-1 group-hover:text-[#8B5CF6]" />
             </div>
           </div>
         </div>
@@ -489,7 +489,7 @@ function StudentDashboardContent() {
             </div>
 
             {/* Subject Filter Bar */}
-            <div className="flex items-center space-x-2 overflow-x-auto pb-3 pt-1 my-1">
+            <div className="flex items-center space-x-2 overflow-x-auto pb-2 pt-1 my-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {subjects.map((sub) => (
                 <button
                   key={sub}
@@ -575,7 +575,7 @@ function StudentDashboardContent() {
             </div>
 
             {/* Subject Filter Bar */}
-            <div className="flex items-center space-x-2 overflow-x-auto pb-3 pt-1 my-1">
+            <div className="flex items-center space-x-2 overflow-x-auto pb-2 pt-1 my-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {subjects.map((sub) => (
                 <button
                   key={sub}
@@ -670,7 +670,7 @@ function StudentDashboardContent() {
                 {upiSettings?.upiId && totalPendingFees > 0 && (
                   <button
                     onClick={handleOpenPayModal}
-                    className="mt-2 inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-black bg-emerald-500 text-white hover:bg-emerald-600 active:scale-95 transition-all shadow-md shadow-emerald-500/20 cursor-pointer"
+                    className="mt-2 w-full sm:w-auto inline-flex items-center justify-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-black bg-emerald-500 text-white hover:bg-emerald-600 active:scale-95 transition-all shadow-md shadow-emerald-500/20 cursor-pointer"
                   >
                     <DollarSign className="w-4 h-4" />
                     <span>{language === 'EN' ? 'Pay Fees Online' : 'ઓનલાઇન ફી ચૂકવો'}</span>
@@ -684,7 +684,65 @@ function StudentDashboardContent() {
                 No fee records configured yet.
               </div>
             ) : (
-              <div className="overflow-x-auto w-full mt-4">
+              <>
+                {/* Mobile-only fee cards */}
+                <div className="sm:hidden space-y-2.5 mt-4">
+                  {feesBreakdown.map((item) => (
+                    <div
+                      key={item.monthYear}
+                      className="flex items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">
+                          {formatMonthLabel(item.monthYear)}
+                        </div>
+                        <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">
+                          ₹{item.amount.toLocaleString()}
+                          {item.paid ? ` • ${item.mode || 'paid'}` : ''}
+                          {item.paid && item.paidAt ? ` • ${new Date(item.paidAt).toLocaleDateString()}` : ''}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {item.paid ? (
+                          <>
+                            <span className="inline-flex items-center space-x-1 px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                              <Check className="w-3 h-3" />
+                              <span>Paid</span>
+                            </span>
+                            {item.paymentId && (
+                              <button
+                                onClick={() => handleDownloadReceipt(item.paymentId, item.monthYear)}
+                                disabled={downloadingReceiptId === item.paymentId}
+                                className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-xl text-[10px] font-black bg-[#8B5CF6]/10 text-[#8B5CF6] hover:bg-[#8B5CF6]/20 border border-[#8B5CF6]/20 transition-all cursor-pointer shadow-sm active:scale-95 disabled:opacity-50"
+                                title={language === 'EN' ? 'Download Fee Receipt PDF' : 'ફી રસીદ PDF ડાઉનલોડ કરો'}
+                              >
+                                {downloadingReceiptId === item.paymentId ? (
+                                  <Loader2 className="w-3 h-3 animate-spin text-[#8B5CF6]" />
+                                ) : (
+                                  <Download className="w-3 h-3 text-[#8B5CF6]" />
+                                )}
+                                <span>
+                                  {downloadingReceiptId === item.paymentId
+                                    ? (language === 'EN' ? 'Saving...' : 'સેવ...')
+                                    : (language === 'EN' ? 'Receipt' : 'રસીદ')}
+                                </span>
+                              </button>
+                            )}
+                          </>
+                        ) : (
+                          <span className="inline-flex items-center space-x-1 px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-500/10 text-red-500 border border-red-500/20">
+                            <AlertCircle className="w-3 h-3" />
+                            <span>Pending</span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop & tablet table */}
+                <div className="hidden sm:block overflow-x-auto w-full mt-4 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
                 <table className="min-w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
@@ -751,6 +809,7 @@ function StudentDashboardContent() {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </div>
         </div>
