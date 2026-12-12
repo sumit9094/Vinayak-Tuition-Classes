@@ -31,24 +31,41 @@
       radial-gradient(50% 35% at 100% 10%, rgba(34,211,238,.14), transparent 70%);
   }
   .glass {
-    background: rgba(255,255,255,.62);
-    border: 1px solid rgba(255,255,255,.7);
-    box-shadow: 0 8px 30px rgba(76,29,149,.08), inset 0 1px 0 rgba(255,255,255,.8);
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    backdrop-filter: blur(12px) saturate(140%);
+    background:
+      linear-gradient(120deg, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 38%, rgba(255,255,255,0) 68%, rgba(255,255,255,.22) 100%),
+      linear-gradient(135deg, rgba(255,255,255,.58), rgba(255,255,255,.26));
+    border: 1px solid rgba(255,255,255,.6);
+    box-shadow:
+      0 10px 30px rgba(76,29,149,.12),
+      inset 0 1px 0 rgba(255,255,255,.95),
+      inset 0 -1px 0 rgba(139,92,246,.14),
+      inset 0 0 16px rgba(255,255,255,.28);
+    -webkit-backdrop-filter: blur(10px) saturate(170%) brightness(1.04);
+    backdrop-filter: blur(10px) saturate(170%) brightness(1.04);
   }
   .dark .glass {
-    background: rgba(15,23,42,.55);
-    border-color: rgba(255,255,255,.08);
-    box-shadow: 0 8px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+    background:
+      linear-gradient(120deg, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 38%, rgba(255,255,255,0) 68%, rgba(255,255,255,.06) 100%),
+      linear-gradient(135deg, rgba(30,41,59,.62), rgba(15,23,42,.48));
+    border-color: rgba(255,255,255,.12);
+    box-shadow:
+      0 10px 30px rgba(0,0,0,.4),
+      inset 0 1px 0 rgba(255,255,255,.18),
+      inset 0 -1px 0 rgba(139,92,246,.2),
+      inset 0 0 16px rgba(255,255,255,.04);
+  }
+  /* Level 2: liquid distortion, only when JS marks the device as capable */
+  .liquid-ok .glass-liquid {
+    -webkit-backdrop-filter: blur(5px) url(#liquid-distort) saturate(170%) brightness(1.04);
+    backdrop-filter: blur(5px) url(#liquid-distort) saturate(170%) brightness(1.04);
   }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .glass { background: rgba(255,255,255,.96); }
-    .dark .glass { background: rgba(15,23,42,.96); }
+    .glass, .liquid-ok .glass-liquid { background: rgba(255,255,255,.96); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .dark .glass, .dark .liquid-ok .glass-liquid { background: rgba(15,23,42,.96); -webkit-backdrop-filter: none; backdrop-filter: none; }
   }
   @media (prefers-reduced-transparency: reduce) {
-    .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255,255,255,.96); }
-    .dark .glass { background: rgba(15,23,42,.96); }
+    .glass, .liquid-ok .glass-liquid { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255,255,255,.96); }
+    .dark .glass, .dark .liquid-ok .glass-liquid { background: rgba(15,23,42,.96); }
   }
 }
 

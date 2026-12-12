@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import CursorGlow from '@/components/ui/CursorGlow'
+import LiquidGlass from '@/components/ui/LiquidGlass'
 import LayoutWrapper from '@/components/layout/LayoutWrapper'
 import { LanguageProvider } from '@/context/LanguageContext'
 import { ThemeProvider } from '@/context/ThemeContext'
@@ -58,6 +59,7 @@ export default function RootLayout({
     <html lang="en" className="scroll-smooth">
       <body className={`${inter.className} bg-slate-50 text-slate-900 dark:bg-darkObsidian dark:text-white antialiased selection:bg-accentViolet/20 selection:text-accentViolet min-h-screen flex flex-col transition-colors duration-300`}>
         <ThemeProvider>
+          <LiquidGlass />
           <LanguageProvider>
             <AuthProvider>
               <CursorGlow />
