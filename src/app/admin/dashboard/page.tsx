@@ -120,6 +120,7 @@ function AdminDashboardContent() {
 
   const [activeTab, setActiveTab] = useState<string | null>(initialTab);
   const [isNavDrawerOpen, setIsNavDrawerOpen] = useState<boolean>(false);
+  const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
 
   const handleTabChange = (tab: any) => {
     setActiveTab(tab);
@@ -661,56 +662,59 @@ function AdminDashboardContent() {
   });
   const [formSubmitting, setFormSubmitting] = useState(false);
 
-  // Fetch initial collections
+  // Fetch initial collections in parallel
   const fetchData = async () => {
     setLoading(true);
     setErrorMsg(null);
     try {
-      // 1. Fetch Students
-      const studentsRes = await fetch('/api/students');
-      // 2. Fetch Teachers
-      const teachersRes = await fetch('/api/teachers');
-      // 3. Fetch Enquiries
-      const enquiriesRes = await fetch('/api/admission-enquiry');
-      // 4. Fetch Reviews
-      const pendingRes = await fetch('/api/reviews/pending');
-      const approvedRes = await fetch('/api/reviews');
+      const [
+        studentsRes,
+        teachersRes,
+        enquiriesRes,
+        pendingRes,
+        approvedRes,
+        feesRes,
+        settingsRes,
+      ] = await Promise.all([
+        fetch('/api/students'),
+        fetch('/api/teachers'),
+        fetch('/api/admission-enquiry'),
+        fetch('/api/reviews/pending'),
+        fetch('/api/reviews'),
+        fetch('/api/fees'),
+        fetch('/api/settings/upi'),
+      ]);
 
-      if (studentsRes.ok && teachersRes.ok) {
-        const studentsData = await studentsRes.json();
-        const teachersData = await teachersRes.json();
+      const [
+        studentsData,
+        teachersData,
+        enquiriesData,
+        pendingData,
+        approvedData,
+        feesData,
+        settingsData,
+      ] = await Promise.all([
+        studentsRes.ok ? studentsRes.json() : null,
+        teachersRes.ok ? teachersRes.json() : null,
+        enquiriesRes.ok ? enquiriesRes.json() : null,
+        pendingRes.ok ? pendingRes.json() : null,
+        approvedRes.ok ? approvedRes.json() : null,
+        feesRes.ok ? feesRes.json() : null,
+        settingsRes.ok ? settingsRes.json() : null,
+      ]);
+
+      if (studentsData && teachersData) {
         setStudents(studentsData.students || []);
         setTeachers(teachersData.teachers || []);
       } else {
         setErrorMsg('Failed to load portal collections');
       }
 
-      if (enquiriesRes.ok) {
-        const enquiriesData = await enquiriesRes.json();
-        setEnquiries(enquiriesData.enquiries || []);
-      }
-
-      if (pendingRes.ok) {
-        const data = await pendingRes.json();
-        setReviewsPending(data.reviews || []);
-      }
-
-      if (approvedRes.ok) {
-        const data = await approvedRes.json();
-        setReviewsApproved(data.reviews || []);
-      }
-
-      // 5. Fetch Fees
-      const feesRes = await fetch('/api/fees');
-      if (feesRes.ok) {
-        const feesData = await feesRes.json();
-        setFees(feesData.fees || []);
-      }
-
-      // 6. Fetch UPI Settings
-      const settingsRes = await fetch('/api/settings/upi');
-      if (settingsRes.ok) {
-        const settingsData = await settingsRes.json();
+      if (enquiriesData) setEnquiries(enquiriesData.enquiries || []);
+      if (pendingData) setReviewsPending(pendingData.reviews || []);
+      if (approvedData) setReviewsApproved(approvedData.reviews || []);
+      if (feesData) setFees(feesData.fees || []);
+      if (settingsData) {
         setUpiId(settingsData.upiId || '');
         setUpiPayeeName(settingsData.upiPayeeName || '');
       }
@@ -965,45 +969,44 @@ function AdminDashboardContent() {
   return (
     <div className="container mx-auto px-3 sm:px-6 py-5 sm:py-8 max-w-6xl flex-grow flex flex-col justify-start">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-5 gap-3 text-left">
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-start gap-1.5">
-          <div className="flex items-center flex-wrap gap-2">
-            <Link
-              href="/"
-              className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-500 hover:text-[#8B5CF6] dark:text-slate-400 dark:hover:text-white transition-all py-1 px-2.5 sm:px-3 rounded-full bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{language === 'GJ' ? 'હોમ પેજ' : 'Back to Home'}</span>
-            </Link>
-            <span className="text-[10px] font-black uppercase text-[#8B5CF6] tracking-[0.2em] bg-[#8B5CF6]/10 px-3 py-1 rounded-full border border-[#8B5CF6]/20">
-              Administrative Center
-            </span>
-          </div>
-          <h1 className="text-xl sm:text-4xl font-black mt-0.5 tracking-tight text-slate-900 dark:text-white">
-            Hello, {user?.name || 'Administrator'}!
-          </h1>
-          <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
-            Manage registrations, teachers accounts, daily attendance, and test records.
-          </p>
-        </motion.div>
-
-        {/* Action Controls */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-wrap items-center gap-2">
+      <div className="mb-4 space-y-2 text-left">
+        {/* Row 1: Back to Home + Refresh + Switch to Teacher Workspace */}
+        <div className="flex flex-wrap items-center gap-2">
           <Link
-            href="/teacher/dashboard"
-            className="px-3 py-1.5 text-[11px] sm:text-xs font-black bg-[#8B5CF6]/10 hover:bg-[#8B5CF6]/20 text-[#8B5CF6] border border-[#8B5CF6]/20 rounded-xl transition-all shadow-sm flex items-center"
+            href="/"
+            className="inline-flex items-center space-x-1 text-xs font-bold text-slate-500 hover:text-[#8B5CF6] dark:text-slate-400 dark:hover:text-white transition-all py-1 px-2.5 rounded-full bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer"
           >
-            Switch to Teacher Workspace
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>{language === 'GJ' ? 'હોમ પેજ' : 'Back to Home'}</span>
           </Link>
           <button
             onClick={handleRefreshRecords}
             disabled={isRefreshing || loading}
-            className="px-3 py-1.5 text-[11px] sm:text-xs font-bold bg-white dark:bg-slate-900 border border-slate-205 dark:border-slate-800 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm cursor-pointer text-slate-700 dark:text-slate-200 flex items-center space-x-1.5"
+            className="px-2.5 py-1 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm cursor-pointer text-slate-700 dark:text-slate-200 inline-flex items-center space-x-1"
           >
             <RotateCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#8B5CF6]' : ''}`} />
-            <span>{isRefreshing ? 'Refreshing...' : 'Refresh Records'}</span>
+            <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
           </button>
-        </motion.div>
+          <Link
+            href="/teacher/dashboard"
+            className="px-2.5 py-1 text-xs font-black bg-[#8B5CF6]/10 hover:bg-[#8B5CF6]/20 text-[#8B5CF6] border border-[#8B5CF6]/20 rounded-full transition-all shadow-sm inline-flex items-center"
+          >
+            Switch to Teacher Workspace
+          </Link>
+        </div>
+
+        {/* Row 2: Pill + Greeting + Description */}
+        <div className="space-y-1">
+          <span className="inline-block text-[10px] font-black uppercase text-[#8B5CF6] tracking-[0.2em] bg-[#8B5CF6]/10 px-2.5 py-0.5 rounded-full border border-[#8B5CF6]/20">
+            Administrative Center
+          </span>
+          <h1 className="text-xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+            Hello, {user?.name || 'Administrator'}!
+          </h1>
+          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Manage registrations, teachers accounts, daily attendance, and test records.
+          </p>
+        </div>
       </div>
 
       {/* Global Alerts */}
@@ -1021,13 +1024,14 @@ function AdminDashboardContent() {
         </div>
       )}
 
-      {/* Stats Summary Grid & Guidance Prompt — Only displayed on Admin Dashboard default landing view when no section is selected */}
+      {/* Stats Summary Grid & Sections Grid — Only displayed on Admin Dashboard default landing view when no section is selected */}
       {activeTab === null && (
-        <>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5 mb-6">
-            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm flex items-center justify-between text-left gap-2">
+        <div className="space-y-4">
+          {/* Enrolled Students & Registered Faculty side by side */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm flex items-center justify-between text-left gap-2">
               <div className="space-y-0.5 min-w-0">
-                <span className="text-[11px] sm:text-xs font-extrabold text-slate-500 dark:text-slate-400 block truncate">
+                <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 block truncate">
                   Enrolled Students
                 </span>
                 <span className="text-2xl sm:text-3xl font-black tracking-tight block text-slate-900 dark:text-white">
@@ -1035,14 +1039,14 @@ function AdminDashboardContent() {
                 </span>
                 <span className="text-[10px] font-semibold text-slate-400 block">Across 2 branches</span>
               </div>
-              <div className="p-2.5 sm:p-3 rounded-xl border bg-blue-500/10 text-blue-500 border-blue-500/20 shrink-0">
-                <Users className="w-5 h-5 sm:w-6 sm:h-6" />
+              <div className="p-2.5 rounded-xl border bg-blue-500/10 text-blue-500 border-blue-500/20 shrink-0">
+                <Users className="w-5 h-5" />
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm flex items-center justify-between text-left gap-2">
+            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm flex items-center justify-between text-left gap-2">
               <div className="space-y-0.5 min-w-0">
-                <span className="text-[11px] sm:text-xs font-extrabold text-slate-500 dark:text-slate-400 block truncate">
+                <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 block truncate">
                   Registered Faculty
                 </span>
                 <span className="text-2xl sm:text-3xl font-black tracking-tight block text-slate-900 dark:text-white">
@@ -1050,65 +1054,81 @@ function AdminDashboardContent() {
                 </span>
                 <span className="text-[10px] font-semibold text-slate-400 block">Assigned standard subjects</span>
               </div>
-              <div className="p-2.5 sm:p-3 rounded-xl border bg-emerald-500/10 text-emerald-500 border-emerald-500/20 shrink-0">
-                <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6" />
-              </div>
-            </div>
-
-            <div className="col-span-2 sm:col-span-1 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-5 shadow-sm flex items-center justify-between text-left">
-              <div className="space-y-0.5">
-                <span className="text-xs font-extrabold text-slate-500 dark:text-slate-400 block">
-                  School Administration
-                </span>
-                <span className="text-lg sm:text-2xl font-black tracking-tight block text-slate-900 dark:text-white">
-                  Admin Access
-                </span>
-                <span className="text-[10px] font-semibold text-slate-400 block">Full Administrative Access</span>
-              </div>
-              <div className="p-2.5 sm:p-3 rounded-xl border bg-[#8B5CF6]/10 text-[#8B5CF6] border-[#8B5CF6]/20 shrink-0">
-                <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" />
+              <div className="p-2.5 rounded-xl border bg-emerald-500/10 text-emerald-500 border-emerald-500/20 shrink-0">
+                <GraduationCap className="w-5 h-5" />
               </div>
             </div>
           </div>
 
-          {/* Landing Selection Prompt Card */}
-          <div className="rounded-2xl border border-[#8B5CF6]/20 bg-[#8B5CF6]/5 p-5 sm:p-8 text-center space-y-3 max-w-xl mx-auto my-4 shadow-sm">
-            <div className="w-12 h-12 rounded-2xl bg-[#8B5CF6]/10 text-[#8B5CF6] border border-[#8B5CF6]/20 flex items-center justify-center mx-auto">
-              <Menu className="w-6 h-6" />
+          {/* Slim Full-Width Admin Access Row */}
+          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 shadow-sm flex items-center gap-3 text-left">
+            <div className="p-2 rounded-xl border bg-[#8B5CF6]/10 text-[#8B5CF6] border-[#8B5CF6]/20 shrink-0">
+              <ShieldCheck className="w-4 h-4" />
             </div>
-            <div className="space-y-1">
-              <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                {language === 'GJ' ? 'મેનૂમાંથી વિભાગ પસંદ કરો' : 'Select a Section from Menu'}
-              </h3>
-              <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-                {language === 'GJ' 
-                  ? 'ઉપર જમણી બાજુએ આપેલા Menu બટન પર ટેપ કરીને વિદ્યાર્થીઓ, શિક્ષકો, ફી, હાજરી અથવા ગુણ વિભાગ ખોલો.' 
-                  : 'Tap the Menu button in the top right header to manage Students, Teachers, Fees, Attendance, Marks, or Reviews.'}
-              </p>
-            </div>
-            <button
-              onClick={() => setIsNavDrawerOpen(true)}
-              className="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-[#8B5CF6] text-white font-black text-xs hover:bg-[#7C3AED] transition-all shadow-md shadow-[#8B5CF6]/20 cursor-pointer"
-            >
-              <Menu className="w-4 h-4" />
-              <span>{language === 'GJ' ? 'નેવિગેશન મેનૂ ખોલો' : 'Open Navigation Menu'}</span>
-            </button>
+            <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200">
+              School Administration • Full Administrative Access
+            </span>
           </div>
-        </>
+
+          {/* Quick Sections Grid */}
+          <div className="space-y-2.5 pt-1 text-left">
+            <h2 className="text-xs font-black uppercase tracking-wider text-slate-400">
+              {language === 'GJ' ? 'વિભાગો' : 'Sections'}
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {(Object.keys(SECTION_INFO) as Array<keyof typeof SECTION_INFO>).map((key) => {
+                const info = SECTION_INFO[key];
+                const IconComponent = info.icon;
+                const unreviewedEnquiriesCount = enquiries.filter((e: any) => !e.reviewed).length;
+                const pendingReviewsCount = reviewsPending.length;
+                const pendingClaimsCount = paymentClaims.filter((c: any) => c.status === 'pending').length;
+                const badgeCount =
+                  key === 'enquiries'
+                    ? unreviewedEnquiriesCount
+                    : key === 'reviews'
+                    ? pendingReviewsCount
+                    : key === 'claims'
+                    ? pendingClaimsCount
+                    : 0;
+
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => handleTabChange(key)}
+                    className="relative rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 text-left flex items-center gap-2.5 shadow-sm hover:border-[#8B5CF6]/40 active:scale-[0.98] transition-all cursor-pointer"
+                  >
+                    <div className="p-2 rounded-xl bg-[#8B5CF6]/10 text-[#8B5CF6] shrink-0">
+                      <IconComponent className="w-4 h-4" />
+                    </div>
+                    <span className="text-xs font-extrabold text-slate-800 dark:text-slate-100 leading-tight truncate pr-4">
+                      {language === 'GJ' ? info.labelGJ : info.labelEN}
+                    </span>
+                    {badgeCount > 0 && (
+                      <span className="absolute top-2 right-2 min-w-[18px] h-[18px] px-1 bg-red-500 text-white rounded-full flex items-center justify-center text-[10px] font-black leading-none">
+                        {badgeCount}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       )}
 
-      {/* Active Section Bar & Search Filters — Only displayed when a section is explicitly selected */}
+      {/* Active Section Line & Search Filters — Only displayed when a section is explicitly selected */}
       {activeTab !== null && (
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm text-left">
-          {/* Left: Compact Active Section Line */}
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center">
-              {React.createElement(SECTION_INFO[activeTab]?.icon || Users, { className: 'w-4 h-4 sm:w-5 sm:h-5 text-[#8B5CF6] mr-2 shrink-0' })}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2.5 mb-3 text-left">
+          {/* Left: One-line Section Header */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-[10px] font-black uppercase text-[#8B5CF6] bg-[#8B5CF6]/10 px-2 py-0.5 rounded-md border border-[#8B5CF6]/20 whitespace-nowrap">
+              SECTION {SECTION_INFO[activeTab] ? Object.keys(SECTION_INFO).indexOf(activeTab) + 1 : 1} OF {Object.keys(SECTION_INFO).length}
+            </span>
+            <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center">
+              {React.createElement(SECTION_INFO[activeTab]?.icon || Users, { className: 'w-4 h-4 text-[#8B5CF6] mr-1.5 shrink-0' })}
               <span>{language === 'GJ' ? SECTION_INFO[activeTab]?.labelGJ : SECTION_INFO[activeTab]?.labelEN}</span>
             </h2>
-            <span className="text-[10px] font-black uppercase text-[#8B5CF6] bg-[#8B5CF6]/10 px-2 py-0.5 rounded-md border border-[#8B5CF6]/20 whitespace-nowrap">
-              {SECTION_INFO[activeTab] ? Object.keys(SECTION_INFO).indexOf(activeTab) + 1 : 1}/{Object.keys(SECTION_INFO).length}
-            </span>
           </div>
 
           {/* Right: Search Input & Filters (for Students & Teachers) */}
@@ -1177,7 +1197,57 @@ function AdminDashboardContent() {
             ) : filteredStudents.length === 0 ? (
               <EmptyState icon={Users} title="No student records found." subtitle="Students will appear here once they register." />
             ) : (
-              <div className="overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
+              <>
+                {/* Mobile Expandable Card List */}
+                <div className="md:hidden space-y-2.5">
+                  {filteredStudents.map((st) => {
+                    const isOpen = expandedCardId === `st-${st._id}`;
+                    return (
+                      <div key={st._id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedCardId(isOpen ? null : `st-${st._id}`)}
+                          className="w-full p-3.5 flex items-center justify-between gap-2 text-left"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{st.name}</p>
+                            <p className="text-[11px] font-semibold text-slate-500 truncate">{st.branch || '-'} • Std. {st.standard}</p>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            {!st.email && (
+                              <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-amber-500/10 text-amber-500 border border-amber-500/20 whitespace-nowrap">Guest</span>
+                            )}
+                            <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+                          </div>
+                        </button>
+                        {isOpen && (
+                          <div className="px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs text-left">
+                            <div className="flex justify-between gap-2">
+                              <span className="text-slate-400 font-semibold">Phone</span>
+                              <span className="font-bold text-slate-700 dark:text-slate-200">{st.phone || st.parentContact || 'N/A'}</span>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-slate-400 font-semibold">Branch</span>
+                              <span className="font-bold text-slate-700 dark:text-slate-200">{st.branch || '-'}</span>
+                            </div>
+                            <div className="flex justify-end pt-1">
+                              <button
+                                onClick={() => handleDeleteStudent(st._id, st.name)}
+                                className="px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-950/40 bg-red-500/10 text-red-500 text-xs font-bold inline-flex items-center gap-1"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Delete</span>
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
                 <table className="min-w-max w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
@@ -1224,6 +1294,7 @@ function AdminDashboardContent() {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </div>
         )}
@@ -1245,7 +1316,55 @@ function AdminDashboardContent() {
               ) : filteredTeachers.length === 0 ? (
                 <EmptyState icon={Briefcase} title="No teachers registered." subtitle="Add faculty using the form below." />
               ) : (
-                <div className="overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
+                <>
+                  {/* Mobile Expandable Card List */}
+                  <div className="md:hidden space-y-2.5">
+                    {filteredTeachers.map((tch) => {
+                      const isOpen = expandedCardId === `tch-${tch._id}`;
+                      return (
+                        <div key={tch._id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                          <button
+                            type="button"
+                            onClick={() => setExpandedCardId(isOpen ? null : `tch-${tch._id}`)}
+                            className="w-full p-3.5 flex items-center justify-between gap-2 text-left"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{tch.name}</p>
+                              <p className="text-[11px] font-semibold text-slate-500 truncate">{tch.branches.map(b => b.split(' ')[1] || b).join(', ')} • Std. {(tch.standards || []).join(', ')}</p>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#8B5CF6]/10 text-[#8B5CF6] whitespace-nowrap">{tch.subject}</span>
+                              <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+                            </div>
+                          </button>
+                          {isOpen && (
+                            <div className="px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs text-left">
+                              <div className="flex justify-between gap-2">
+                                <span className="text-slate-400 font-semibold">Email</span>
+                                <span className="font-bold text-slate-700 dark:text-slate-200 truncate">{tch.email}</span>
+                              </div>
+                              <div className="flex justify-between gap-2">
+                                <span className="text-slate-400 font-semibold">Phone</span>
+                                <span className="font-bold text-slate-700 dark:text-slate-200">{tch.phone}</span>
+                              </div>
+                              <div className="flex justify-end pt-1">
+                                <button
+                                  onClick={() => handleDeleteTeacher(tch._id, tch.name)}
+                                  className="px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-950/40 bg-red-500/10 text-red-500 text-xs font-bold inline-flex items-center gap-1"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <span>Delete</span>
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Desktop Table */}
+                  <div className="hidden md:block overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
                   <table className="min-w-max w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
@@ -1304,6 +1423,7 @@ function AdminDashboardContent() {
                     </tbody>
                   </table>
                 </div>
+                </>
               )}
             </div>
 
@@ -1446,7 +1566,72 @@ function AdminDashboardContent() {
             ) : enquiries.length === 0 ? (
               <EmptyState icon={ClipboardList} title="No enquiries submitted yet." subtitle="Visitor inquiries from the homepage form will appear here." />
             ) : (
-              <div className="overflow-x-auto w-full rounded-2xl border border-slate-200 dark:border-slate-850 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
+              <>
+                {/* Mobile Expandable Card List */}
+                <div className="md:hidden space-y-2.5">
+                  {enquiries.map((enq) => {
+                    const isOpen = expandedCardId === `enq-${enq._id}`;
+                    return (
+                      <div key={enq._id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedCardId(isOpen ? null : `enq-${enq._id}`)}
+                          className="w-full p-3.5 flex items-center justify-between gap-2 text-left"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{enq.name}</p>
+                            <p className="text-[11px] font-semibold text-slate-500 truncate">{enq.standard} • {enq.parentContact}</p>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase whitespace-nowrap ${
+                              enq.medium === 'English' ? 'bg-blue-500/10 text-blue-500' : 'bg-orange-500/10 text-orange-500'
+                            }`}>{enq.medium}</span>
+                            <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase whitespace-nowrap ${
+                              enq.reviewed ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'
+                            }`}>{enq.reviewed ? 'Reviewed' : 'New'}</span>
+                            <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+                          </div>
+                        </button>
+                        {isOpen && (
+                          <div className="px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs text-left">
+                            <div className="flex justify-between gap-2">
+                              <span className="text-slate-400 font-semibold">Contact</span>
+                              <a href={`tel:${enq.parentContact}`} className="font-bold text-[#8B5CF6]">{enq.parentContact}</a>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-slate-400 font-semibold">Date</span>
+                              <span className="font-bold text-slate-700 dark:text-slate-200">{new Date(enq.createdAt).toLocaleDateString()}</span>
+                            </div>
+                            {enq.message && (
+                              <div>
+                                <span className="text-slate-400 font-semibold block">Message</span>
+                                <span className="text-slate-700 dark:text-slate-200">{enq.message}</span>
+                              </div>
+                            )}
+                            <div className="flex items-center justify-end gap-2 pt-1">
+                              <button
+                                onClick={() => handleToggleEnquiryReviewed(enq._id, enq.reviewed)}
+                                className="px-3 py-1.5 rounded-lg bg-[#8B5CF6]/10 text-[#8B5CF6] text-xs font-bold"
+                              >
+                                {enq.reviewed ? 'Undo' : 'Mark Reviewed'}
+                              </button>
+                              <button
+                                onClick={() => handleDeleteEnquiry(enq._id, enq.name)}
+                                className="px-3 py-1.5 rounded-lg bg-red-500/10 text-red-500 text-xs font-bold inline-flex items-center gap-1"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Delete</span>
+                              </button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto w-full rounded-2xl border border-slate-200 dark:border-slate-850 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
                 <table className="min-w-max w-full text-left border-collapse">
                   <thead>
                     <tr className="bg-slate-50 dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-850 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
@@ -1523,6 +1708,7 @@ function AdminDashboardContent() {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </div>
         )}
@@ -1730,7 +1916,57 @@ function AdminDashboardContent() {
                   }
                 />
               ) : (
-                <div className="overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
+                <>
+                  {/* Mobile Expandable Card List (Fees) */}
+                  <div className="md:hidden space-y-2.5">
+                    {filteredFees.map((record) => {
+                      const isOpen = expandedCardId === `fee-${record.studentId}`;
+                      return (
+                        <div key={record.studentId} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                          <button
+                            type="button"
+                            onClick={() => setExpandedCardId(isOpen ? null : `fee-${record.studentId}`)}
+                            className="w-full p-3.5 flex items-center justify-between gap-2 text-left"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{record.name}</p>
+                              <p className="text-[11px] font-semibold text-slate-500 truncate">{record.branch || '-'} • Std. {record.standard}</p>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <div className="text-right">
+                                <span className="text-xs font-black text-slate-800 dark:text-slate-200 block">₹{record.monthlyFee.toLocaleString()}</span>
+                                <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase whitespace-nowrap ${
+                                  record.status === 'all_paid' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-red-500/10 text-red-500'
+                                }`}>
+                                  {record.status === 'all_paid' ? 'PAID' : `₹${record.totalPending.toLocaleString()} DUE`}
+                                </span>
+                              </div>
+                              <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+                            </div>
+                          </button>
+                          {isOpen && (
+                            <div className="px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs text-left">
+                              <div className="flex justify-between gap-2">
+                                <span className="text-slate-400 font-semibold">Pending Months</span>
+                                <span className="font-bold text-slate-700 dark:text-slate-200">{record.pendingMonths.length}</span>
+                              </div>
+                              <div className="flex justify-end pt-1">
+                                <button
+                                  onClick={() => handleViewDetails(record.studentId)}
+                                  className="px-3.5 py-1.5 rounded-xl text-xs font-black text-[#8B5CF6] bg-[#8B5CF6]/10 border border-[#8B5CF6]/20"
+                                >
+                                  View Details
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Desktop Table */}
+                  <div className="hidden md:block overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
                   <table className="min-w-max w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
@@ -1782,6 +2018,7 @@ function AdminDashboardContent() {
                     </tbody>
                   </table>
                 </div>
+                </>
               )}
             </div>
 
@@ -2029,8 +2266,47 @@ function AdminDashboardContent() {
               </div>
             ) : (
               <div>
-                <span className="block sm:hidden text-[9px] font-bold text-slate-400 text-right mb-1">Scroll sideways →</span>
-                <div className="overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
+                {/* Mobile Expandable Card List (Attendance) */}
+                <div className="md:hidden space-y-2.5">
+                  {attendanceRecords.map((rec) => {
+                    const isOpen = expandedCardId === `att-${rec._id}`;
+                    return (
+                      <div key={rec._id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedCardId(isOpen ? null : `att-${rec._id}`)}
+                          className="w-full p-3.5 flex items-center justify-between gap-2 text-left"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{rec.studentId?.name || 'Unknown Student'}</p>
+                            <p className="text-[11px] font-semibold text-slate-500 truncate">Std. {rec.studentId?.standard || 'N/A'} • {new Date(rec.date).toLocaleDateString()}</p>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase whitespace-nowrap ${
+                              rec.status === 'present' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-red-500/10 text-red-500'
+                            }`}>{rec.status}</span>
+                            <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+                          </div>
+                        </button>
+                        {isOpen && (
+                          <div className="px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs text-left">
+                            <div className="flex justify-between gap-2">
+                              <span className="text-slate-400 font-semibold">Subject</span>
+                              <span className="font-bold text-slate-700 dark:text-slate-200">{rec.subject}</span>
+                            </div>
+                            <div className="flex justify-between gap-2">
+                              <span className="text-slate-400 font-semibold">Branch</span>
+                              <span className="font-bold text-slate-700 dark:text-slate-200">{rec.branch}</span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
                 <table className="min-w-max w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
@@ -2181,7 +2457,57 @@ function AdminDashboardContent() {
                   No test scores recorded for Std. {filterStandard}, {filterBranch}, {filterSubject}.
                 </div>
               ) : (
-                <div className="overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
+                <>
+                  {/* Mobile Expandable Card List (Marks Overview) */}
+                  <div className="md:hidden space-y-2.5">
+                    {studentMarksOverview.map((item) => {
+                      const isOpen = expandedCardId === `mrk-${item.studentId}`;
+                      return (
+                        <div key={item.studentId} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+                          <button
+                            type="button"
+                            onClick={() => setExpandedCardId(isOpen ? null : `mrk-${item.studentId}`)}
+                            className="w-full p-3.5 flex items-center justify-between gap-2 text-left"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{item.studentName}</p>
+                              <p className="text-[11px] font-semibold text-slate-500 truncate">Std. {item.standard} • {item.testsTaken} {item.testsTaken === 1 ? 'test' : 'tests'}</p>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-black whitespace-nowrap ${
+                                item.avgPct >= 75
+                                  ? 'bg-emerald-500/10 text-emerald-500'
+                                  : item.avgPct >= 50
+                                  ? 'bg-amber-500/10 text-amber-500'
+                                  : 'bg-red-500/10 text-red-500'
+                              }`}>{item.avgPct}%</span>
+                              <ChevronRight className={`w-4 h-4 text-slate-400 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
+                            </div>
+                          </button>
+                          {isOpen && (
+                            <div className="px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs text-left">
+                              <div className="flex justify-between gap-2">
+                                <span className="text-slate-400 font-semibold">Latest Test</span>
+                                <span className="font-bold text-slate-700 dark:text-slate-200">{item.latestTest}</span>
+                              </div>
+                              <div className="flex justify-end pt-1">
+                                <button
+                                  type="button"
+                                  onClick={() => setSelectedStudentForMarks(item)}
+                                  className="px-3 py-1.5 rounded-lg bg-[#8B5CF6]/10 text-[#8B5CF6] text-xs font-bold"
+                                >
+                                  View History
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Desktop Table */}
+                  <div className="hidden md:block overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
                   <table className="min-w-max w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
@@ -2228,6 +2554,7 @@ function AdminDashboardContent() {
                     </tbody>
                   </table>
                 </div>
+                </>
               )}
 
               {/* View 2: Student Detail Modal */}
@@ -2341,7 +2668,26 @@ function AdminDashboardContent() {
                           <h4 className="text-xs font-black uppercase text-slate-400 tracking-wider">
                             Complete Test History ({studentRecords.length})
                           </h4>
-                          <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
+                          <div className="md:hidden space-y-2">
+                            {studentRecords.map((rec: any) => {
+                              const pct = Math.round((rec.marksObtained / rec.totalMarks) * 100);
+                              return (
+                                <div key={rec._id} className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-2 text-xs">
+                                  <div className="min-w-0">
+                                    <p className="font-bold text-slate-900 dark:text-white truncate">{toTitleCase(rec.testName)}</p>
+                                    <p className="text-[11px] text-slate-400">{rec.createdAt ? new Date(rec.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}</p>
+                                  </div>
+                                  <div className="text-right shrink-0">
+                                    <span className="font-black text-blue-600 dark:text-blue-400 block font-mono">{rec.marksObtained}/{rec.totalMarks}</span>
+                                    <span className={`px-2 py-0.5 rounded-full text-[9px] font-black inline-block ${
+                                      pct >= 75 ? 'bg-emerald-500/10 text-emerald-600' : pct >= 50 ? 'bg-amber-500/10 text-amber-600' : 'bg-red-500/10 text-red-600'
+                                    }`}>{pct}%</span>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                          <div className="hidden md:block border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
                             <table className="min-w-max w-full text-left border-collapse">
                               <thead>
                                 <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400 bg-slate-100/70 dark:bg-slate-900/60">
