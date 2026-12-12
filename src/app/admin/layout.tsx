@@ -101,7 +101,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               title="Open Navigation Drawer"
             >
               <Menu className="w-4 h-4" />
-              <span className="text-xs font-black hidden sm:inline-block">Menu</span>
+              <span className="text-xs font-black hidden sm:inline-block">{language === 'GJ' ? 'મેનુ' : 'Menu'}</span>
             </button>
           </div>
         </div>

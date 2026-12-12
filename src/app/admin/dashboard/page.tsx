@@ -43,6 +43,8 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { SUBJECTS_BY_STANDARD } from '@/lib/constants';
 import SuccessOverlay from '@/components/ui/SuccessOverlay';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import { SkeletonRows } from '@/components/ui/Skeleton';
 
 interface Student {
   _id: string;
@@ -138,14 +140,18 @@ function AdminDashboardContent() {
   const SECTION_INFO: Record<string, { labelEN: string; labelGJ: string; icon: any; desc: string }> = {
     students: { labelEN: 'Students', labelGJ: 'વિદ્યાર્થીઓ', icon: Users, desc: 'Registered student accounts and profiles' },
     teachers: { labelEN: 'Teachers', labelGJ: 'શિક્ષકો', icon: Briefcase, desc: 'Registered faculty accounts and subject permissions' },
-    enquiries: { labelEN: 'Admissions / Enquiries', labelGJ: 'પ્રવેશ અરજીઓ', icon: ClipboardList, desc: 'New online admission form submissions' },
-    reviews: { labelEN: 'Reviews / Testimonials', labelGJ: 'સમીક્ષાઓ', icon: Star, desc: 'Student and parent review submissions' },
-    attendance: { labelEN: 'Attendance Logs', labelGJ: 'હાજરી', icon: Calendar, desc: 'Daily attendance progress tracking' },
-    marks: { labelEN: 'Marks Reports', labelGJ: 'ગુણ પત્રક', icon: Award, desc: 'Student test scores and progress analytics' },
+    enquiries: { labelEN: 'Admissions / Enquiries', labelGJ: 'પ્રવેશ / પૂછપરછ', icon: ClipboardList, desc: 'New online admission form submissions' },
+    reviews: { labelEN: 'Reviews / Testimonials', labelGJ: 'રિવ્યૂ / પ્રતિભાવ', icon: Star, desc: 'Student and parent review submissions' },
+    attendance: { labelEN: 'Attendance Logs', labelGJ: 'હાજરી નોંધ', icon: Calendar, desc: 'Daily attendance progress tracking' },
+    marks: { labelEN: 'Marks Reports', labelGJ: 'ગુણ રિપોર્ટ', icon: Award, desc: 'Student test scores and progress analytics' },
     fees: { labelEN: 'Fees Management', labelGJ: 'ફી વ્યવસ્થાપન', icon: DollarSign, desc: 'Tuition fees liabilities and payment history' },
-    claims: { labelEN: 'Payment Claims', labelGJ: 'ચુકવણી દાવાઓ', icon: FileText, desc: 'Student UPI payment claim approvals' },
-    gallery: { labelEN: 'Gallery Photos', labelGJ: 'ગેલેરી ફોટો', icon: ImageIcon, desc: 'Public gallery photos and media assets' },
+    claims: { labelEN: 'Payment Claims', labelGJ: 'ચુકવણી દાવા', icon: FileText, desc: 'Student UPI payment claim approvals' },
+    gallery: { labelEN: 'Gallery Photos', labelGJ: 'ગેલેરી ફોટા', icon: ImageIcon, desc: 'Public gallery photos and media assets' },
   };
+
+  const [confirmState, setConfirmState] = useState<null | { title: string; message: string; danger: boolean; onConfirm: () => void }>(null);
+  const askConfirm = (title: string, message: string, onConfirm: () => void, danger = true) =>
+    setConfirmState({ title, message, danger, onConfirm });
 
   const [students, setStudents] = useState<Student[]>([]);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
@@ -229,7 +235,6 @@ function AdminDashboardContent() {
   };
 
   const handleDeleteGalleryImage = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this photo from the gallery?')) return;
     setDeletingGalleryId(id);
     try {
       const res = await fetch(`/api/gallery/${id}`, {
@@ -387,7 +392,6 @@ function AdminDashboardContent() {
   const [teacherStandardFilter, setTeacherStandardFilter] = useState<string>('');
 
   const handleDeleteStudent = async (studentId: string, studentName: string) => {
-    if (!window.confirm(`Are you sure you want to permanently delete student "${studentName}"? This action cannot be undone.`)) return;
     setErrorMsg(null);
     setSuccessMsg(null);
     try {
@@ -407,7 +411,6 @@ function AdminDashboardContent() {
   };
 
   const handleDeleteTeacher = async (teacherId: string, teacherName: string) => {
-    if (!window.confirm(`Are you sure you want to permanently delete teacher "${teacherName}"? This action cannot be undone.`)) return;
     setErrorMsg(null);
     setSuccessMsg(null);
     try {
@@ -454,7 +457,6 @@ function AdminDashboardContent() {
   };
 
   const handleDeleteEnquiry = async (enqId: string, visitorName: string) => {
-    if (!window.confirm(`Are you sure you want to permanently delete enquiry from "${visitorName}"?`)) return;
     setErrorMsg(null);
     setSuccessMsg(null);
     try {
@@ -531,9 +533,6 @@ function AdminDashboardContent() {
   };
 
   const handleRemovePayment = async (monthYear: string) => {
-    if (!window.confirm(`Are you sure you want to delete the payment record for ${formatMonthLabel(monthYear)}?`)) {
-      return;
-    }
     try {
       const res = await fetch(`/api/fees/${selectedStudentId}/payments`, {
         method: 'DELETE',
@@ -806,7 +805,6 @@ function AdminDashboardContent() {
   };
 
   const handleDeleteReview = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this review?')) return;
     setErrorMsg(null);
     setSuccessMsg(null);
     try {
@@ -985,26 +983,26 @@ function AdminDashboardContent() {
             className="px-2.5 py-1 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-full hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm cursor-pointer text-slate-700 dark:text-slate-200 inline-flex items-center space-x-1"
           >
             <RotateCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#8B5CF6]' : ''}`} />
-            <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+            <span>{isRefreshing ? (language === 'GJ' ? 'રિફ્રેશ થઈ રહ્યું છે...' : 'Refreshing...') : (language === 'GJ' ? 'રિફ્રેશ' : 'Refresh')}</span>
           </button>
           <Link
             href="/teacher/dashboard"
             className="px-2.5 py-1 text-xs font-black bg-[#8B5CF6]/10 hover:bg-[#8B5CF6]/20 text-[#8B5CF6] border border-[#8B5CF6]/20 rounded-full transition-all shadow-sm inline-flex items-center"
           >
-            Switch to Teacher Workspace
+            {language === 'GJ' ? 'શિક્ષક વર્કસ્પેસ પર જાઓ' : 'Switch to Teacher Workspace'}
           </Link>
         </div>
 
         {/* Row 2: Pill + Greeting + Description */}
         <div className="space-y-1">
           <span className="inline-block text-[10px] font-black uppercase text-[#8B5CF6] tracking-[0.2em] bg-[#8B5CF6]/10 px-2.5 py-0.5 rounded-full border border-[#8B5CF6]/20">
-            Administrative Center
+            {language === 'GJ' ? 'એડમિન કેન્દ્ર' : 'Administrative Center'}
           </span>
           <h1 className="text-xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-            Hello, {user?.name || 'Administrator'}!
+            {language === 'GJ' ? `નમસ્તે, ${user?.name || 'એડમિન'}!` : `Hello, ${user?.name || 'Administrator'}!`}
           </h1>
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-            Manage registrations, teachers accounts, daily attendance, and test records.
+            {language === 'GJ' ? 'નોંધણી, શિક્ષક ખાતા, દૈનિક હાજરી અને ટેસ્ટ ગુણનું સંચાલન કરો.' : 'Manage registrations, teachers accounts, daily attendance, and test records.'}
           </p>
         </div>
       </div>
@@ -1032,12 +1030,12 @@ function AdminDashboardContent() {
             <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm flex items-center justify-between text-left gap-2">
               <div className="space-y-0.5 min-w-0">
                 <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 block truncate">
-                  Enrolled Students
+                  {language === 'GJ' ? 'નોંધાયેલ વિદ્યાર્થીઓ' : 'Enrolled Students'}
                 </span>
                 <span className="text-2xl sm:text-3xl font-black tracking-tight block text-slate-900 dark:text-white">
                   {loading ? '...' : students.length}
                 </span>
-                <span className="text-[10px] font-semibold text-slate-400 block">Across 2 branches</span>
+                <span className="text-[10px] font-semibold text-slate-400 block">{language === 'GJ' ? '૨ શાખાઓમાં' : 'Across 2 branches'}</span>
               </div>
               <div className="p-2.5 rounded-xl border bg-blue-500/10 text-blue-500 border-blue-500/20 shrink-0">
                 <Users className="w-5 h-5" />
@@ -1047,12 +1045,12 @@ function AdminDashboardContent() {
             <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm flex items-center justify-between text-left gap-2">
               <div className="space-y-0.5 min-w-0">
                 <span className="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 block truncate">
-                  Registered Faculty
+                  {language === 'GJ' ? 'નોંધાયેલ શિક્ષકો' : 'Registered Faculty'}
                 </span>
                 <span className="text-2xl sm:text-3xl font-black tracking-tight block text-slate-900 dark:text-white">
                   {loading ? '...' : teachers.length}
                 </span>
-                <span className="text-[10px] font-semibold text-slate-400 block">Assigned standard subjects</span>
+                <span className="text-[10px] font-semibold text-slate-400 block">{language === 'GJ' ? 'સોંપેલ ધોરણ અને વિષયો' : 'Assigned standard subjects'}</span>
               </div>
               <div className="p-2.5 rounded-xl border bg-emerald-500/10 text-emerald-500 border-emerald-500/20 shrink-0">
                 <GraduationCap className="w-5 h-5" />
@@ -1066,7 +1064,7 @@ function AdminDashboardContent() {
               <ShieldCheck className="w-4 h-4" />
             </div>
             <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200">
-              School Administration • Full Administrative Access
+              {language === 'GJ' ? 'શાળા વહીવટ • સંપૂર્ણ એડમિન ઍક્સેસ' : 'School Administration • Full Administrative Access'}
             </span>
           </div>
 
@@ -1123,7 +1121,9 @@ function AdminDashboardContent() {
           {/* Left: One-line Section Header */}
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[10px] font-black uppercase text-[#8B5CF6] bg-[#8B5CF6]/10 px-2 py-0.5 rounded-md border border-[#8B5CF6]/20 whitespace-nowrap">
-              SECTION {SECTION_INFO[activeTab] ? Object.keys(SECTION_INFO).indexOf(activeTab) + 1 : 1} OF {Object.keys(SECTION_INFO).length}
+              {language === 'GJ'
+                ? `વિભાગ ${SECTION_INFO[activeTab] ? Object.keys(SECTION_INFO).indexOf(activeTab) + 1 : 1} / ${Object.keys(SECTION_INFO).length}`
+                : `SECTION ${SECTION_INFO[activeTab] ? Object.keys(SECTION_INFO).indexOf(activeTab) + 1 : 1} OF ${Object.keys(SECTION_INFO).length}`}
             </span>
             <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center">
               {React.createElement(SECTION_INFO[activeTab]?.icon || Users, { className: 'w-4 h-4 text-[#8B5CF6] mr-1.5 shrink-0' })}
@@ -1139,7 +1139,7 @@ function AdminDashboardContent() {
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <input
                   type="text"
-                  placeholder={activeTab === 'students' ? 'Search by name...' : 'Search by name/subject...'}
+                  placeholder={activeTab === 'students' ? (language === 'GJ' ? 'નામથી શોધો...' : 'Search by name...') : (language === 'GJ' ? 'નામ/વિષયથી શોધો...' : 'Search by name/subject...')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="w-full pl-10 pr-4 py-2 text-xs font-semibold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-[#8B5CF6] focus:outline-none transition-colors"
@@ -1155,7 +1155,7 @@ function AdminDashboardContent() {
                 }}
                 className="px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-[#8B5CF6] focus:outline-none w-full sm:w-auto cursor-pointer"
               >
-                <option value="">All Branches</option>
+                <option value="">{language === 'GJ' ? 'બધી શાખાઓ' : 'All Branches'}</option>
                 {branchOptions.map((br, idx) => (
                   <option key={idx} value={br}>{br}</option>
                 ))}
@@ -1170,7 +1170,7 @@ function AdminDashboardContent() {
                 }}
                 className="px-3 py-2 text-xs font-semibold bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-[#8B5CF6] focus:outline-none w-full sm:w-auto cursor-pointer"
               >
-                <option value="">All Standards</option>
+                <option value="">{language === 'GJ' ? 'બધા ધોરણો' : 'All Standards'}</option>
                 {["9", "10", "11", "12"].map((std, idx) => (
                   <option key={idx} value={std}>Std. {std}</option>
                 ))}
@@ -1191,9 +1191,7 @@ function AdminDashboardContent() {
             </h3>
 
             {loading ? (
-              <div className="min-h-[120px] py-6 flex justify-center items-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
-              </div>
+              <SkeletonRows rows={4} />
             ) : filteredStudents.length === 0 ? (
               <EmptyState icon={Users} title="No student records found." subtitle="Students will appear here once they register." />
             ) : (
@@ -1223,20 +1221,24 @@ function AdminDashboardContent() {
                         {isOpen && (
                           <div className="px-3.5 pb-3.5 pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs text-left">
                             <div className="flex justify-between gap-2">
-                              <span className="text-slate-400 font-semibold">Phone</span>
-                              <span className="font-bold text-slate-700 dark:text-slate-200">{st.phone || st.parentContact || 'N/A'}</span>
+                              <span className="text-slate-400 font-semibold">{language === 'GJ' ? 'ફોન' : 'Phone'}</span>
+                              <span className="font-bold text-slate-700 dark:text-slate-200">{st.phone || st.parentContact || <span className="text-slate-400">{language === 'GJ' ? 'ઉમેરેલ નથી' : 'Not added'}</span>}</span>
                             </div>
                             <div className="flex justify-between gap-2">
-                              <span className="text-slate-400 font-semibold">Branch</span>
+                              <span className="text-slate-400 font-semibold">{language === 'GJ' ? 'શાખા' : 'Branch'}</span>
                               <span className="font-bold text-slate-700 dark:text-slate-200">{st.branch || '-'}</span>
                             </div>
                             <div className="flex justify-end pt-1">
                               <button
-                                onClick={() => handleDeleteStudent(st._id, st.name)}
+                                onClick={() => askConfirm(
+                                  language === 'GJ' ? 'આ વિદ્યાર્થી ડિલીટ કરવો છે?' : 'Delete this student?',
+                                  language === 'GJ' ? `"${st.name}" ને કાયમી ડિલીટ કરવા માંગો છો? આ ક્રિયા પાછી ખેંચી શકાશે નહીં.` : `Permanently delete "${st.name}"? This cannot be undone.`,
+                                  () => handleDeleteStudent(st._id, st.name)
+                                )}
                                 className="px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-950/40 bg-red-500/10 text-red-500 text-xs font-bold inline-flex items-center gap-1"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
-                                <span>Delete</span>
+                                <span>{language === 'GJ' ? 'ડિલીટ' : 'Delete'}</span>
                               </button>
                             </div>
                           </div>
@@ -1251,11 +1253,11 @@ function AdminDashboardContent() {
                 <table className="min-w-max w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
-                      <th className="py-2 px-2 sm:px-4">Name</th>
-                      <th className="py-2 px-2 sm:px-4">Branch Office</th>
-                      <th className="py-2 px-2 sm:px-4">Standard</th>
-                      <th className="py-2 px-2 sm:px-4">Phone</th>
-                      <th className="py-2 px-2 sm:px-4 text-right">Actions</th>
+                      <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'નામ' : 'Name'}</th>
+                      <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'શાખા' : 'Branch Office'}</th>
+                      <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'ધોરણ' : 'Standard'}</th>
+                      <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'ફોન' : 'Phone'}</th>
+                      <th className="py-2 px-2 sm:px-4 text-right">{language === 'GJ' ? 'ક્રિયા' : 'Actions'}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
@@ -1278,13 +1280,17 @@ function AdminDashboardContent() {
                           Std. {st.standard}
                         </td>
                         <td className="py-2 px-2 sm:px-4 font-bold text-slate-500 dark:text-slate-500 whitespace-nowrap">
-                          {st.phone || st.parentContact || 'N/A'}
+                          {st.phone || st.parentContact || <span className="text-slate-400">{language === 'GJ' ? 'ઉમેરેલ નથી' : 'Not added'}</span>}
                         </td>
                         <td className="py-2 px-2 sm:px-4 text-right whitespace-nowrap">
                           <button
-                            onClick={() => handleDeleteStudent(st._id, st.name)}
+                            onClick={() => askConfirm(
+                              language === 'GJ' ? 'આ વિદ્યાર્થી ડિલીટ કરવો છે?' : 'Delete this student?',
+                              language === 'GJ' ? `"${st.name}" ને કાયમી ડિલીટ કરવા માંગો છો? આ ક્રિયા પાછી ખેંચી શકાશે નહીં.` : `Permanently delete "${st.name}"? This cannot be undone.`,
+                              () => handleDeleteStudent(st._id, st.name)
+                            )}
                             className="p-1.5 rounded-lg border border-red-200 dark:border-red-950/40 hover:bg-red-500/10 text-red-500 transition-colors cursor-pointer"
-                            title="Delete Student Account"
+                            title={language === 'GJ' ? 'વિદ્યાર્થી ખાતું ડિલીટ કરો' : 'Delete Student Account'}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -1310,9 +1316,7 @@ function AdminDashboardContent() {
               </h3>
 
               {loading ? (
-                <div className="min-h-[120px] py-6 flex justify-center items-center">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
-                </div>
+                <SkeletonRows rows={4} />
               ) : filteredTeachers.length === 0 ? (
                 <EmptyState icon={Briefcase} title="No teachers registered." subtitle="Add faculty using the form below." />
               ) : (
@@ -1349,11 +1353,15 @@ function AdminDashboardContent() {
                               </div>
                               <div className="flex justify-end pt-1">
                                 <button
-                                  onClick={() => handleDeleteTeacher(tch._id, tch.name)}
+                                  onClick={() => askConfirm(
+                                    language === 'GJ' ? 'આ શિક્ષક ડિલીટ કરવા છે?' : 'Delete this teacher?',
+                                    language === 'GJ' ? `"${tch.name}" ને કાયમી ડિલીટ કરવા માંગો છો? આ ક્રિયા પાછી ખેંચી શકાશે નહીં.` : `Permanently delete "${tch.name}"? This cannot be undone.`,
+                                    () => handleDeleteTeacher(tch._id, tch.name)
+                                  )}
                                   className="px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-950/40 bg-red-500/10 text-red-500 text-xs font-bold inline-flex items-center gap-1"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
-                                  <span>Delete</span>
+                                  <span>{language === 'GJ' ? 'ડિલીટ' : 'Delete'}</span>
                                 </button>
                               </div>
                             </div>
@@ -1368,12 +1376,12 @@ function AdminDashboardContent() {
                   <table className="min-w-max w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
-                        <th className="py-2 px-2 sm:px-4">Teacher Name</th>
-                        <th className="py-2 px-2 sm:px-4">Subject</th>
-                        <th className="py-2 px-2 sm:px-4">Branches</th>
-                        <th className="py-2 px-2 sm:px-4">Standards</th>
-                        <th className="py-2 px-2 sm:px-4">Phone</th>
-                        <th className="py-2 px-2 sm:px-4 text-right">Actions</th>
+                        <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'શિક્ષકનું નામ' : 'Teacher Name'}</th>
+                        <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'વિષય' : 'Subject'}</th>
+                        <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'શાખાઓ' : 'Branches'}</th>
+                        <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'ધોરણો' : 'Standards'}</th>
+                        <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'ફોન' : 'Phone'}</th>
+                        <th className="py-2 px-2 sm:px-4 text-right">{language === 'GJ' ? 'ક્રિયા' : 'Actions'}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
@@ -1411,9 +1419,13 @@ function AdminDashboardContent() {
                           </td>
                           <td className="py-2 px-2 sm:px-4 text-right whitespace-nowrap">
                             <button
-                              onClick={() => handleDeleteTeacher(tch._id, tch.name)}
+                              onClick={() => askConfirm(
+                                language === 'GJ' ? 'આ શિક્ષક ડિલીટ કરવા છે?' : 'Delete this teacher?',
+                                language === 'GJ' ? `"${tch.name}" ને કાયમી ડિલીટ કરવા માંગો છો? આ ક્રિયા પાછી ખેંચી શકાશે નહીં.` : `Permanently delete "${tch.name}"? This cannot be undone.`,
+                                () => handleDeleteTeacher(tch._id, tch.name)
+                              )}
                               className="p-1.5 rounded-lg border border-red-200 dark:border-red-950/40 hover:bg-red-500/10 text-red-500 transition-colors cursor-pointer"
-                              title="Delete Teacher Account"
+                              title={language === 'GJ' ? 'શિક્ષક ખાતું ડિલીટ કરો' : 'Delete Teacher Account'}
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -1560,9 +1572,7 @@ function AdminDashboardContent() {
             </div>
 
             {loading ? (
-              <div className="min-h-[120px] py-6 flex justify-center items-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
-              </div>
+              <SkeletonRows rows={4} />
             ) : enquiries.length === 0 ? (
               <EmptyState icon={ClipboardList} title="No enquiries submitted yet." subtitle="Visitor inquiries from the homepage form will appear here." />
             ) : (
@@ -1616,11 +1626,15 @@ function AdminDashboardContent() {
                                 {enq.reviewed ? 'Undo' : 'Mark Reviewed'}
                               </button>
                               <button
-                                onClick={() => handleDeleteEnquiry(enq._id, enq.name)}
+                                onClick={() => askConfirm(
+                                  language === 'GJ' ? 'આ પૂછપરછ ડિલીટ કરવી છે?' : 'Delete this enquiry?',
+                                  language === 'GJ' ? `"${enq.name}" ની પૂછપરછ ડિલીટ કરવા માંગો છો?` : `Permanently delete enquiry from "${enq.name}"?`,
+                                  () => handleDeleteEnquiry(enq._id, enq.name)
+                                )}
                                 className="px-3 py-1.5 rounded-lg bg-red-500/10 text-red-500 text-xs font-bold inline-flex items-center gap-1"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
-                                <span>Delete</span>
+                                <span>{language === 'GJ' ? 'ડિલીટ' : 'Delete'}</span>
                               </button>
                             </div>
                           </div>
@@ -1635,14 +1649,14 @@ function AdminDashboardContent() {
                 <table className="min-w-max w-full text-left border-collapse">
                   <thead>
                     <tr className="bg-slate-50 dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-850 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
-                      <th className="py-2 px-2 sm:px-4">Visitor Name</th>
-                      <th className="py-2 px-2 sm:px-4">Contact</th>
-                      <th className="py-2 px-2 sm:px-4">Requested Standard</th>
-                      <th className="py-2 px-2 sm:px-4">Medium</th>
-                      <th className="py-2 px-2 sm:px-4">Message</th>
-                      <th className="py-2 px-2 sm:px-4">Received At</th>
-                      <th className="py-2 px-2 sm:px-4">Status</th>
-                      <th className="py-2 px-2 sm:px-4 text-right">Actions</th>
+                      <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'મુલાકાતીનું નામ' : 'Visitor Name'}</th>
+                      <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'સંપર્ક' : 'Contact'}</th>
+                      <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'ધોરણ' : 'Requested Standard'}</th>
+                      <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'માધ્યમ' : 'Medium'}</th>
+                      <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'સંદેશ' : 'Message'}</th>
+                      <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'તારીખ' : 'Received At'}</th>
+                      <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'સ્થિતિ' : 'Status'}</th>
+                      <th className="py-2 px-2 sm:px-4 text-right">{language === 'GJ' ? 'ક્રિયા' : 'Actions'}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
@@ -1695,9 +1709,13 @@ function AdminDashboardContent() {
                               {enq.reviewed ? 'Undo' : 'Reviewed'}
                             </button>
                             <button
-                              onClick={() => handleDeleteEnquiry(enq._id, enq.name)}
+                              onClick={() => askConfirm(
+                                language === 'GJ' ? 'આ પૂછપરછ ડિલીટ કરવી છે?' : 'Delete this enquiry?',
+                                language === 'GJ' ? `"${enq.name}" ની પૂછપરછ ડિલીટ કરવા માંગો છો?` : `Permanently delete enquiry from "${enq.name}"?`,
+                                () => handleDeleteEnquiry(enq._id, enq.name)
+                              )}
                               className="p-1.5 rounded-lg border border-red-200 dark:border-red-900/40 hover:bg-red-500/10 text-red-500 transition-colors cursor-pointer"
-                              title="Delete Enquiry"
+                              title={language === 'GJ' ? 'પૂછપરછ ડિલીટ કરો' : 'Delete Enquiry'}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1732,9 +1750,7 @@ function AdminDashboardContent() {
               </div>
 
               {loading ? (
-                <div className="min-h-[120px] py-6 flex justify-center items-center">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
-                </div>
+                <SkeletonRows rows={4} />
               ) : reviewsPending.length === 0 ? (
                 <EmptyState icon={Star} title="No pending reviews." subtitle="New visitor testimonials awaiting approval will appear here." />
               ) : (
@@ -1761,16 +1777,25 @@ function AdminDashboardContent() {
                       </div>
                       <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
                         <button
-                          onClick={() => handleDeleteReview(rev._id)}
+                          onClick={() => askConfirm(
+                            language === 'GJ' ? 'આ રિવ્યૂ રદ કરી ડિલીટ કરવો છે?' : 'Reject and delete review?',
+                            language === 'GJ' ? 'આ રિવ્યૂ કાયમી ધોરણે ડિલીટ થઈ જશે.' : 'This review will be permanently deleted.',
+                            () => handleDeleteReview(rev._id)
+                          )}
                           className="px-3 py-1.5 text-[10px] font-black text-red-500 bg-red-500/10 border border-red-500/20 rounded-lg hover:bg-red-500/20 transition-colors cursor-pointer"
                         >
-                          Reject & Delete
+                          {language === 'GJ' ? 'રદ કરો અને ડિલીટ' : 'Reject & Delete'}
                         </button>
                         <button
-                          onClick={() => handleApproveReview(rev._id)}
+                          onClick={() => askConfirm(
+                            language === 'GJ' ? 'આ રિવ્યૂ મંજૂર કરવો છે?' : 'Approve this review?',
+                            language === 'GJ' ? 'આ રિવ્યૂ વેબસાઇટ પર પ્રકાશિત થશે.' : 'This review will be published on the website.',
+                            () => handleApproveReview(rev._id),
+                            false
+                          )}
                           className="px-3 py-1.5 text-[10px] font-black text-emerald-500 bg-emerald-500/10 border border-emerald-500/20 rounded-lg hover:bg-emerald-500/20 transition-colors cursor-pointer"
                         >
-                          Approve Live
+                          {language === 'GJ' ? 'મંજૂર કરો' : 'Approve Live'}
                         </button>
                       </div>
                     </div>
@@ -1820,10 +1845,14 @@ function AdminDashboardContent() {
                       </div>
                       <div className="flex justify-end pt-2 border-t border-slate-100 dark:border-slate-850">
                         <button
-                          onClick={() => handleDeleteReview(rev._id)}
+                          onClick={() => askConfirm(
+                            language === 'GJ' ? 'આ રિવ્યૂ ડિલીટ કરવો છે?' : 'Remove this review?',
+                            language === 'GJ' ? 'આ રિવ્યૂ કાયમી ધોરણે હટાવી દેવામાં આવશે.' : 'This testimonial will be permanently removed.',
+                            () => handleDeleteReview(rev._id)
+                          )}
                           className="px-3 py-1.5 text-[10px] font-black text-red-500 bg-red-500/10 border border-red-500/20 rounded-lg hover:bg-red-500/20 transition-colors cursor-pointer"
                         >
-                          Remove Testimonial
+                          {language === 'GJ' ? 'રિવ્યૂ હટાવો' : 'Remove Testimonial'}
                         </button>
                       </div>
                     </div>
@@ -1894,7 +1923,7 @@ function AdminDashboardContent() {
                     onChange={(e) => setFeeStatusFilter(e.target.value)}
                     className="px-2.5 py-1.5 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:border-[#8B5CF6] focus:outline-none cursor-pointer text-[#8B5CF6]"
                   >
-                    <option value="">{language === 'GJ' ? 'બધા સ્ટેટસ' : 'All Status'}</option>
+                    <option value="">{language === 'GJ' ? 'બધી સ્થિતિ' : 'All Status'}</option>
                     <option value="pending">{language === 'GJ' ? 'માત્ર બાકી ફી (Pending)' : 'Unpaid Only'}</option>
                     <option value="paid">{language === 'GJ' ? 'બધી ભરાયેલી (Paid)' : 'Fully Paid Only'}</option>
                   </select>
@@ -1902,9 +1931,7 @@ function AdminDashboardContent() {
               </div>
 
               {loading ? (
-                <div className="min-h-[120px] py-6 flex justify-center items-center">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
-                </div>
+                <SkeletonRows rows={4} />
               ) : filteredFees.length === 0 ? (
                 <EmptyState
                   icon={DollarSign}
@@ -1970,12 +1997,12 @@ function AdminDashboardContent() {
                   <table className="min-w-max w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
-                        <th className="py-2 px-2 sm:px-4">Student Name</th>
-                        <th className="py-2 px-2 sm:px-4">Branch</th>
-                        <th className="py-2 px-2 sm:px-4">Standard</th>
-                        <th className="py-2 px-2 sm:px-4">Monthly Fee</th>
-                        <th className="py-2 px-2 sm:px-4">Status</th>
-                        <th className="py-2 px-2 sm:px-4 text-right">Actions</th>
+                        <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'વિદ્યાર્થીનું નામ' : 'Student Name'}</th>
+                        <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'શાખા' : 'Branch'}</th>
+                        <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'ધોરણ' : 'Standard'}</th>
+                        <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'માસિક ફી' : 'Monthly Fee'}</th>
+                        <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'સ્થિતિ' : 'Status'}</th>
+                        <th className="py-2 px-2 sm:px-4 text-right">{language === 'GJ' ? 'ક્રિયા' : 'Actions'}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
@@ -2279,7 +2306,7 @@ function AdminDashboardContent() {
                         >
                           <div className="min-w-0">
                             <p className="text-sm font-bold text-slate-900 dark:text-white truncate">{rec.studentId?.name || 'Unknown Student'}</p>
-                            <p className="text-[11px] font-semibold text-slate-500 truncate">Std. {rec.studentId?.standard || 'N/A'} • {new Date(rec.date).toLocaleDateString()}</p>
+                            <p className="text-[11px] font-semibold text-slate-500 truncate">{language === 'GJ' ? 'ધોરણ' : 'Std.'} {rec.studentId?.standard || (language === 'GJ' ? 'ઉમેરેલ નથી' : 'Not added')} • {new Date(rec.date).toLocaleDateString()}</p>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
                             <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase whitespace-nowrap ${
@@ -2310,10 +2337,10 @@ function AdminDashboardContent() {
                 <table className="min-w-max w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
-                      <th className="py-2 px-2 sm:px-4">Student Name</th>
-                      <th className="py-2 px-2 sm:px-4">Standard</th>
-                      <th className="py-2 px-2 sm:px-4">Marked Date</th>
-                      <th className="py-2 px-2 sm:px-4 text-center">Status</th>
+                      <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'વિદ્યાર્થીનું નામ' : 'Student Name'}</th>
+                      <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'ધોરણ' : 'Standard'}</th>
+                      <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'તારીખ' : 'Marked Date'}</th>
+                      <th className="py-2 px-2 sm:px-4 text-center">{language === 'GJ' ? 'સ્થિતિ' : 'Status'}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
@@ -2323,7 +2350,7 @@ function AdminDashboardContent() {
                           {rec.studentId?.name || 'Unknown Student'}
                         </td>
                         <td className="py-2 px-2 sm:px-4 font-semibold text-slate-555 whitespace-nowrap">
-                          Std. {rec.studentId?.standard || 'N/A'}
+                          {language === 'GJ' ? 'ધોરણ' : 'Std.'} {rec.studentId?.standard || (language === 'GJ' ? 'ઉમેરેલ નથી' : 'Not added')}
                         </td>
                         <td className="py-2 px-2 sm:px-4 font-semibold text-slate-500 whitespace-nowrap">
                           {new Date(rec.date).toLocaleDateString()}
@@ -2449,9 +2476,7 @@ function AdminDashboardContent() {
 
               {/* View 1: Overview Table */}
               {logsLoading ? (
-                <div className="min-h-[120px] py-6 flex justify-center items-center">
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
-                </div>
+                <SkeletonRows rows={4} />
               ) : studentMarksOverview.length === 0 ? (
                 <div className="text-center min-h-[120px] py-6 flex items-center justify-center text-slate-400 font-semibold text-xs border border-dashed border-slate-200 dark:border-slate-800 rounded-xl px-4">
                   No test scores recorded for Std. {filterStandard}, {filterBranch}, {filterSubject}.
@@ -2511,10 +2536,10 @@ function AdminDashboardContent() {
                   <table className="min-w-max w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
-                        <th className="py-2 px-2 sm:px-4">Student Name</th>
-                        <th className="py-2 px-2 sm:px-4">Tests Taken</th>
-                        <th className="py-2 px-2 sm:px-4">Average Score</th>
-                        <th className="py-2 px-2 sm:px-4 text-right">Latest Test</th>
+                        <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'વિદ્યાર્થીનું નામ' : 'Student Name'}</th>
+                        <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'કુલ ટેસ્ટ' : 'Tests Taken'}</th>
+                        <th className="py-2 px-2 sm:px-4">{language === 'GJ' ? 'સરેરાશ ગુણ' : 'Average Score'}</th>
+                        <th className="py-2 px-2 sm:px-4 text-right">{language === 'GJ' ? 'છેલ્લો ટેસ્ટ' : 'Latest Test'}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
@@ -2675,7 +2700,7 @@ function AdminDashboardContent() {
                                 <div key={rec._id} className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-2 text-xs">
                                   <div className="min-w-0">
                                     <p className="font-bold text-slate-900 dark:text-white truncate">{toTitleCase(rec.testName)}</p>
-                                    <p className="text-[11px] text-slate-400">{rec.createdAt ? new Date(rec.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}</p>
+                                    <p className="text-[11px] text-slate-400">{rec.createdAt ? new Date(rec.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : (language === 'GJ' ? 'ઉમેરેલ નથી' : 'Not added')}</p>
                                   </div>
                                   <div className="text-right shrink-0">
                                     <span className="font-black text-blue-600 dark:text-blue-400 block font-mono">{rec.marksObtained}/{rec.totalMarks}</span>
@@ -2732,7 +2757,7 @@ function AdminDashboardContent() {
 
                                       {/* Date (Right-Aligned) */}
                                       <td className="py-3 px-3.5 text-right font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                                        {rec.createdAt ? new Date(rec.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A'}
+                                        {rec.createdAt ? new Date(rec.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : (language === 'GJ' ? 'ઉમેરેલ નથી' : 'Not added')}
                                       </td>
                                     </tr>
                                   );
@@ -2899,7 +2924,11 @@ function AdminDashboardContent() {
 
                         <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-end">
                           <button
-                            onClick={() => handleDeleteGalleryImage(img._id)}
+                            onClick={() => askConfirm(
+                              language === 'GJ' ? 'આ ફોટો ગેલેરીમાંથી ડિલીટ કરવો છે?' : 'Delete this photo?',
+                              language === 'GJ' ? 'આ ફોટો કાયમી ધોરણે ડિલીટ થઈ જશે.' : 'This photo will be permanently deleted from the gallery.',
+                              () => handleDeleteGalleryImage(img._id)
+                            )}
                             disabled={deletingGalleryId === img._id}
                             className="px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-950/40 hover:bg-red-500/10 text-red-500 text-[11px] font-bold transition-colors flex items-center space-x-1 cursor-pointer disabled:opacity-50"
                           >
@@ -2908,7 +2937,7 @@ function AdminDashboardContent() {
                             ) : (
                               <>
                                 <Trash2 className="w-3.5 h-3.5" />
-                                <span>Delete</span>
+                                <span>{language === 'GJ' ? 'ડિલીટ' : 'Delete'}</span>
                               </>
                             )}
                           </button>
@@ -2937,14 +2966,12 @@ function AdminDashboardContent() {
                 className="px-3 py-1.5 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center space-x-1.5 cursor-pointer"
               >
                 <RotateCw className={`w-3.5 h-3.5 ${claimsLoading ? 'animate-spin text-[#8B5CF6]' : ''}`} />
-                <span>Refresh</span>
+                <span>{language === 'GJ' ? 'રિફ્રેશ' : 'Refresh'}</span>
               </button>
             </div>
 
             {claimsLoading ? (
-              <div className="min-h-[120px] py-6 flex justify-center items-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
-              </div>
+              <SkeletonRows rows={4} />
             ) : paymentClaims.length === 0 ? (
               <EmptyState icon={FileText} title="No payment claims yet." subtitle="Student UPI payment claims will appear here for approval." />
             ) : (
@@ -2988,18 +3015,28 @@ function AdminDashboardContent() {
                             </div>
                             <div className="flex gap-2 shrink-0">
                               <button
-                                onClick={() => handleClaimAction(claim._id, 'confirm')}
+                                onClick={() => askConfirm(
+                                  language === 'GJ' ? 'ચુકવણી દાવો મંજૂર કરવો છે?' : 'Confirm this payment claim?',
+                                  language === 'GJ' ? `${claim.studentName || 'વિદ્યાર્થી'} ની ચુકવણી મંજૂર કરી ફી ચૂકવેલ તરીકે નોંધવી છે?` : `Confirm payment for ${claim.studentName || 'student'} and mark fee as paid?`,
+                                  () => handleClaimAction(claim._id, 'confirm'),
+                                  false
+                                )}
                                 className="px-4 py-2 rounded-xl text-xs font-black bg-emerald-500 text-white hover:bg-emerald-600 transition-all shadow-sm cursor-pointer flex items-center space-x-1.5"
                               >
                                 <CheckCircle2 className="w-4 h-4" />
-                                <span>Confirm</span>
+                                <span>{language === 'GJ' ? 'મંજૂર કરો' : 'Confirm'}</span>
                               </button>
                               <button
-                                onClick={() => handleClaimAction(claim._id, 'reject')}
+                                onClick={() => askConfirm(
+                                  language === 'GJ' ? 'ચુકવણી દાવો નકારવો છે?' : 'Reject this payment claim?',
+                                  language === 'GJ' ? 'આ ચુકવણી દાવો નકારવામાં આવશે.' : 'This payment claim will be rejected.',
+                                  () => handleClaimAction(claim._id, 'reject'),
+                                  true
+                                )}
                                 className="px-4 py-2 rounded-xl text-xs font-black bg-red-500 text-white hover:bg-red-600 transition-all shadow-sm cursor-pointer flex items-center space-x-1.5"
                               >
                                 <X className="w-4 h-4" />
-                                <span>Reject</span>
+                                <span>{language === 'GJ' ? 'નકારો' : 'Reject'}</span>
                               </button>
                             </div>
                           </div>
@@ -3139,9 +3176,13 @@ function AdminDashboardContent() {
 
                           {item.paid ? (
                             <button
-                              onClick={() => handleRemovePayment(item.monthYear)}
+                              onClick={() => askConfirm(
+                                language === 'GJ' ? 'ફી ચુકવણી નોંધ ડિલીટ કરવી છે?' : 'Delete payment record?',
+                                language === 'GJ' ? `${formatMonthLabel(item.monthYear)} ની ચુકવણી નોંધ ડિલીટ કરવી છે?` : `Delete payment record for ${formatMonthLabel(item.monthYear)}?`,
+                                () => handleRemovePayment(item.monthYear)
+                              )}
                               className="p-1 rounded-lg border border-red-200 dark:border-red-950/40 hover:bg-red-500/10 text-red-500 transition-colors cursor-pointer"
-                              title="Delete payment record"
+                              title={language === 'GJ' ? 'ચુકવણી નોંધ ડિલીટ કરો' : 'Delete payment record'}
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>
@@ -3397,6 +3438,16 @@ function AdminDashboardContent() {
           </div>
         )}
       </AnimatePresence>
+      <ConfirmDialog
+        open={!!confirmState}
+        title={confirmState?.title || ''}
+        message={confirmState?.message || ''}
+        danger={confirmState?.danger ?? true}
+        confirmText={language === 'GJ' ? 'હા, કરો' : 'Yes, confirm'}
+        cancelText={language === 'GJ' ? 'રદ કરો' : 'Cancel'}
+        onConfirm={() => { confirmState?.onConfirm(); setConfirmState(null); }}
+        onCancel={() => setConfirmState(null)}
+      />
     </div>
   </div>
 );
@@ -3405,8 +3456,8 @@ function AdminDashboardContent() {
 export default function AdminDashboardPage() {
   return (
     <Suspense fallback={
-      <div className="flex justify-center items-center py-20">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
+      <div className="container mx-auto px-3 sm:px-6 py-8 max-w-6xl">
+        <SkeletonRows rows={4} />
       </div>
     }>
       <AdminDashboardContent />
