@@ -39,7 +39,7 @@ export default function FormInput({
   const isSelect = type === 'select';
 
   const inputClasses = `
-    w-full bg-white dark:bg-slate-900/50 
+    w-full bg-white dark:bg-slate-900 
     border ${error ? 'border-red-500 dark:border-red-500/80 focus:border-red-500 focus:ring-red-500/20' : 'border-slate-300 dark:border-slate-800 focus:border-[#8B5CF6] focus:ring-[#8B5CF6]/20'} 
     rounded-xl ${Icon ? 'pl-11' : 'pl-4'} pr-4 py-3 
     text-slate-900 dark:text-white 

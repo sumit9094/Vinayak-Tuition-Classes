@@ -1,13 +1,15 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { User, Briefcase, ShieldCheck, ChevronRight } from 'lucide-react';
+import { User, Briefcase, Shield, ChevronRight, ArrowLeft, Sun, Moon } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
-import AuthCard from '@/components/auth/AuthCard';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function LoginSelectPage() {
-  const { language } = useLanguage();
+  const { language, setLanguage } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
   const router = useRouter();
 
   const isGj = language === 'GJ';
@@ -15,99 +17,118 @@ export default function LoginSelectPage() {
   const roles = [
     {
       id: 'student',
-      title: isGj ? 'વિદ્યાર્થી પોર્ટલ' : 'Student Portal',
-      subtitle: isGj ? 'નવું એકાઉન્ટ રજીસ્ટર કરો અથવા સ્ટુડન્ટ ડેશબોર્ડમાં લોગિન કરો.' : 'New student registration & portal access',
+      title: isGj ? 'વિદ્યાર્થી' : 'Student',
       icon: User,
       color: 'from-blue-500 to-indigo-600',
-      accentBorder: 'border-l-blue-500',
-      badge: null,
       target: '/login',
-      isPrimary: true,
     },
     {
       id: 'teacher',
-      title: isGj ? 'શિક્ષક / ફેકલ્ટી' : 'Teacher / Faculty',
-      subtitle: isGj ? 'પરીક્ષા ગુણ અને હાજરી ટ્રેક કરવા માટે લોગિન કરો.' : 'Faculty login to record student marks & logs',
+      title: isGj ? 'શિક્ષક' : 'Teacher',
       icon: Briefcase,
       color: 'from-purple-500 to-indigo-600',
-      accentBorder: 'border-l-purple-500',
-      badge: null,
       target: '/login?role=teacher',
-      isPrimary: false,
-    },
-    {
-      id: 'admin',
-      title: isGj ? 'એડમિન પોર્ટલ' : 'Administrator',
-      subtitle: isGj ? 'ફી વ્યવસ્થાપન, પ્રવેશ અરજીઓ અને સેટિંગ્સ માટે લોગિન કરો.' : 'Admin panel for fees, admissions & settings',
-      icon: ShieldCheck,
-      color: 'from-amber-500 to-orange-600',
-      accentBorder: 'border-l-amber-500',
-      badge: null,
-      target: '/login?role=admin',
-      isPrimary: false,
     },
   ];
 
   return (
-    <AuthCard title="">
-      <div className="space-y-4 -mt-4">
-        {/* Welcome Subheading */}
-        <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 text-center mb-6">
-          {isGj ? 'જી આવકારો! આજે કોણ લોગિન કરી રહ્યું છે?' : "Welcome! Who's logging in today?"}
-        </p>
+    <div className="min-h-[100dvh] app-bg text-slate-900 dark:text-white flex flex-col px-4 py-4">
+      {/* Top Row: Icon-only Back + Language Pill & Theme Toggle */}
+      <div className="flex items-center justify-between w-full max-w-md mx-auto">
+        <Link
+          href="/"
+          aria-label={isGj ? 'પાછળ' : 'Back'}
+          className="w-9 h-9 rounded-full glass flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-[#8B5CF6] shadow-sm"
+        >
+          <ArrowLeft className="w-4 h-4" />
+        </Link>
 
-        {/* Role Cards List */}
-        <div className="space-y-3.5">
-          {roles.map((role) => {
-            const Icon = role.icon;
-            return (
-              <button
-                key={role.id}
-                onClick={() => router.push(role.target)}
-                className={`w-full text-left rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/90 dark:border-slate-800 border-l-[5px] ${role.accentBorder} transition-all duration-200 hover:shadow-lg hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer group relative overflow-hidden ${
-                  role.isPrimary ? 'p-5 sm:p-5.5 shadow-md' : 'p-4 sm:p-4.5 shadow-sm'
-                }`}
-              >
-                {/* Badge for Student Portal */}
-                {role.badge && (
-                  <span className="absolute top-3 right-3 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-                    {role.badge}
-                  </span>
-                )}
+        <div className="flex items-center gap-2">
+          <div className="flex items-center glass p-1 rounded-full shadow-sm px-1">
+            <button
+              type="button"
+              onClick={() => setLanguage('EN')}
+              className={`text-[10px] font-black px-2 py-0.5 rounded-full transition-all cursor-pointer ${
+                language === 'EN'
+                  ? 'bg-[#8B5CF6] text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onClick={() => setLanguage('GJ')}
+              className={`text-[10px] font-black px-2 py-0.5 rounded-full transition-all cursor-pointer ${
+                language === 'GJ'
+                  ? 'bg-[#8B5CF6] text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-300'
+              }`}
+            >
+              ગુજરાતી
+            </button>
+          </div>
 
-                <div className="flex items-center justify-between pr-2">
-                  <div className="flex items-center space-x-3.5 sm:space-x-4">
-                    {/* Icon Square with Gradient */}
-                    <div className={`rounded-2xl bg-gradient-to-br ${role.color} text-white shadow-md group-hover:scale-105 transition-transform duration-200 flex items-center justify-center shrink-0 ${
-                      role.isPrimary ? 'p-3.5' : 'p-3'
-                    }`}>
-                      <Icon className={role.isPrimary ? 'w-6 h-6' : 'w-5 h-5'} />
-                    </div>
-
-                    <div>
-                      <h3 className={`font-black text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors ${
-                        role.isPrimary ? 'text-base sm:text-lg' : 'text-sm sm:text-base'
-                      }`}>
-                        {role.title}
-                      </h3>
-                      <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
-                        {role.subtitle}
-                      </p>
-                    </div>
-                  </div>
-
-                  <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:translate-x-1 transition-all shrink-0 ml-2" />
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Bottom Decorative Soft Blurred Geometric Blobs */}
-        <div className="pt-4 flex justify-center items-center pointer-events-none opacity-40 dark:opacity-20">
-          <div className="w-24 h-1.5 rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 blur-[1px]"></div>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle Theme"
+            className="w-9 h-9 rounded-full glass flex items-center justify-center text-slate-700 dark:text-slate-200 shadow-sm cursor-pointer"
+          >
+            {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4 text-amber-400" />}
+          </button>
         </div>
       </div>
-    </AuthCard>
+
+      {/* Vertically Centered Card */}
+      <div className="flex-1 flex flex-col items-center justify-center py-6">
+        <div className="glass rounded-3xl p-5 w-full max-w-sm mx-auto space-y-5">
+          <div className="text-center">
+            <Link href="/" className="inline-block">
+              <span className="text-2xl font-black text-slate-900 dark:text-white tracking-tight block">VINAYAK</span>
+              <span className="text-[10px] font-bold text-accentCyan tracking-[0.25em] uppercase -mt-1 block">
+                Tuition Classes
+              </span>
+            </Link>
+            <h1 className="mt-4 text-lg font-black text-slate-900 dark:text-white">
+              {isGj ? 'કોણ લૉગિન કરે છે?' : "Who's logging in?"}
+            </h1>
+          </div>
+
+          <div className="space-y-2.5">
+            {roles.map((role) => {
+              const Icon = role.icon;
+              return (
+                <button
+                  key={role.id}
+                  type="button"
+                  onClick={() => router.push(role.target)}
+                  className="w-full p-3.5 rounded-2xl bg-white/70 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between active:scale-[0.98] transition-transform cursor-pointer group"
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div className={`p-3 rounded-xl bg-gradient-to-br ${role.color} text-white shadow-sm shrink-0`}>
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <span className="text-base font-black text-slate-900 dark:text-white">
+                      {role.title}
+                    </span>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-[#8B5CF6] transition-colors shrink-0" />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Muted Admin Login Link */}
+        <Link
+          href="/login?role=admin"
+          className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-[#8B5CF6] transition-colors"
+        >
+          <Shield className="w-3.5 h-3.5" />
+          <span>{isGj ? 'એડમિન લૉગિન' : 'Admin login'}</span>
+        </Link>
+      </div>
+    </div>
   );
 }
