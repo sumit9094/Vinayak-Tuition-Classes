@@ -1,4 +1,5 @@
 'use client';
+import { SkeletonCards, SkeletonRows } from '@/components/ui/Skeleton';
 
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
@@ -133,7 +134,7 @@ function StudentDashboardContent() {
       const res = await fetch(`/api/fees/receipt/${paymentId}`);
 
       if (!res.ok) {
-        let errText = 'Failed to download receipt';
+        let errText = language === 'GJ' ? 'રસીદ ડાઉનલોડ કરવામાં નિષ્ફળ' : 'Failed to download receipt';
         try {
           const errJson = await res.json();
           errText = errJson.error || errText;
@@ -153,7 +154,7 @@ function StudentDashboardContent() {
       window.URL.revokeObjectURL(url);
     } catch (err: any) {
       console.error('Download receipt error:', err);
-      alert('Network error downloading receipt. Please try again.');
+      alert(language === 'GJ' ? 'રસીદ ડાઉનલોડ કરવામાં નેટવર્ક ભૂલ. ફરી પ્રયાસ કરો.' : 'Network error downloading receipt. Please try again.');
     } finally {
       setDownloadingReceiptId(null);
     }
@@ -271,11 +272,11 @@ function StudentDashboardContent() {
           setAttendance(attData.records || []);
           setMarks(marksData.records || []);
         } else {
-          setError('Failed to retrieve performance logs');
+          setError(language === 'GJ' ? 'પર્ફોર્મન્સ માહિતી મેળવવામાં નિષ્ફળ' : 'Failed to retrieve performance logs');
         }
       } catch (err) {
         console.error('Fetch student data error:', err);
-        setError('Network error. Failed to load dashboard data.');
+        setError(language === 'GJ' ? 'નેટવર્ક ભૂલ. ડેશબોર્ડ ડેટા લોડ કરવામાં નિષ્ફળ.' : 'Network error. Failed to load dashboard data.');
       } finally {
         setLoading(false);
       }
@@ -355,7 +356,7 @@ function StudentDashboardContent() {
           </span>
         </div>
         <h1 className="text-xl sm:text-3xl font-black mt-0.5 text-slate-900 dark:text-white tracking-tight">
-          {language === 'EN' ? `Welcome back, ${user?.name}!` : `સ્વાગત છે, ${user?.name}!`}
+          {language === 'EN' ? `Welcome back, ${user?.name}!` : `ફરી સ્વાગત છે, ${user?.name}!`}
         </h1>
       </div>
 
@@ -392,20 +393,23 @@ function StudentDashboardContent() {
           </div>
 
           {/* 4 Interactive Summary Cards Grid */}
+          {loading ? (
+            <SkeletonCards count={4} />
+          ) : (
           <div className="grid grid-cols-2 gap-3">
             <SummaryCard onClick={() => handleTabChange('attendance')} Icon={Percent}
-              iconClass="bg-emerald-500/10 text-emerald-500" badge={`${presentCount}/${totalClasses} Days`}
+              iconClass="bg-emerald-500/10 text-emerald-500" badge={`${presentCount}/${totalClasses} ${language === 'GJ' ? 'દિવસ' : 'Days'}`}
               badgeClass="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
               label={language === 'EN' ? 'Attendance Rate' : 'હાજરીનો દર'}>
               <span className="text-2xl font-black text-slate-900 dark:text-white">{attendanceRate}%</span>
             </SummaryCard>
 
             <SummaryCard onClick={() => handleTabChange('marks')} Icon={Award}
-              iconClass="bg-blue-500/10 text-blue-500" badge={`Avg ${averageTestScore}%`}
+              iconClass="bg-blue-500/10 text-blue-500" badge={language === 'GJ' ? `સરેરાશ ${averageTestScore}%` : `Avg ${averageTestScore}%`}
               badgeClass="bg-blue-500/10 text-blue-600 dark:text-blue-400"
               label={language === 'EN' ? 'Latest Test Score' : 'છેલ્લા ટેસ્ટ ગુણ'}>
               <span className="text-2xl font-black text-slate-900 dark:text-white block truncate">
-                {marks.length > 0 ? `${marks[0].marksObtained}/${marks[0].totalMarks}` : 'No Tests'}
+                {marks.length > 0 ? `${marks[0].marksObtained}/${marks[0].totalMarks}` : (language === 'GJ' ? 'કોઈ ટેસ્ટ નથી' : 'No Tests')}
               </span>
               {marks.length > 0 && (
                 <span className="text-[11px] font-bold text-slate-400 block truncate">
@@ -416,11 +420,11 @@ function StudentDashboardContent() {
 
             <SummaryCard onClick={() => handleTabChange('fees')} Icon={IndianRupee}
               iconClass={totalPendingFees > 0 ? 'bg-amber-500/10 text-amber-500' : 'bg-emerald-500/10 text-emerald-500'}
-              badge={totalPendingFees > 0 ? 'Pending' : 'All Paid ✓'}
+              badge={totalPendingFees > 0 ? (language === 'GJ' ? 'બાકી' : 'Pending') : (language === 'GJ' ? 'બધું ચૂકવેલ ✓' : 'All Paid ✓')}
               badgeClass={totalPendingFees > 0 ? 'bg-red-500/10 text-red-500' : 'bg-emerald-500/10 text-emerald-500'}
               label={language === 'EN' ? 'Tuition Fees' : 'ટ્યુશન ફી'}>
               <span className={`text-2xl font-black block ${totalPendingFees > 0 ? 'text-red-500' : 'text-emerald-500'}`}>
-                {totalPendingFees > 0 ? `₹${totalPendingFees.toLocaleString('en-IN')}` : 'All Paid ✓'}
+                {totalPendingFees > 0 ? `₹${totalPendingFees.toLocaleString('en-IN')}` : (language === 'GJ' ? 'બધું ચૂકવેલ ✓' : 'All Paid ✓')}
               </span>
             </SummaryCard>
 
@@ -432,6 +436,7 @@ function StudentDashboardContent() {
               <span className="text-[11px] font-semibold text-slate-400 block truncate">{user?.branch}</span>
             </SummaryCard>
           </div>
+          )}
         </div>
       )}
 
@@ -442,7 +447,7 @@ function StudentDashboardContent() {
             <div>
               <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center">
                 <Calendar className="w-5 h-5 text-[#8B5CF6] mr-2" />
-                {language === 'EN' ? 'Attendance Logs' : 'હાજરી વિગતો'}
+                {language === 'EN' ? 'Attendance Logs' : 'હાજરી નોંધ'}
               </h2>
               <p className="text-xs font-semibold text-slate-400 mt-0.5">
                 {language === 'EN' ? `Showing attendance records for ${selectedSubject || 'selected subject'}` : 'પસંદ કરેલ વિષય માટે દૈનિક હાજરી'}
@@ -469,14 +474,12 @@ function StudentDashboardContent() {
           </div>
 
           {loading ? (
-            <div className="flex justify-center items-center py-16">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
-            </div>
+            <SkeletonRows rows={4} />
           ) : attendance.length === 0 ? (
             <div className="text-center py-16 text-xs font-semibold border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col items-center justify-center space-y-2 p-6">
               <Clock className="w-10 h-10 text-slate-300 dark:text-slate-700 mb-1" />
-              <span className="text-base font-black text-slate-700 dark:text-slate-300">No attendance logs found</span>
-              <span className="text-slate-400 text-xs">No records registered for {selectedSubject || 'this subject'} yet.</span>
+              <span className="text-base font-black text-slate-700 dark:text-slate-300">{language === 'GJ' ? 'હાજરીની કોઈ નોંધ મળી નથી' : 'No attendance logs found'}</span>
+              <span className="text-slate-400 text-xs">{language === 'GJ' ? `${selectedSubject || 'આ વિષય'} માટે હજુ સુધી કોઈ નોંધ નથી.` : `No records registered for ${selectedSubject || 'this subject'} yet.`}</span>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -495,7 +498,7 @@ function StudentDashboardContent() {
                       })}
                     </span>
                     <span className="block text-[10px] font-bold text-slate-400">
-                      Subject: {rec.subject}
+                      {language === 'GJ' ? 'વિષય:' : 'Subject:'} {rec.subject}
                     </span>
                   </div>
                   <div className={`flex items-center space-x-1.5 px-3 py-1 rounded-full border text-[10px] font-black uppercase tracking-wider ${
@@ -506,12 +509,12 @@ function StudentDashboardContent() {
                     {rec.status === 'present' ? (
                       <>
                         <CheckCircle className="w-3.5 h-3.5" />
-                        <span>Present</span>
+                        <span>{language === 'GJ' ? 'હાજર' : 'Present'}</span>
                       </>
                     ) : (
                       <>
                         <XCircle className="w-3.5 h-3.5" />
-                        <span>Absent</span>
+                        <span>{language === 'GJ' ? 'ગેરહાજર' : 'Absent'}</span>
                       </>
                     )}
                   </div>
@@ -529,7 +532,7 @@ function StudentDashboardContent() {
             <div>
               <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center">
                 <Award className="w-5 h-5 text-[#8B5CF6] mr-2" />
-                {language === 'EN' ? 'Test Grades & Scores' : 'ટેસ્ટ પરિણામો'}
+                {language === 'EN' ? 'Test Grades & Scores' : 'ટેસ્ટ ગુણ'}
               </h2>
               <p className="text-xs font-semibold text-slate-400 mt-0.5">
                 {language === 'EN' ? `Overall Average Score: ${averageTestScore}%` : `સરેરાશ પરિણામ: ${averageTestScore}%`}
@@ -556,14 +559,12 @@ function StudentDashboardContent() {
           </div>
 
           {loading ? (
-            <div className="flex justify-center items-center py-16">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
-            </div>
+            <SkeletonRows rows={4} />
           ) : marks.length === 0 ? (
             <div className="text-center py-16 text-xs font-semibold border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col items-center justify-center space-y-2 p-6">
               <Award className="w-10 h-10 text-slate-300 dark:text-slate-700 mb-1" />
-              <span className="text-base font-black text-slate-700 dark:text-slate-300">No test results found</span>
-              <span className="text-slate-400 text-xs">No marks records uploaded for {selectedSubject || 'this subject'} yet.</span>
+              <span className="text-base font-black text-slate-700 dark:text-slate-300">{language === 'GJ' ? 'કોઈ ટેસ્ટ પરિણામ મળ્યું નથી' : 'No test results found'}</span>
+              <span className="text-slate-400 text-xs">{language === 'GJ' ? `${selectedSubject || 'આ વિષય'} માટે હજુ સુધી કોઈ ગુણ અપલોડ થયા નથી.` : `No marks records uploaded for ${selectedSubject || 'this subject'} yet.`}</span>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -579,7 +580,7 @@ function StudentDashboardContent() {
                         {mark.testName}
                       </span>
                       <span className="text-[10px] font-bold text-slate-400 block">
-                        Subject: {mark.subject} • Date: {new Date(mark.createdAt).toLocaleDateString()}
+                        {language === 'GJ' ? 'વિષય:' : 'Subject:'} {mark.subject} • {language === 'GJ' ? 'તારીખ:' : 'Date:'} {new Date(mark.createdAt).toLocaleDateString()}
                       </span>
                     </div>
 
@@ -588,7 +589,7 @@ function StudentDashboardContent() {
                         {mark.marksObtained} / {mark.totalMarks}
                       </span>
                       <span className="inline-block text-[10px] font-black px-2.5 py-0.5 rounded-full bg-[#8B5CF6]/10 text-[#8B5CF6] border border-[#8B5CF6]/20">
-                        {pct}% Score
+                        {pct}% {language === 'GJ' ? 'ગુણ' : 'Score'}
                       </span>
                     </div>
                   </div>
@@ -610,7 +611,7 @@ function StudentDashboardContent() {
                 </div>
                 <div>
                   <h2 className="text-base font-black text-slate-900 dark:text-white uppercase tracking-wider">
-                    {language === 'EN' ? 'Tuition Fees Status' : 'ટ્યુશન ફી વિગતો'}
+                    {language === 'EN' ? 'Tuition Fees Status' : 'ટ્યુશન ફી સ્થિતિ'}
                   </h2>
                   <p className="text-xs font-semibold text-slate-400 mt-0.5">
                     {language === 'EN' ? 'Monthly tuition fee liabilities & payment status' : 'માસિક ટ્યુશન ફી ની વિગત'}
@@ -636,7 +637,7 @@ function StudentDashboardContent() {
                     className="mt-2 w-full sm:w-auto inline-flex items-center justify-center space-x-1.5 px-4 py-2 rounded-xl text-xs font-black bg-emerald-500 text-white hover:bg-emerald-600 active:scale-95 transition-all shadow-md shadow-emerald-500/20 cursor-pointer"
                   >
                     <IndianRupee className="w-4 h-4" />
-                    <span>{language === 'EN' ? 'Pay Fees Online' : 'ઓનલાઇન ફી ચૂકવો'}</span>
+                    <span>{language === 'EN' ? 'Pay Fees Online' : 'ફી ઓનલાઇન ભરો'}</span>
                   </button>
                 )}
               </div>
@@ -644,7 +645,7 @@ function StudentDashboardContent() {
 
             {feesBreakdown.length === 0 ? (
               <div className="text-center py-12 text-xs font-semibold text-slate-400 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl p-6 mt-4">
-                No fee records configured yet.
+                {language === 'GJ' ? 'હજી સુધી કોઈ ફી રેકોર્ડ નથી.' : 'No fee records configured yet.'}
               </div>
             ) : (
               <>
@@ -671,7 +672,7 @@ function StudentDashboardContent() {
                           <>
                             <span className="inline-flex items-center space-x-1 px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                               <Check className="w-3 h-3" />
-                              <span>Paid</span>
+                              <span>{language === 'GJ' ? 'ચૂકવેલ' : 'Paid'}</span>
                             </span>
                             {item.paymentId && (
                               <button
@@ -696,7 +697,7 @@ function StudentDashboardContent() {
                         ) : (
                           <span className="inline-flex items-center space-x-1 px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-500/10 text-red-500 border border-red-500/20">
                             <AlertCircle className="w-3 h-3" />
-                            <span>Pending</span>
+                            <span>{language === 'GJ' ? 'બાકી' : 'Pending'}</span>
                           </span>
                         )}
                       </div>
@@ -709,11 +710,11 @@ function StudentDashboardContent() {
                 <table className="min-w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
-                      <th className="py-3 px-4">Month</th>
-                      <th className="py-3 px-4">Rate / Amount</th>
-                      <th className="py-3 px-4">Payment Mode</th>
-                      <th className="py-3 px-4">Payment Date</th>
-                      <th className="py-3 px-4 text-right">Status</th>
+                      <th className="py-3 px-4">{language === 'GJ' ? 'મહિનો' : 'Month'}</th>
+                      <th className="py-3 px-4">{language === 'GJ' ? 'માસિક ફી' : 'Rate / Amount'}</th>
+                      <th className="py-3 px-4">{language === 'GJ' ? 'ચુકવણી પદ્ધતિ' : 'Payment Mode'}</th>
+                      <th className="py-3 px-4">{language === 'GJ' ? 'ચુકવણી તારીખ' : 'Payment Date'}</th>
+                      <th className="py-3 px-4 text-right">{language === 'GJ' ? 'સ્થિતિ' : 'Status'}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
@@ -737,7 +738,7 @@ function StudentDashboardContent() {
                               <div className="flex items-center justify-end space-x-2">
                                 <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
                                   <Check className="w-3 h-3" />
-                                  <span>Paid</span>
+                                  <span>{language === 'GJ' ? 'ચૂકવેલ' : 'Paid'}</span>
                                 </span>
                                 {item.paymentId && (
                                   <button
@@ -762,7 +763,7 @@ function StudentDashboardContent() {
                             ) : (
                               <span className="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-500/10 text-red-500 border border-red-500/20">
                                 <AlertCircle className="w-3 h-3" />
-                                <span>Pending</span>
+                                <span>{language === 'GJ' ? 'બાકી' : 'Pending'}</span>
                               </span>
                             )}
                           </td>
@@ -791,29 +792,29 @@ function StudentDashboardContent() {
                   {user?.name}
                 </h2>
                 <p className="text-xs font-semibold text-[#8B5CF6]">
-                  Standard {user?.standard || '10'} • {user?.branch}
+                  {language === 'GJ' ? 'ધોરણ' : 'Standard'} {user?.standard || '10'} • {user?.branch}
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800/60 space-y-1">
-                <span className="text-[10px] font-black uppercase text-slate-400 block">Registered Email</span>
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">{user?.email || 'N/A'}</span>
+                <span className="text-[10px] font-black uppercase text-slate-400 block">{language === 'GJ' ? 'નોંધાયેલ ઈમેલ' : 'Registered Email'}</span>
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">{user?.email || <span className="text-slate-400">{language === 'GJ' ? 'ઉમેરેલ નથી' : 'Not added'}</span>}</span>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800/60 space-y-1">
-                <span className="text-[10px] font-black uppercase text-slate-400 block">Phone Contact</span>
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">{(user as any)?.phone || 'N/A'}</span>
+                <span className="text-[10px] font-black uppercase text-slate-400 block">{language === 'GJ' ? 'ફોન નંબર' : 'Phone Contact'}</span>
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">{(user as any)?.phone || <span className="text-slate-400">{language === 'GJ' ? 'ઉમેરેલ નથી' : 'Not added'}</span>}</span>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800/60 space-y-1">
-                <span className="text-[10px] font-black uppercase text-slate-400 block">Assigned Branch</span>
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">{user?.branch || 'N/A'}</span>
+                <span className="text-[10px] font-black uppercase text-slate-400 block">{language === 'GJ' ? 'સોંપેલ શાખા' : 'Assigned Branch'}</span>
+                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">{user?.branch || <span className="text-slate-400">{language === 'GJ' ? 'ઉમેરેલ નથી' : 'Not added'}</span>}</span>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800/60 space-y-1">
-                <span className="text-[10px] font-black uppercase text-slate-400 block">Enrolled Subjects</span>
+                <span className="text-[10px] font-black uppercase text-slate-400 block">{language === 'GJ' ? 'નોંધાયેલ વિષયો' : 'Enrolled Subjects'}</span>
                 <div className="flex flex-wrap gap-1 mt-1">
                   {subjects.map((s) => (
                     <span key={s} className="px-2 py-0.5 text-[10px] font-bold bg-[#8B5CF6]/10 text-[#8B5CF6] rounded-md border border-[#8B5CF6]/20">
@@ -883,22 +884,22 @@ function StudentDashboardContent() {
               {/* UPI Info & Copy */}
               <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-400">Payee Name:</span>
+                  <span className="font-semibold text-slate-400">{language === 'GJ' ? 'પ્રાપ્તકર્તા નામ:' : 'Payee Name:'}</span>
                   <span className="font-bold text-slate-800 dark:text-slate-200 truncate ml-2">{cleanPayeeName}</span>
                 </div>
                 <div className="flex items-center justify-between text-xs pt-1.5 border-t border-slate-200/60 dark:border-slate-800">
-                  <span className="font-semibold text-slate-400">UPI ID:</span>
+                  <span className="font-semibold text-slate-400">{language === 'GJ' ? 'UPI આઈડી:' : 'UPI ID:'}</span>
                   <div className="flex items-center space-x-2 ml-2">
                     <span className="font-black text-[#8B5CF6] tracking-wide text-xs sm:text-sm truncate">{cleanUpiId}</span>
                     <button
                       onClick={handleCopyUpi}
                       className="p-1 sm:p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center space-x-1 shrink-0"
-                      title="Copy UPI ID"
+                      title={language === 'GJ' ? 'UPI ID કૉપી કરો' : 'Copy UPI ID'}
                     >
                       {copiedUpi ? (
                         <>
                           <Check className="w-3 h-3 text-emerald-500" />
-                          <span className="text-[9px] sm:text-[10px] font-bold text-emerald-500">Copied</span>
+                          <span className="text-[9px] sm:text-[10px] font-bold text-emerald-500">{language === 'GJ' ? 'કૉપી થયું' : 'Copied'}</span>
                         </>
                       ) : (
                         <>
@@ -988,8 +989,8 @@ function StudentDashboardContent() {
 export default function StudentDashboardPage() {
   return (
     <Suspense fallback={
-      <div className="flex justify-center items-center py-20">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
+      <div className="max-w-5xl mx-auto p-4 sm:p-6 space-y-6">
+        <SkeletonCards count={4} />
       </div>
     }>
       <StudentDashboardContent />
