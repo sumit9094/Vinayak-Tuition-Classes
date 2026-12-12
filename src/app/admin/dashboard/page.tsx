@@ -95,12 +95,12 @@ interface TestMarkRecord {
 }
 
 const EmptyState = ({ icon: Icon, title, subtitle }: { icon: React.ElementType; title: string; subtitle?: string }) => (
-  <div className="flex flex-col items-center justify-center py-16 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl text-center">
-    <div className="p-4 rounded-2xl bg-slate-100 dark:bg-slate-900 mb-4">
-      <Icon className="w-8 h-8 text-slate-400 dark:text-slate-600" />
+  <div className="flex flex-col items-center justify-center min-h-[120px] py-6 px-4 border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-2xl text-center">
+    <div className="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 mb-2">
+      <Icon className="w-6 h-6 text-slate-400 dark:text-slate-600" />
     </div>
     <p className="text-sm font-bold text-slate-500 dark:text-slate-400">{title}</p>
-    {subtitle && <p className="text-xs font-semibold text-slate-400 dark:text-slate-600 mt-1">{subtitle}</p>}
+    {subtitle && <p className="text-xs font-semibold text-slate-400 dark:text-slate-600 mt-0.5">{subtitle}</p>}
   </div>
 );
 
@@ -963,40 +963,42 @@ function AdminDashboardContent() {
   const availableSubjects = SUBJECTS_BY_STANDARD[filterStandard] || allSubjects;
 
   return (
-    <div className="container mx-auto px-4 sm:px-6 py-10 max-w-6xl flex-grow flex flex-col justify-start">
+    <div className="container mx-auto px-3 sm:px-6 py-5 sm:py-8 max-w-6xl flex-grow flex flex-col justify-start">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4 text-left">
-        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-start gap-3">
-          <Link
-            href="/"
-            className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-500 hover:text-[#8B5CF6] dark:text-slate-400 dark:hover:text-white transition-all py-1.5 px-3 rounded-full bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer mb-1.5"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{language === 'GJ' ? 'હોમ પેજ' : 'Back to Home'}</span>
-          </Link>
-          <span className="text-[10px] font-black uppercase text-[#8B5CF6] tracking-[0.2em] bg-[#8B5CF6]/10 px-3 py-1 rounded-full border border-[#8B5CF6]/20">
-            Administrative Center
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-black mt-3 tracking-tight text-slate-900 dark:text-white">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-5 gap-3 text-left">
+        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-start gap-1.5">
+          <div className="flex items-center flex-wrap gap-2">
+            <Link
+              href="/"
+              className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-500 hover:text-[#8B5CF6] dark:text-slate-400 dark:hover:text-white transition-all py-1 px-2.5 sm:px-3 rounded-full bg-white/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{language === 'GJ' ? 'હોમ પેજ' : 'Back to Home'}</span>
+            </Link>
+            <span className="text-[10px] font-black uppercase text-[#8B5CF6] tracking-[0.2em] bg-[#8B5CF6]/10 px-3 py-1 rounded-full border border-[#8B5CF6]/20">
+              Administrative Center
+            </span>
+          </div>
+          <h1 className="text-xl sm:text-4xl font-black mt-0.5 tracking-tight text-slate-900 dark:text-white">
             Hello, {user?.name || 'Administrator'}!
           </h1>
-          <p className="text-sm font-medium text-slate-500 dark:text-slate-400 mt-2">
+          <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
             Manage registrations, teachers accounts, daily attendance, and test records.
           </p>
         </motion.div>
 
         {/* Action Controls */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-3">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-wrap items-center gap-2">
           <Link
             href="/teacher/dashboard"
-            className="px-4 py-2 text-xs font-black bg-[#8B5CF6]/10 hover:bg-[#8B5CF6]/20 text-[#8B5CF6] border border-[#8B5CF6]/20 rounded-xl transition-all shadow-sm flex items-center"
+            className="px-3 py-1.5 text-[11px] sm:text-xs font-black bg-[#8B5CF6]/10 hover:bg-[#8B5CF6]/20 text-[#8B5CF6] border border-[#8B5CF6]/20 rounded-xl transition-all shadow-sm flex items-center"
           >
             Switch to Teacher Workspace
           </Link>
           <button
             onClick={handleRefreshRecords}
             disabled={isRefreshing || loading}
-            className="px-4 py-2 text-xs font-bold bg-white dark:bg-slate-900 border border-slate-205 dark:border-slate-800 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm cursor-pointer text-slate-700 dark:text-slate-200 flex items-center space-x-1.5"
+            className="px-3 py-1.5 text-[11px] sm:text-xs font-bold bg-white dark:bg-slate-900 border border-slate-205 dark:border-slate-800 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors shadow-sm cursor-pointer text-slate-700 dark:text-slate-200 flex items-center space-x-1.5"
           >
             <RotateCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#8B5CF6]' : ''}`} />
             <span>{isRefreshing ? 'Refreshing...' : 'Refresh Records'}</span>
@@ -1022,55 +1024,55 @@ function AdminDashboardContent() {
       {/* Stats Summary Grid & Guidance Prompt — Only displayed on Admin Dashboard default landing view when no section is selected */}
       {activeTab === null && (
         <>
-          <div className="grid sm:grid-cols-3 gap-5 mb-8">
-            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm flex items-center justify-between text-left">
-              <div className="space-y-1">
-                <span className="text-xs font-extrabold text-slate-500 dark:text-slate-400 block">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5 mb-6">
+            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm flex items-center justify-between text-left gap-2">
+              <div className="space-y-0.5 min-w-0">
+                <span className="text-[11px] sm:text-xs font-extrabold text-slate-500 dark:text-slate-400 block truncate">
                   Enrolled Students
                 </span>
-                <span className="text-3xl font-black tracking-tight block text-slate-900 dark:text-white">
+                <span className="text-2xl sm:text-3xl font-black tracking-tight block text-slate-900 dark:text-white">
                   {loading ? '...' : students.length}
                 </span>
                 <span className="text-[10px] font-semibold text-slate-400 block">Across 2 branches</span>
               </div>
-              <div className="p-3.5 rounded-2xl border bg-blue-500/10 text-blue-500 border-blue-500/20">
-                <Users className="w-6 h-6" />
+              <div className="p-2.5 sm:p-3 rounded-xl border bg-blue-500/10 text-blue-500 border-blue-500/20 shrink-0">
+                <Users className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm flex items-center justify-between text-left">
-              <div className="space-y-1">
-                <span className="text-xs font-extrabold text-slate-500 dark:text-slate-400 block">
+            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm flex items-center justify-between text-left gap-2">
+              <div className="space-y-0.5 min-w-0">
+                <span className="text-[11px] sm:text-xs font-extrabold text-slate-500 dark:text-slate-400 block truncate">
                   Registered Faculty
                 </span>
-                <span className="text-3xl font-black tracking-tight block text-slate-900 dark:text-white">
+                <span className="text-2xl sm:text-3xl font-black tracking-tight block text-slate-900 dark:text-white">
                   {loading ? '...' : teachers.length}
                 </span>
                 <span className="text-[10px] font-semibold text-slate-400 block">Assigned standard subjects</span>
               </div>
-              <div className="p-3.5 rounded-2xl border bg-emerald-500/10 text-emerald-500 border-emerald-500/20">
-                <GraduationCap className="w-6 h-6" />
+              <div className="p-2.5 sm:p-3 rounded-xl border bg-emerald-500/10 text-emerald-500 border-emerald-500/20 shrink-0">
+                <GraduationCap className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm flex items-center justify-between text-left">
-              <div className="space-y-1">
+            <div className="col-span-2 sm:col-span-1 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-5 shadow-sm flex items-center justify-between text-left">
+              <div className="space-y-0.5">
                 <span className="text-xs font-extrabold text-slate-500 dark:text-slate-400 block">
                   School Administration
                 </span>
-                <span className="text-2xl font-black tracking-tight block text-slate-900 dark:text-white">
+                <span className="text-lg sm:text-2xl font-black tracking-tight block text-slate-900 dark:text-white">
                   Admin Access
                 </span>
                 <span className="text-[10px] font-semibold text-slate-400 block">Full Administrative Access</span>
               </div>
-              <div className="p-3.5 rounded-2xl border bg-[#8B5CF6]/10 text-[#8B5CF6] border-[#8B5CF6]/20">
-                <ShieldCheck className="w-6 h-6" />
+              <div className="p-2.5 sm:p-3 rounded-xl border bg-[#8B5CF6]/10 text-[#8B5CF6] border-[#8B5CF6]/20 shrink-0">
+                <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" />
               </div>
             </div>
           </div>
 
           {/* Landing Selection Prompt Card */}
-          <div className="rounded-3xl border border-[#8B5CF6]/20 bg-[#8B5CF6]/5 p-8 text-center space-y-4 max-w-xl mx-auto my-6 shadow-sm text-left sm:text-center">
+          <div className="rounded-2xl border border-[#8B5CF6]/20 bg-[#8B5CF6]/5 p-5 sm:p-8 text-center space-y-3 max-w-xl mx-auto my-4 shadow-sm">
             <div className="w-12 h-12 rounded-2xl bg-[#8B5CF6]/10 text-[#8B5CF6] border border-[#8B5CF6]/20 flex items-center justify-center mx-auto">
               <Menu className="w-6 h-6" />
             </div>
@@ -1097,23 +1099,16 @@ function AdminDashboardContent() {
 
       {/* Active Section Bar & Search Filters — Only displayed when a section is explicitly selected */}
       {activeTab !== null && (
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm text-left">
-          {/* Left: Active Section Info */}
-          <div className="flex items-center space-x-3">
-            <div>
-              <div className="flex items-center space-x-2">
-                <span className="text-[10px] font-black uppercase text-[#8B5CF6] tracking-wider bg-[#8B5CF6]/10 px-2.5 py-0.5 rounded-md border border-[#8B5CF6]/20">
-                  Active View
-                </span>
-                <span className="text-xs font-bold text-slate-400">
-                  Section {SECTION_INFO[activeTab] ? Object.keys(SECTION_INFO).indexOf(activeTab) + 1 : 1} of {Object.keys(SECTION_INFO).length}
-                </span>
-              </div>
-              <h2 className="text-lg font-black text-slate-900 dark:text-white flex items-center mt-0.5">
-                {React.createElement(SECTION_INFO[activeTab]?.icon || Users, { className: 'w-5 h-5 text-[#8B5CF6] mr-2 shrink-0' })}
-                <span>{language === 'GJ' ? SECTION_INFO[activeTab]?.labelGJ : SECTION_INFO[activeTab]?.labelEN}</span>
-              </h2>
-            </div>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm text-left">
+          {/* Left: Compact Active Section Line */}
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center">
+              {React.createElement(SECTION_INFO[activeTab]?.icon || Users, { className: 'w-4 h-4 sm:w-5 sm:h-5 text-[#8B5CF6] mr-2 shrink-0' })}
+              <span>{language === 'GJ' ? SECTION_INFO[activeTab]?.labelGJ : SECTION_INFO[activeTab]?.labelEN}</span>
+            </h2>
+            <span className="text-[10px] font-black uppercase text-[#8B5CF6] bg-[#8B5CF6]/10 px-2 py-0.5 rounded-md border border-[#8B5CF6]/20 whitespace-nowrap">
+              {SECTION_INFO[activeTab] ? Object.keys(SECTION_INFO).indexOf(activeTab) + 1 : 1}/{Object.keys(SECTION_INFO).length}
+            </span>
           </div>
 
           {/* Right: Search Input & Filters (for Students & Teachers) */}
@@ -1169,53 +1164,53 @@ function AdminDashboardContent() {
       <div className="flex-grow">
         {/* Students Tab */}
         {activeTab === 'students' && (
-          <div className="glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-6 shadow-sm">
-            <h3 className="text-base font-black text-left text-slate-900 dark:text-white mb-6 flex items-center">
+          <div className="glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-4 sm:p-6 shadow-sm">
+            <h3 className="text-base font-black text-left text-slate-900 dark:text-white mb-4 flex items-center">
               <Users className="w-5 h-5 text-[#8B5CF6] mr-2" />
               Registered Student Accounts
             </h3>
 
             {loading ? (
-              <div className="py-16 flex justify-center items-center">
+              <div className="min-h-[120px] py-6 flex justify-center items-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
               </div>
             ) : filteredStudents.length === 0 ? (
               <EmptyState icon={Users} title="No student records found." subtitle="Students will appear here once they register." />
             ) : (
-              <div className="overflow-x-auto w-full">
-                <table className="min-w-full text-left border-collapse">
+              <div className="overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
+                <table className="min-w-max w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
-                      <th className="py-3 px-4">Name</th>
-                      <th className="py-3 px-4">Branch Office</th>
-                      <th className="py-3 px-4">Standard</th>
-                      <th className="py-3 px-4">Phone</th>
-                      <th className="py-3 px-4 text-right">Actions</th>
+                    <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
+                      <th className="py-2 px-2 sm:px-4">Name</th>
+                      <th className="py-2 px-2 sm:px-4">Branch Office</th>
+                      <th className="py-2 px-2 sm:px-4">Standard</th>
+                      <th className="py-2 px-2 sm:px-4">Phone</th>
+                      <th className="py-2 px-2 sm:px-4 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
                     {filteredStudents.map((st) => (
                       <tr key={st._id} className="text-xs hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
-                        <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200">
+                        <td className="py-2 px-2 sm:px-4 font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">
                           <div className="space-y-0.5 text-left">
                             <span>{st.name}</span>
                             {!st.email && (
-                              <span className="block text-[8px] uppercase tracking-wider text-amber-500 font-bold">
+                              <span className="block text-[8px] uppercase tracking-wider text-amber-500 font-bold whitespace-nowrap">
                                 Guest Admission Form
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="py-4 px-4 font-semibold text-slate-600 dark:text-slate-400">
+                        <td className="py-2 px-2 sm:px-4 font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">
                           {st.branch || <span className="text-slate-400">-</span>}
                         </td>
-                        <td className="py-4 px-4 font-semibold text-slate-600 dark:text-slate-400">
+                        <td className="py-2 px-2 sm:px-4 font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">
                           Std. {st.standard}
                         </td>
-                        <td className="py-4 px-4 font-bold text-slate-500 dark:text-slate-500">
+                        <td className="py-2 px-2 sm:px-4 font-bold text-slate-500 dark:text-slate-500 whitespace-nowrap">
                           {st.phone || st.parentContact || 'N/A'}
                         </td>
-                        <td className="py-4 px-4 text-right">
+                        <td className="py-2 px-2 sm:px-4 text-right whitespace-nowrap">
                           <button
                             onClick={() => handleDeleteStudent(st._id, st.name)}
                             className="p-1.5 rounded-lg border border-red-200 dark:border-red-950/40 hover:bg-red-500/10 text-red-500 transition-colors cursor-pointer"
@@ -1235,67 +1230,67 @@ function AdminDashboardContent() {
 
         {/* Teachers Tab */}
         {activeTab === 'teachers' && (
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-3 gap-6">
             {/* Left: Teachers list */}
-            <div className="md:col-span-2 w-full overflow-hidden glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-6 shadow-sm">
-              <h3 className="text-base font-black text-left text-slate-900 dark:text-white mb-6 flex items-center">
+            <div className="md:col-span-2 w-full overflow-hidden glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-4 sm:p-6 shadow-sm">
+              <h3 className="text-base font-black text-left text-slate-900 dark:text-white mb-4 flex items-center">
                 <Briefcase className="w-5 h-5 text-[#8B5CF6] mr-2" />
                 Teaching Faculty members
               </h3>
 
               {loading ? (
-                <div className="py-16 flex justify-center items-center">
+                <div className="min-h-[120px] py-6 flex justify-center items-center">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
                 </div>
               ) : filteredTeachers.length === 0 ? (
                 <EmptyState icon={Briefcase} title="No teachers registered." subtitle="Add faculty using the form below." />
               ) : (
-                <div className="overflow-x-auto w-full">
-                  <table className="min-w-full text-left border-collapse">
+                <div className="overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
+                  <table className="min-w-max w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
-                        <th className="py-3 px-4">Teacher Name</th>
-                        <th className="py-3 px-4">Subject</th>
-                        <th className="py-3 px-4">Branches</th>
-                        <th className="py-3 px-4">Standards</th>
-                        <th className="py-3 px-4">Phone</th>
-                        <th className="py-3 px-4 text-right">Actions</th>
+                      <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
+                        <th className="py-2 px-2 sm:px-4">Teacher Name</th>
+                        <th className="py-2 px-2 sm:px-4">Subject</th>
+                        <th className="py-2 px-2 sm:px-4">Branches</th>
+                        <th className="py-2 px-2 sm:px-4">Standards</th>
+                        <th className="py-2 px-2 sm:px-4">Phone</th>
+                        <th className="py-2 px-2 sm:px-4 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
                       {filteredTeachers.map((tch) => (
                         <tr key={tch._id} className="text-xs hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
-                          <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200 text-left">
+                          <td className="py-2 px-2 sm:px-4 font-bold text-slate-800 dark:text-slate-200 text-left whitespace-nowrap">
                             <div className="space-y-0.5">
                               <span className="block">{tch.name}</span>
                               <span className="block text-[10px] text-slate-400 font-semibold">{tch.email}</span>
                             </div>
                           </td>
-                          <td className="py-4 px-4 font-black text-[#8B5CF6]">
+                          <td className="py-2 px-2 sm:px-4 font-black text-[#8B5CF6] whitespace-nowrap">
                             {tch.subject}
                           </td>
-                          <td className="py-4 px-4">
+                          <td className="py-2 px-2 sm:px-4 whitespace-nowrap">
                             <div className="flex flex-wrap gap-1">
                               {tch.branches.map((br, idx) => (
-                                <span key={idx} className="bg-blue-500/10 text-blue-500 border border-blue-500/20 px-2 py-0.5 rounded text-[9px] font-black uppercase">
+                                <span key={idx} className="bg-blue-500/10 text-blue-500 border border-blue-500/20 px-2 py-0.5 rounded text-[9px] font-black uppercase whitespace-nowrap">
                                   {br.split(' ')[1] || br}
                                 </span>
                               ))}
                             </div>
                           </td>
-                          <td className="py-4 px-4">
+                          <td className="py-2 px-2 sm:px-4 whitespace-nowrap">
                             <div className="flex flex-wrap gap-1">
                               {(tch.standards || []).map((std, idx) => (
-                                <span key={idx} className="bg-[#8B5CF6]/10 text-[#8B5CF6] border border-[#8B5CF6]/20 px-2 py-0.5 rounded text-[9px] font-black uppercase">
+                                <span key={idx} className="bg-[#8B5CF6]/10 text-[#8B5CF6] border border-[#8B5CF6]/20 px-2 py-0.5 rounded text-[9px] font-black uppercase whitespace-nowrap">
                                   Std. {std}
                                 </span>
                               ))}
                             </div>
                           </td>
-                          <td className="py-4 px-4 font-bold text-slate-500 dark:text-slate-500">
+                          <td className="py-2 px-2 sm:px-4 font-bold text-slate-500 dark:text-slate-500 whitespace-nowrap">
                             {tch.phone}
                           </td>
-                          <td className="py-4 px-4 text-right">
+                          <td className="py-2 px-2 sm:px-4 text-right whitespace-nowrap">
                             <button
                               onClick={() => handleDeleteTeacher(tch._id, tch.name)}
                               className="p-1.5 rounded-lg border border-red-200 dark:border-red-950/40 hover:bg-red-500/10 text-red-500 transition-colors cursor-pointer"
@@ -1313,13 +1308,13 @@ function AdminDashboardContent() {
             </div>
 
             {/* Right: Add teacher form */}
-            <div className="md:col-span-1 glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-6 shadow-sm text-left">
-              <h3 className="text-sm font-black text-slate-900 dark:text-white mb-6 flex items-center">
+            <div className="md:col-span-1 glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-4 sm:p-6 shadow-sm text-left">
+              <h3 className="text-sm font-black text-slate-900 dark:text-white mb-4 flex items-center">
                 <PlusCircle className="w-4 h-4 text-[#8B5CF6] mr-2" />
                 Add New Faculty
               </h3>
 
-              <form onSubmit={handleAddTeacherSubmit} className="space-y-4">
+              <form onSubmit={handleAddTeacherSubmit} className="space-y-2.5">
                 <div className="space-y-1">
                   <label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Name</label>
                   <input
@@ -1381,34 +1376,38 @@ function AdminDashboardContent() {
                   </select>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Assigned Branches</label>
-                  {branchOptions.map((br, idx) => (
-                    <label key={idx} className="flex items-center space-x-2 text-xs font-semibold text-slate-700 dark:text-slate-350 select-none cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={newTeacher.branches.includes(br)}
-                        onChange={() => handleBranchCheckbox(br)}
-                        className="rounded border-slate-300 text-[#8B5CF6] focus:ring-[#8B5CF6] cursor-pointer"
-                      />
-                      <span>{br}</span>
-                    </label>
-                  ))}
+                  <div className="grid grid-cols-2 gap-2">
+                    {branchOptions.map((br, idx) => (
+                      <label key={idx} className="flex items-center space-x-1.5 text-xs font-semibold text-slate-700 dark:text-slate-350 select-none cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={newTeacher.branches.includes(br)}
+                          onChange={() => handleBranchCheckbox(br)}
+                          className="rounded border-slate-300 text-[#8B5CF6] focus:ring-[#8B5CF6] cursor-pointer shrink-0"
+                        />
+                        <span className="truncate">{br}</span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Assigned Standards</label>
-                  {["9", "10", "11", "12"].map((std, idx) => (
-                    <label key={idx} className="flex items-center space-x-2 text-xs font-semibold text-slate-700 dark:text-slate-350 select-none cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={newTeacher.standards.includes(std)}
-                        onChange={() => handleStandardCheckbox(std)}
-                        className="rounded border-slate-300 text-[#8B5CF6] focus:ring-[#8B5CF6] cursor-pointer"
-                      />
-                      <span>Standard {std}</span>
-                    </label>
-                  ))}
+                  <div className="grid grid-cols-2 gap-2">
+                    {["9", "10", "11", "12"].map((std, idx) => (
+                      <label key={idx} className="flex items-center space-x-1.5 text-xs font-semibold text-slate-700 dark:text-slate-350 select-none cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={newTeacher.standards.includes(std)}
+                          onChange={() => handleStandardCheckbox(std)}
+                          className="rounded border-slate-300 text-[#8B5CF6] focus:ring-[#8B5CF6] cursor-pointer shrink-0"
+                        />
+                        <span>Standard {std}</span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
 
                 <button
@@ -1429,8 +1428,8 @@ function AdminDashboardContent() {
 
         {/* Enquiries Tab */}
         {activeTab === 'enquiries' && (
-          <div className="glass-card rounded-2xl border border-slate-205 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-6 shadow-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+          <div className="glass-card rounded-2xl border border-slate-205 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-4 sm:p-6 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
               <div className="text-left flex items-center space-x-2">
                 <ClipboardList className="w-5 h-5 text-[#8B5CF6]" />
                 <div>
@@ -1441,36 +1440,36 @@ function AdminDashboardContent() {
             </div>
 
             {loading ? (
-              <div className="py-16 flex justify-center items-center">
+              <div className="min-h-[120px] py-6 flex justify-center items-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
               </div>
             ) : enquiries.length === 0 ? (
               <EmptyState icon={ClipboardList} title="No enquiries submitted yet." subtitle="Visitor inquiries from the homepage form will appear here." />
             ) : (
-              <div className="overflow-x-auto w-full rounded-2xl border border-slate-200 dark:border-slate-850">
-                <table className="min-w-full text-left border-collapse">
+              <div className="overflow-x-auto w-full rounded-2xl border border-slate-200 dark:border-slate-850 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
+                <table className="min-w-max w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-slate-50 dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-850 text-[10px] uppercase font-black tracking-wider text-slate-400">
-                      <th className="py-3 px-4">Visitor Name</th>
-                      <th className="py-3 px-4">Contact</th>
-                      <th className="py-3 px-4">Requested Standard</th>
-                      <th className="py-3 px-4">Medium</th>
-                      <th className="py-3 px-4">Message</th>
-                      <th className="py-3 px-4">Received At</th>
-                      <th className="py-3 px-4">Status</th>
-                      <th className="py-3 px-4 text-right">Actions</th>
+                    <tr className="bg-slate-50 dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-850 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
+                      <th className="py-2 px-2 sm:px-4">Visitor Name</th>
+                      <th className="py-2 px-2 sm:px-4">Contact</th>
+                      <th className="py-2 px-2 sm:px-4">Requested Standard</th>
+                      <th className="py-2 px-2 sm:px-4">Medium</th>
+                      <th className="py-2 px-2 sm:px-4">Message</th>
+                      <th className="py-2 px-2 sm:px-4">Received At</th>
+                      <th className="py-2 px-2 sm:px-4">Status</th>
+                      <th className="py-2 px-2 sm:px-4 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
                     {enquiries.map((enq) => (
                       <tr key={enq._id} className="text-xs hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
-                        <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200">{enq.name}</td>
-                        <td className="py-4 px-4 font-bold text-slate-650 dark:text-slate-400">
+                        <td className="py-2 px-2 sm:px-4 font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">{enq.name}</td>
+                        <td className="py-2 px-2 sm:px-4 font-bold text-slate-650 dark:text-slate-400 whitespace-nowrap">
                           <a href={`tel:${enq.parentContact}`} className="hover:text-[#8B5CF6] transition-colors">{enq.parentContact}</a>
                         </td>
-                        <td className="py-4 px-4 font-black text-[#8B5CF6]">{enq.standard}</td>
-                        <td className="py-4 px-4">
-                          <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase ${
+                        <td className="py-2 px-2 sm:px-4 font-black text-[#8B5CF6] whitespace-nowrap">{enq.standard}</td>
+                        <td className="py-2 px-2 sm:px-4 whitespace-nowrap">
+                          <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase whitespace-nowrap ${
                             enq.medium === 'English' 
                               ? 'bg-blue-500/10 text-blue-500 border border-blue-500/20' 
                               : 'bg-orange-500/10 text-orange-500 border border-orange-500/20'
@@ -1478,18 +1477,18 @@ function AdminDashboardContent() {
                             {enq.medium}
                           </span>
                         </td>
-                        <td className="py-4 px-4 max-w-xs truncate text-slate-550 dark:text-slate-450" title={enq.message}>
+                        <td className="py-2 px-2 sm:px-4 max-w-xs truncate text-slate-550 dark:text-slate-450" title={enq.message}>
                           {enq.message || '-'}
                         </td>
-                        <td className="py-4 px-4 text-slate-400 font-semibold">
+                        <td className="py-2 px-2 sm:px-4 text-slate-400 font-semibold whitespace-nowrap">
                           {new Date(enq.createdAt).toLocaleDateString(undefined, {
                             month: 'short',
                             day: 'numeric',
                             year: 'numeric'
                           })}
                         </td>
-                        <td className="py-4 px-4">
-                          <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase border ${
+                        <td className="py-2 px-2 sm:px-4 whitespace-nowrap">
+                          <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase border whitespace-nowrap ${
                             enq.reviewed 
                               ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' 
                               : 'bg-amber-500/10 text-amber-500 border-amber-500/20 animate-pulse'
@@ -1497,11 +1496,11 @@ function AdminDashboardContent() {
                             {enq.reviewed ? 'Reviewed' : 'New'}
                           </span>
                         </td>
-                        <td className="py-4 px-4 text-right">
+                        <td className="py-2 px-2 sm:px-4 text-right whitespace-nowrap">
                           <div className="flex items-center justify-end space-x-2">
                             <button
                               onClick={() => handleToggleEnquiryReviewed(enq._id, enq.reviewed)}
-                              className={`px-2 py-1 rounded-lg border text-[10px] font-black transition-colors cursor-pointer ${
+                              className={`px-2 py-1 rounded-lg border text-[10px] font-black transition-colors cursor-pointer whitespace-nowrap ${
                                 enq.reviewed 
                                   ? 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 hover:bg-slate-200/50' 
                                   : 'bg-[#8B5CF6]/10 border-[#8B5CF6]/20 text-[#8B5CF6] hover:bg-[#8B5CF6]/20'
@@ -1530,10 +1529,10 @@ function AdminDashboardContent() {
 
         {/* Reviews Moderation Tab */}
         {activeTab === 'reviews' && (
-          <div className="space-y-8">
+          <div className="space-y-6">
             {/* Pending Reviews Card */}
-            <div className="glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-6 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div className="glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-4 sm:p-6 shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 border-b border-slate-200 dark:border-slate-800 pb-4">
                 <div className="text-left flex items-center space-x-2">
                   <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
                   <div>
@@ -1541,13 +1540,13 @@ function AdminDashboardContent() {
                     <p className="text-[10px] font-semibold text-slate-400">Reviews submitted by visitors that require approval.</p>
                   </div>
                 </div>
-                <span className="bg-amber-500/10 text-amber-600 border border-amber-500/20 px-2.5 py-1 rounded-full text-[10px] font-black uppercase">
+                <span className="bg-amber-500/10 text-amber-600 border border-amber-500/20 px-2.5 py-1 rounded-full text-[10px] font-black uppercase whitespace-nowrap">
                   {reviewsPending.length} Pending
                 </span>
               </div>
 
               {loading ? (
-                <div className="py-16 flex justify-center items-center">
+                <div className="min-h-[120px] py-6 flex justify-center items-center">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
                 </div>
               ) : reviewsPending.length === 0 ? (
@@ -1655,8 +1654,8 @@ function AdminDashboardContent() {
 
 
             {/* Fees Table Card */}
-            <div className="glass-card rounded-2xl border border-slate-205 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-6 shadow-sm">
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 border-b border-slate-200 dark:border-slate-800 pb-4 text-left">
+            <div className="glass-card rounded-2xl border border-slate-205 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-4 sm:p-6 shadow-sm">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4 border-b border-slate-200 dark:border-slate-800 pb-4 text-left">
                 <div className="flex items-center space-x-2">
                   <DollarSign className="w-5 h-5 text-emerald-500" />
                   <div>
@@ -1717,7 +1716,7 @@ function AdminDashboardContent() {
               </div>
 
               {loading ? (
-                <div className="py-16 flex justify-center items-center">
+                <div className="min-h-[120px] py-6 flex justify-center items-center">
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
                 </div>
               ) : filteredFees.length === 0 ? (
@@ -1731,49 +1730,49 @@ function AdminDashboardContent() {
                   }
                 />
               ) : (
-                <div className="overflow-x-auto w-full">
-                  <table className="min-w-full text-left border-collapse">
+                <div className="overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
+                  <table className="min-w-max w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
-                        <th className="py-3 px-4">Student Name</th>
-                        <th className="py-3 px-4">Branch</th>
-                        <th className="py-3 px-4">Standard</th>
-                        <th className="py-3 px-4">Monthly Fee</th>
-                        <th className="py-3 px-4">Status</th>
-                        <th className="py-3 px-4 text-right">Actions</th>
+                      <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
+                        <th className="py-2 px-2 sm:px-4">Student Name</th>
+                        <th className="py-2 px-2 sm:px-4">Branch</th>
+                        <th className="py-2 px-2 sm:px-4">Standard</th>
+                        <th className="py-2 px-2 sm:px-4">Monthly Fee</th>
+                        <th className="py-2 px-2 sm:px-4">Status</th>
+                        <th className="py-2 px-2 sm:px-4 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
                       {filteredFees.map((record) => (
                         <tr key={record.studentId} className="text-xs hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
-                          <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200 text-left">
+                          <td className="py-2 px-2 sm:px-4 font-bold text-slate-800 dark:text-slate-200 text-left whitespace-nowrap">
                             {record.name}
                           </td>
-                          <td className="py-4 px-4 font-semibold text-slate-600 dark:text-slate-400">
+                          <td className="py-2 px-2 sm:px-4 font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">
                             {record.branch || <span className="text-slate-400">-</span>}
                           </td>
-                          <td className="py-4 px-4 font-semibold text-slate-600 dark:text-slate-400">
+                          <td className="py-2 px-2 sm:px-4 font-semibold text-slate-600 dark:text-slate-400 whitespace-nowrap">
                             Std. {record.standard}
                           </td>
-                          <td className="py-4 px-4 font-black text-slate-700 dark:text-slate-300">
+                          <td className="py-2 px-2 sm:px-4 font-black text-slate-700 dark:text-slate-300 whitespace-nowrap">
                             ₹{record.monthlyFee.toLocaleString()}
                           </td>
-                          <td className="py-4 px-4">
+                          <td className="py-2 px-2 sm:px-4 whitespace-nowrap">
                             {record.status === 'all_paid' ? (
-                              <span className="inline-flex items-center space-x-1 text-emerald-600 dark:text-emerald-450 font-black">
+                              <span className="inline-flex items-center space-x-1 text-emerald-600 dark:text-emerald-450 font-black whitespace-nowrap">
                                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping mr-1"></span>
                                 All Paid
                               </span>
                             ) : (
-                              <span className="inline-flex items-center text-red-500 dark:text-orange-400 font-black">
+                              <span className="inline-flex items-center text-red-500 dark:text-orange-400 font-black whitespace-nowrap">
                                 {record.pendingMonths.length} months pending (₹{record.totalPending.toLocaleString()})
                               </span>
                             )}
                           </td>
-                          <td className="py-4 px-4 text-right">
+                          <td className="py-2 px-2 sm:px-4 text-right whitespace-nowrap">
                             <button
                               onClick={() => handleViewDetails(record.studentId)}
-                              className="px-3.5 py-1.5 rounded-xl text-xs font-black text-[#8B5CF6] bg-[#8B5CF6]/10 border border-[#8B5CF6]/20 hover:bg-[#8B5CF6]/20 transition-all cursor-pointer shadow-sm"
+                              className="px-3 py-1.5 rounded-xl text-xs font-black text-[#8B5CF6] bg-[#8B5CF6]/10 border border-[#8B5CF6]/20 hover:bg-[#8B5CF6]/20 transition-all cursor-pointer shadow-sm whitespace-nowrap"
                             >
                               View Details
                             </button>
@@ -1936,9 +1935,9 @@ function AdminDashboardContent() {
 
         {/* Attendance Tab */}
         {activeTab === 'attendance' && (
-          <div className="glass-card rounded-2xl border border-slate-205 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-6 shadow-sm">
+          <div className="glass-card rounded-2xl border border-slate-205 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-4 sm:p-6 shadow-sm">
             {/* Filter controls */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 text-left border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 text-left border-b border-slate-200 dark:border-slate-800 pb-4">
               <div className="flex items-center space-x-2">
                 <Calendar className="w-5 h-5 text-[#8B5CF6]" />
                 <h3 className="text-base font-black text-slate-900 dark:text-white">
@@ -2025,37 +2024,37 @@ function AdminDashboardContent() {
 
             {/* Attendance logs table */}
             {attendanceRecords.length === 0 ? (
-              <div className="text-center py-14 text-slate-400 font-semibold text-xs border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+              <div className="text-center min-h-[120px] py-6 flex items-center justify-center text-slate-400 font-semibold text-xs border border-dashed border-slate-200 dark:border-slate-800 rounded-xl px-4">
                 No attendance recorded for {new Date(filterDate).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} (Std. {filterStandard}, {filterBranch}, {filterSubject}).
               </div>
             ) : (
               <div>
                 <span className="block sm:hidden text-[9px] font-bold text-slate-400 text-right mb-1">Scroll sideways →</span>
-                <div className="overflow-x-auto w-full">
-                <table className="min-w-full text-left border-collapse">
+                <div className="overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
+                <table className="min-w-max w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
-                      <th className="py-3 px-4">Student Name</th>
-                      <th className="py-3 px-4">Standard</th>
-                      <th className="py-3 px-4">Marked Date</th>
-                      <th className="py-3 px-4 text-center">Status</th>
+                    <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
+                      <th className="py-2 px-2 sm:px-4">Student Name</th>
+                      <th className="py-2 px-2 sm:px-4">Standard</th>
+                      <th className="py-2 px-2 sm:px-4">Marked Date</th>
+                      <th className="py-2 px-2 sm:px-4 text-center">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
                     {attendanceRecords.map((rec) => (
                       <tr key={rec._id} className="text-xs hover:bg-slate-50/50 dark:hover:bg-slate-900/10 transition-colors">
-                        <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200 text-left">
+                        <td className="py-2 px-2 sm:px-4 font-bold text-slate-800 dark:text-slate-200 text-left whitespace-nowrap">
                           {rec.studentId?.name || 'Unknown Student'}
                         </td>
-                        <td className="py-4 px-4 font-semibold text-slate-555">
+                        <td className="py-2 px-2 sm:px-4 font-semibold text-slate-555 whitespace-nowrap">
                           Std. {rec.studentId?.standard || 'N/A'}
                         </td>
-                        <td className="py-4 px-4 font-semibold text-slate-500">
+                        <td className="py-2 px-2 sm:px-4 font-semibold text-slate-500 whitespace-nowrap">
                           {new Date(rec.date).toLocaleDateString()}
                         </td>
-                        <td className="py-4 px-4">
+                        <td className="py-2 px-2 sm:px-4 whitespace-nowrap">
                           <div className="flex justify-center">
-                            <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider ${
+                            <span className={`px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider whitespace-nowrap ${
                               rec.status === 'present'
                                 ? 'bg-emerald-500/10 text-emerald-500'
                                 : 'bg-red-500/10 text-red-500'
@@ -2114,9 +2113,9 @@ function AdminDashboardContent() {
           });
 
           return (
-            <div className="glass-card rounded-2xl border border-slate-205 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-6 shadow-sm">
+            <div className="glass-card rounded-2xl border border-slate-205 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-4 sm:p-6 shadow-sm">
               {/* Filter controls */}
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 text-left border-b border-slate-200 dark:border-slate-800 pb-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 text-left border-b border-slate-200 dark:border-slate-800 pb-4">
                 <div className="flex items-center space-x-2">
                   <Award className="w-5 h-5 text-blue-500" />
                   <div>
@@ -2174,22 +2173,22 @@ function AdminDashboardContent() {
 
               {/* View 1: Overview Table */}
               {logsLoading ? (
-                <div className="flex justify-center items-center py-16">
+                <div className="min-h-[120px] py-6 flex justify-center items-center">
                   <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
                 </div>
               ) : studentMarksOverview.length === 0 ? (
-                <div className="text-center py-14 text-slate-400 font-semibold text-xs border border-dashed border-slate-200 dark:border-slate-800 rounded-xl">
+                <div className="text-center min-h-[120px] py-6 flex items-center justify-center text-slate-400 font-semibold text-xs border border-dashed border-slate-200 dark:border-slate-800 rounded-xl px-4">
                   No test scores recorded for Std. {filterStandard}, {filterBranch}, {filterSubject}.
                 </div>
               ) : (
-                <div className="overflow-x-auto w-full">
-                  <table className="min-w-full text-left border-collapse">
+                <div className="overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
+                  <table className="min-w-max w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400">
-                        <th className="py-3 px-4">Student Name</th>
-                        <th className="py-3 px-4">Tests Taken</th>
-                        <th className="py-3 px-4">Average Score</th>
-                        <th className="py-3 px-4 text-right">Latest Test</th>
+                      <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400">
+                        <th className="py-2 px-2 sm:px-4">Student Name</th>
+                        <th className="py-2 px-2 sm:px-4">Tests Taken</th>
+                        <th className="py-2 px-2 sm:px-4">Average Score</th>
+                        <th className="py-2 px-2 sm:px-4 text-right">Latest Test</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
@@ -2199,19 +2198,19 @@ function AdminDashboardContent() {
                           onClick={() => setSelectedStudentForMarks(item)}
                           className="text-xs hover:bg-slate-100/60 dark:hover:bg-slate-900/40 transition-colors cursor-pointer"
                         >
-                          <td className="py-4 px-4 font-bold text-slate-800 dark:text-slate-200 text-left">
+                          <td className="py-2 px-2 sm:px-4 font-bold text-slate-800 dark:text-slate-200 text-left whitespace-nowrap">
                             <div>
                               <span>{item.studentName}</span>
                               <span className="block text-[10px] font-semibold text-slate-400">Std. {item.standard}</span>
                             </div>
                           </td>
-                          <td className="py-4 px-4">
-                            <span className="px-2.5 py-1 rounded-md text-[10px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                          <td className="py-2 px-2 sm:px-4 whitespace-nowrap">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 whitespace-nowrap">
                               {item.testsTaken} {item.testsTaken === 1 ? 'test' : 'tests'}
                             </span>
                           </td>
-                          <td className="py-4 px-4">
-                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black ${
+                          <td className="py-2 px-2 sm:px-4 whitespace-nowrap">
+                            <span className={`px-2 py-0.5 rounded-full text-[10px] font-black whitespace-nowrap ${
                               item.avgPct >= 75
                                 ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20'
                                 : item.avgPct >= 50
@@ -2221,7 +2220,7 @@ function AdminDashboardContent() {
                               {item.avgPct}%
                             </span>
                           </td>
-                          <td className="py-4 px-4 text-right font-semibold text-slate-700 dark:text-slate-300">
+                          <td className="py-2 px-2 sm:px-4 text-right font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">
                             {item.latestTest}
                           </td>
                         </tr>
@@ -2342,14 +2341,14 @@ function AdminDashboardContent() {
                           <h4 className="text-xs font-black uppercase text-slate-400 tracking-wider">
                             Complete Test History ({studentRecords.length})
                           </h4>
-                          <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto w-full">
-                            <table className="min-w-full text-left border-collapse">
+                          <div className="border border-slate-200 dark:border-slate-800 rounded-xl overflow-x-auto w-full [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 [&::-webkit-scrollbar-thumb]:rounded-full">
+                            <table className="min-w-max w-full text-left border-collapse">
                               <thead>
-                                <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase font-black tracking-wider text-slate-400 bg-slate-100/70 dark:bg-slate-900/60">
-                                  <th className="py-2.5 px-3.5">Test Title</th>
-                                  <th className="py-2.5 px-3.5 text-right">Score</th>
-                                  <th className="py-2.5 px-3.5 text-right">Percentage</th>
-                                  <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Date</th>
+                                <tr className="border-b border-slate-200 dark:border-slate-800 text-[9px] sm:text-[10px] uppercase font-black tracking-wider text-slate-400 bg-slate-100/70 dark:bg-slate-900/60">
+                                  <th className="py-2 px-2 sm:px-3.5">Test Title</th>
+                                  <th className="py-2 px-2 sm:px-3.5 text-right">Score</th>
+                                  <th className="py-2 px-2 sm:px-3.5 text-right">Percentage</th>
+                                  <th className="py-2 px-2 sm:px-3.5 text-right whitespace-nowrap">Date</th>
                                 </tr>
                               </thead>
                               <tbody className="divide-y divide-slate-100 dark:divide-slate-850/40">
@@ -2407,10 +2406,10 @@ function AdminDashboardContent() {
 
         {/* Gallery Tab Panel */}
         {activeTab === 'gallery' && (
-          <div className="space-y-6 text-left">
+          <div className="space-y-4 text-left">
             {/* Upload Form Card */}
-            <div className="glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-6 shadow-sm">
-              <div className="flex items-center justify-between mb-6">
+            <div className="glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-4 sm:p-6 shadow-sm">
+              <div className="flex items-center justify-between mb-4">
                 <div>
                   <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center">
                     <ImageIcon className="w-5 h-5 text-[#8B5CF6] mr-2" />
@@ -2423,7 +2422,7 @@ function AdminDashboardContent() {
               </div>
 
               {galleryMsg && (
-                <div className={`p-4 mb-6 rounded-2xl text-xs font-semibold flex items-center justify-between ${
+                <div className={`p-3 mb-4 rounded-2xl text-xs font-semibold flex items-center justify-between ${
                   galleryMsg.type === 'success'
                     ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
                     : 'bg-red-500/10 text-red-500 border border-red-500/20'
@@ -2438,7 +2437,7 @@ function AdminDashboardContent() {
                 </div>
               )}
 
-              <form onSubmit={handleUploadGalleryImage} className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+              <form onSubmit={handleUploadGalleryImage} className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
                 {/* File Picker */}
                 <div className="space-y-1.5 md:col-span-1">
                   <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
@@ -2509,7 +2508,7 @@ function AdminDashboardContent() {
             </div>
 
             {/* Management Grid Card */}
-            <div className="glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-6 shadow-sm">
+            <div className="glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-4 sm:p-6 shadow-sm">
               <h4 className="text-sm font-black text-slate-900 dark:text-white mb-4 flex items-center justify-between">
                 <span>Uploaded Gallery Photos ({galleryImages.length})</span>
                 <span className="text-[10px] font-semibold text-slate-400">Publicly visible on /gallery</span>
@@ -2522,7 +2521,7 @@ function AdminDashboardContent() {
                   subtitle="Use the upload form above to add photos to the gallery."
                 />
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
                   {galleryImages.map((img) => (
                     <div
                       key={img._id}
@@ -2580,8 +2579,8 @@ function AdminDashboardContent() {
 
         {/* Payment Claims Tab */}
         {activeTab === 'claims' && (
-          <div className="glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-6 shadow-sm">
-            <div className="flex items-center justify-between mb-6">
+          <div className="glass-card rounded-2xl border border-slate-200 dark:border-slate-850 bg-white/50 dark:bg-slate-950/20 backdrop-blur-md p-4 sm:p-6 shadow-sm">
+            <div className="flex items-center justify-between mb-4">
               <h3 className="text-base font-black text-left text-slate-900 dark:text-white flex items-center">
                 <FileText className="w-5 h-5 text-[#8B5CF6] mr-2" />
                 Student Payment Claims
@@ -2597,7 +2596,7 @@ function AdminDashboardContent() {
             </div>
 
             {claimsLoading ? (
-              <div className="py-16 flex justify-center items-center">
+              <div className="min-h-[120px] py-6 flex justify-center items-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8B5CF6]"></div>
               </div>
             ) : paymentClaims.length === 0 ? (
