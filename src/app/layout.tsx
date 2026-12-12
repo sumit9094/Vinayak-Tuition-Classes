@@ -13,8 +13,6 @@ const inter = Inter({ subsets: ['latin'] })
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: 'cover',
   themeColor: '#8B5CF6',
 }
@@ -29,7 +27,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Vinayak Tuition Classes | Best Coaching in Kalol',
     description: 'Empowering minds, shaping futures. Premium quality education for English & Gujarati medium students in Kalol.',
-    url: 'https://vinayaktuition.com',
+    url: 'https://vinayak-tuition.vercel.app',
     siteName: 'Vinayak Tuition Classes',
     locale: 'en_IN',
     type: 'website',
