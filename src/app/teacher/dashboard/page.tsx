@@ -607,7 +607,7 @@ function TeacherDashboardContent() {
                     <button
                       type="submit"
                       disabled={saving}
-                      className="w-full py-3 px-6 text-xs font-black text-white bg-[#8B5CF6] hover:bg-[#7C3AED] rounded-xl transition-all shadow-lg shadow-[#8B5CF6]/25 flex items-center justify-center space-x-2 cursor-pointer"
+                      className="w-full py-3 px-6 text-xs font-black text-white bg-[#8B5CF6] hover:bg-[#7C3AED] rounded-xl transition-all shadow-lg shadow-[#8B5CF6]/25 shadow-[inset_0_1px_0_rgba(255,255,255,.35)] flex items-center justify-center space-x-2 cursor-pointer"
                     >
                       {saving ? (
                         <span className="w-4 h-4 border-2 border-white border-t-transparent animate-spin rounded-full"></span>
@@ -788,7 +788,7 @@ function TeacherDashboardContent() {
     </AnimatePresence>
 
     {/* Fixed Bottom Navigation Bar for Teacher Workspace */}
-    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 glass border-t border-white/40 dark:border-white/10 shadow-xl">
+    <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 glass glass-liquid border-t border-white/40 dark:border-white/10 shadow-xl">
       <div className="max-w-md mx-auto flex items-center justify-around py-2 px-2">
         {[
           { id: 'home', labelEN: 'Home', labelGJ: 'હોમ', icon: Home },
@@ -808,7 +808,7 @@ function TeacherDashboardContent() {
                   : 'text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 font-semibold'
               }`}
             >
-              <div className={`p-1 rounded-xl transition-all ${isActive ? 'bg-[#8B5CF6]/10 scale-110' : ''}`}>
+              <div className={`p-1 rounded-xl transition-all ${isActive ? 'bg-[#8B5CF6]/15 shadow-[inset_0_1px_0_rgba(255,255,255,.6)] scale-110' : ''}`}>
                 <IconComp className="w-5 h-5" />
               </div>
               <span className="text-[10px] mt-0.5 tracking-tight">

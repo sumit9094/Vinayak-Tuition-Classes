@@ -82,7 +82,7 @@ export default function LoginSelectPage() {
 
       {/* Vertically Centered Card */}
       <div className="flex-1 flex flex-col items-center justify-center py-6">
-        <div className="glass rounded-3xl p-5 w-full max-w-sm mx-auto space-y-5">
+        <div className="glass glass-liquid rounded-3xl p-5 w-full max-w-sm mx-auto space-y-5">
           <div className="text-center">
             <Link href="/" className="inline-block">
               <span className="text-2xl font-black text-slate-900 dark:text-white tracking-tight block">VINAYAK</span>

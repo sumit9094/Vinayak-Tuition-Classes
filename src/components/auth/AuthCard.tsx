@@ -134,7 +134,7 @@ export default function AuthCard({ children, title, floatingHeader = false }: Au
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
-          className="glass rounded-3xl p-6 sm:p-8 shadow-2xl"
+          className="glass glass-liquid rounded-3xl p-6 sm:p-8 shadow-2xl"
         >
           {/* Logo / Brand Header */}
           <div className="flex flex-col items-center mb-6 sm:mb-8">

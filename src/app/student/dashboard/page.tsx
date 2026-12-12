@@ -888,7 +888,7 @@ function StudentDashboardContent() {
       </AnimatePresence>
 
       {/* Fixed Bottom Navigation Bar for Student Dashboard */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 glass border-t border-white/40 dark:border-white/10 shadow-xl">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 glass glass-liquid border-t border-white/40 dark:border-white/10 shadow-xl">
         <div className="max-w-md mx-auto flex items-center justify-around py-2 px-2">
           {[
             { id: 'home', labelEN: 'Home', labelGJ: 'હોમ', icon: Home },
@@ -909,7 +909,7 @@ function StudentDashboardContent() {
                     : 'text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 font-semibold'
                 }`}
               >
-                <div className={`p-1 rounded-xl transition-all ${isActive ? 'bg-[#8B5CF6]/10 scale-110' : ''}`}>
+                <div className={`p-1 rounded-xl transition-all ${isActive ? 'bg-[#8B5CF6]/15 shadow-[inset_0_1px_0_rgba(255,255,255,.6)] scale-110' : ''}`}>
                   <IconComp className="w-5 h-5" />
                 </div>
                 <span className="text-[10px] mt-0.5 tracking-tight">

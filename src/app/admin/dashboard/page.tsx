@@ -3641,7 +3641,7 @@ function AdminDashboardContent() {
         )}
       </AnimatePresence>
       {/* Fixed Mobile Bottom Navigation (5 Tabs) */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-50 glass border-t border-white/40 dark:border-white/10">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-50 glass glass-liquid border-t border-white/40 dark:border-white/10">
         <div className="max-w-md mx-auto flex items-center justify-around py-1.5 px-1">
           {NAV.map((item) => {
             const IconComp = item.Icon;
@@ -3656,7 +3656,7 @@ function AdminDashboardContent() {
                   isActive ? 'text-[#8B5CF6] font-extrabold' : 'text-slate-400 dark:text-slate-500 font-semibold'
                 }`}
               >
-                <div className={`relative px-3 py-1 rounded-full transition-colors ${isActive ? 'bg-[#8B5CF6]/15' : ''}`}>
+                <div className={`relative px-3 py-1 rounded-full transition-colors ${isActive ? 'bg-[#8B5CF6]/15 shadow-[inset_0_1px_0_rgba(255,255,255,.6)]' : ''}`}>
                   <IconComp className="w-4 h-4" />
                   {item.id === 'more' && unreviewedEnquiriesCount > 0 && (
                     <span className="absolute -top-0.5 right-0.5 min-w-[15px] h-[15px] px-1 bg-red-500 text-white rounded-full text-[9px] font-black flex items-center justify-center leading-none">
