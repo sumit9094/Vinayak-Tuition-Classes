@@ -1,14 +1,14 @@
 'use client';
 
 import Image from 'next/image';
-import { Phone, ArrowRight, BookOpen, Languages, Briefcase, GraduationCap } from 'lucide-react';
+import { Phone, ArrowRight, BookOpen, Briefcase, MapPin, GraduationCap } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 
 export default function Hero() {
   const { t } = useLanguage();
 
   return (
-    <section id="home" className="app-bg pt-5 pb-8 sm:pt-8">
+    <section id="home" className="app-bg pt-5 pb-8 scroll-mt-20">
       <div className="container mx-auto max-w-6xl px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 items-center gap-5 md:gap-10">
         {/* Text Column */}
         <div className="text-left space-y-4">
@@ -58,36 +58,36 @@ export default function Hero() {
               <span>{t('heroChipStd')}</span>
             </span>
             <span className="glass rounded-full px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5">
-              <Languages className="w-3.5 h-3.5 text-[#8B5CF6]" />
-              <span>{t('heroChipMedium')}</span>
-            </span>
-            <span className="glass rounded-full px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5">
               <Briefcase className="w-3.5 h-3.5 text-[#8B5CF6]" />
               <span>{t('heroChipCommerce')}</span>
+            </span>
+            <span className="glass rounded-full px-3 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 inline-flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-[#8B5CF6]" />
+              <span>{t('heroChipBranches')}</span>
             </span>
           </div>
         </div>
 
-        {/* Photo Column */}
-        <div className="relative w-full aspect-[4/5] max-h-[460px] sm:max-h-[520px] rounded-3xl overflow-hidden border border-white/60 dark:border-white/10 shadow-xl shadow-[#8B5CF6]/15">
+        {/* Photo Column (Compact) */}
+        <div className="relative mx-auto w-[56%] max-w-[220px] aspect-[4/5] max-h-[280px] rounded-3xl overflow-hidden border border-white/60 dark:border-white/10 shadow-xl shadow-[#8B5CF6]/15 md:w-full md:max-w-[380px] md:max-h-[460px]">
           <Image
             src="/hero-main.jpg"
             alt="Chirag Sir, Vinayak Tuition Classes"
             fill
             priority
-            sizes="(max-width: 768px) 100vw, 480px"
+            sizes="(max-width: 768px) 60vw, 380px"
             className="object-cover object-top"
           />
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#4C1D95]/45 to-transparent" />
-          <div className="absolute left-3 bottom-3 glass rounded-2xl px-3 py-2 flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#8B5CF6] text-white flex items-center justify-center shrink-0">
-              <GraduationCap className="w-4 h-4" />
+          <div className="absolute left-3 bottom-3 glass rounded-2xl px-2.5 py-1.5 flex items-center gap-2">
+            <div className="w-7 h-7 rounded-xl bg-[#8B5CF6] text-white flex items-center justify-center shrink-0">
+              <GraduationCap className="w-3.5 h-3.5" />
             </div>
             <div className="text-left">
-              <p className="font-black text-sm text-slate-900 dark:text-white leading-tight">
+              <p className="font-black text-xs text-slate-900 dark:text-white leading-tight">
                 {t('heroFacultyName')}
               </p>
-              <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 leading-tight">
+              <p className="text-[10px] font-semibold text-slate-600 dark:text-slate-300 leading-tight">
                 {t('heroFacultyRole')}
               </p>
             </div>

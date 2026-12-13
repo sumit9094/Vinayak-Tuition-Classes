@@ -48,8 +48,11 @@ const translations: Record<Language, Record<string, string>> = {
     heroChipStd: "Std 1–12",
     heroChipMedium: "English • ગુજરાતી",
     heroChipCommerce: "Commerce 11–12",
+    heroChipBranches: "2 Branches",
     heroFacultyName: "Chirag Sir",
     heroFacultyRole: "Expert Faculty",
+    navApplyNow: "Apply Now",
+    navCallBtn: "Call +91 92281 74188",
 
     // About Us
     aboutTitle: "About Vinayak Tuition",
@@ -269,8 +272,11 @@ const translations: Record<Language, Record<string, string>> = {
     heroChipStd: "ધોરણ 1–12",
     heroChipMedium: "English • ગુજરાતી",
     heroChipCommerce: "કોમર્સ 11–12",
+    heroChipBranches: "2 શાખાઓ",
     heroFacultyName: "ચિરાગ સર",
     heroFacultyRole: "અનુભવી શિક્ષક",
+    navApplyNow: "અરજી કરો",
+    navCallBtn: "કૉલ +91 92281 74188",
 
     // About Us
     aboutTitle: "વિનાયક ટ્યુશન વિશે",
