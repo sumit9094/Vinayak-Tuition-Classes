@@ -54,7 +54,14 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('app_theme');if(t==='dark'||!t){document.documentElement.classList.add('dark')}else{document.documentElement.classList.remove('dark')}}catch(e){}`,
+          }}
+        />
+      </head>
       <body className={`${inter.className} bg-slate-50 text-slate-900 dark:bg-darkObsidian dark:text-white antialiased selection:bg-accentViolet/20 selection:text-accentViolet min-h-screen flex flex-col transition-colors duration-300`}>
         <ThemeProvider>
           <LiquidGlass />

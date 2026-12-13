@@ -1,16 +1,15 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
-import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  X, 
-  ChevronLeft, 
-  ChevronRight, 
-  ImageIcon, 
+import {
+  X,
+  ChevronLeft,
+  ChevronRight,
+  ImageIcon,
   Sparkles,
-  Calendar,
-  Layers
+  ArrowLeft,
 } from 'lucide-react';
 
 interface GalleryImageItem {
@@ -88,15 +87,20 @@ export default function GalleryPage() {
   }, [lightboxIndex, handlePrev, handleNext]);
 
   return (
-    <div className="pt-28 pb-20 min-h-screen bg-slate-50 dark:bg-darkObsidian text-left">
+    <div className="pt-8 pb-20 min-h-screen bg-slate-50 dark:bg-darkObsidian text-left">
       <div className="container mx-auto px-4 sm:px-6 lg:px-12 max-w-7xl">
-        
+        <div className="mb-4">
+          <Link
+            href="/"
+            aria-label={language === 'GJ' ? 'પાછળ' : 'Back'}
+            className="w-9 h-9 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 inline-flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-[#8B5CF6] shadow-sm"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
+        </div>
+
         {/* Header Section */}
-        <motion.div 
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
-        >
+        <div className="text-center mb-12">
           <span className="inline-flex items-center space-x-1.5 text-[10px] font-black uppercase text-[#8B5CF6] tracking-[0.2em] bg-[#8B5CF6]/10 px-3.5 py-1.5 rounded-full border border-[#8B5CF6]/20 mb-3">
             <Sparkles className="w-3 h-3 text-[#8B5CF6]" />
             <span>{language === 'EN' ? 'Campus Memories & Moments' : 'કેમ્પસ યાદો અને વિશેષ ક્ષણો'}</span>
@@ -109,7 +113,7 @@ export default function GalleryPage() {
               ? 'Explore our interactive classroom sessions, annual celebrations, student rank achievements, and modern learning infrastructure.' 
               : 'અમારા ક્લાસરૂમ સત્રો, વાર્ષિક ઉત્સવો, વિદ્યાર્થીઓની શ્રેષ્ઠ સિદ્ધિઓ અને સવલતોની તસવીરો જુઓ.'}
           </p>
-        </motion.div>
+        </div>
 
         {/* Category Filter Tabs */}
         <div className="flex items-center justify-start md:justify-center space-x-2 overflow-x-auto pb-4 mb-10 border-b border-slate-200 dark:border-slate-800 scrollbar-none">
@@ -134,25 +138,19 @@ export default function GalleryPage() {
           })}
         </div>
 
-        {/* Loading Spinner */}
+        {/* Loading Skeleton */}
         {loading ? (
-          <div className="py-24 flex justify-center items-center">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#8B5CF6]"></div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="rounded-2xl aspect-square animate-pulse bg-slate-200/70 dark:bg-slate-800/70" />
+            ))}
           </div>
         ) : filteredImages.length > 0 ? (
           /* Responsive Image Grid (2 cols mobile, 3-4 cols desktop) */
-          <motion.div 
-            layout
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"
-          >
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
             {filteredImages.map((img, idx) => (
-              <motion.div
+              <div
                 key={img._id}
-                layout
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.2 }}
                 onClick={() => setLightboxIndex(idx)}
                 className="group relative bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col justify-between"
               >
@@ -177,9 +175,9 @@ export default function GalleryPage() {
                     </p>
                   </div>
                 )}
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
         ) : (
           /* Graceful Empty State */
           <div className="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900/50 rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 text-center max-w-lg mx-auto p-8 shadow-sm">
@@ -199,25 +197,16 @@ export default function GalleryPage() {
       </div>
 
       {/* Lightbox Modal */}
-      <AnimatePresence>
-        {lightboxIndex !== null && filteredImages[lightboxIndex] && (
-          <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-8">
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setLightboxIndex(null)}
-              className="fixed inset-0 bg-black/90 backdrop-blur-md"
-            />
+      {lightboxIndex !== null && filteredImages[lightboxIndex] && (
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-8">
+          {/* Backdrop */}
+          <div
+            onClick={() => setLightboxIndex(null)}
+            className="fixed inset-0 bg-black/90 backdrop-blur-md"
+          />
 
-            {/* Modal Body */}
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="relative z-10 w-full max-w-5xl max-h-[90vh] flex flex-col items-center justify-center"
-            >
+          {/* Modal Body */}
+          <div className="relative z-10 w-full max-w-5xl max-h-[90vh] flex flex-col items-center justify-center">
               {/* Close Button */}
               <button
                 onClick={() => setLightboxIndex(null)}
@@ -275,10 +264,9 @@ export default function GalleryPage() {
                   </p>
                 )}
               </div>
-            </motion.div>
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </div>
   );
 }
