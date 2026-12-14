@@ -1,9 +1,10 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { connectDB } from '@/lib/mongodb';
 import Review from '@/models/Review';
-import User from '@/models/User';
 import { getSession } from '@/lib/auth';
-import { sendPushToUser } from '@/lib/sendPushNotification';
+
+export const maxDuration = 10;
+export const dynamic = 'force-dynamic';
 
 // GET: Fetch reviews
 // - Public: Returns only approved reviews
@@ -73,20 +74,27 @@ export async function POST(req: Request) {
       approved: false, // Default is false, requires admin approval
     });
 
-    // Notify all admin users via push notification
-    try {
-      const admins = await User.find({ role: 'admin' }).select('_id');
-      const pushPromises = admins.map((admin) =>
-        sendPushToUser(admin._id.toString(), 'staff', {
-          title: 'New Review Pending',
-          body: `${name} submitted a new review awaiting approval.`,
-          url: '/admin/dashboard?tab=reviews'
-        }).catch(err => console.error('Push notification trigger error:', err))
-      );
-      await Promise.all(pushPromises);
-    } catch (pushErr) {
-      console.error('Failed to query admins for push notification:', pushErr);
-    }
+    // Notify all admin users via push notification in background after response
+    after(async () => {
+      try {
+        const [{ default: User }, { sendPushToUser }] = await Promise.all([
+          import('@/models/User'),
+          import('@/lib/sendPushNotification'),
+        ]);
+        const admins = await User.find({ role: 'admin' }).select('_id');
+        await Promise.allSettled(
+          admins.map((admin) =>
+            sendPushToUser(admin._id.toString(), 'staff', {
+              title: 'New Review Pending',
+              body: `${name} submitted a new review awaiting approval.`,
+              url: '/admin/dashboard?tab=reviews',
+            })
+          )
+        );
+      } catch (pushErr) {
+        console.error('Background push notification error:', pushErr);
+      }
+    });
     
     return NextResponse.json(
       {

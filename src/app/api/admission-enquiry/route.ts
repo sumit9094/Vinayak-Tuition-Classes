@@ -1,9 +1,10 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { getSession } from '@/lib/auth';
 import { connectDB } from '@/lib/mongodb';
 import AdmissionEnquiry from '@/models/AdmissionEnquiry';
-import User from '@/models/User';
-import { sendPushToUser } from '@/lib/sendPushNotification';
+
+export const maxDuration = 10;
+export const dynamic = 'force-dynamic';
 
 // POST: Public submission of a new admission inquiry
 export async function POST(req: Request) {
@@ -19,28 +20,36 @@ export async function POST(req: Request) {
       );
     }
 
+    const trimmedName = name.trim();
     const enquiry = await AdmissionEnquiry.create({
-      name: name.trim(),
+      name: trimmedName,
       parentContact: parentContact.trim(),
       standard,
       medium,
       message: (message || '').trim(),
     });
 
-    // Notify all admin users via push notification
-    try {
-      const admins = await User.find({ role: 'admin' }).select('_id');
-      const pushPromises = admins.map((admin) =>
-        sendPushToUser(admin._id.toString(), 'staff', {
-          title: 'New Admission Enquiry',
-          body: `${name.trim()} submitted an admission enquiry.`,
-          url: '/admin/dashboard?tab=admissions',
-        }).catch(err => console.error('Push notification trigger error:', err))
-      );
-      await Promise.all(pushPromises);
-    } catch (pushErr) {
-      console.error('Failed to query admins for push notification:', pushErr);
-    }
+    // Notify all admin users via push notification in background after response
+    after(async () => {
+      try {
+        const [{ default: User }, { sendPushToUser }] = await Promise.all([
+          import('@/models/User'),
+          import('@/lib/sendPushNotification'),
+        ]);
+        const admins = await User.find({ role: 'admin' }).select('_id');
+        await Promise.allSettled(
+          admins.map((admin) =>
+            sendPushToUser(admin._id.toString(), 'staff', {
+              title: 'New Admission Enquiry',
+              body: `${trimmedName} submitted an admission enquiry.`,
+              url: '/admin/dashboard?tab=admissions',
+            })
+          )
+        );
+      } catch (pushErr) {
+        console.error('Background push notification error:', pushErr);
+      }
+    });
 
     return NextResponse.json(
       { message: 'Inquiry submitted successfully', enquiry },

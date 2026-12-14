@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Star, ExternalLink, MessageSquare, User, X, CheckCircle2 } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Star, ExternalLink, MessageSquare, User, X, CheckCircle2, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import SectionHeader from '@/components/home/SectionHeader';
 
@@ -51,7 +51,8 @@ const staticTestimonials: Testimonial[] = [
 ];
 
 export default function ReviewsSection({ initialReviews }: { initialReviews?: Testimonial[] }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const isGj = language === 'GJ';
   const [testimonials, setTestimonials] = useState<Testimonial[]>(
     initialReviews && initialReviews.length > 0 ? initialReviews : staticTestimonials
   );
@@ -65,6 +66,7 @@ export default function ReviewsSection({ initialReviews }: { initialReviews?: Te
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formSuccess, setFormSuccess] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     if (initialReviews && initialReviews.length > 0) return;
@@ -105,14 +107,20 @@ export default function ReviewsSection({ initialReviews }: { initialReviews?: Te
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName.trim() || !formMessage.trim()) return;
+    if (submittingRef.current) return;
+    submittingRef.current = true;
 
     setFormSubmitting(true);
     setFormError(null);
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
 
     try {
       const res = await fetch('/api/reviews', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           name: formName,
           message: formMessage,
@@ -120,7 +128,7 @@ export default function ReviewsSection({ initialReviews }: { initialReviews?: Te
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setFormSuccess(true);
         setFormName('');
@@ -131,11 +139,13 @@ export default function ReviewsSection({ initialReviews }: { initialReviews?: Te
           setIsModalOpen(false);
         }, 3000);
       } else {
-        setFormError(data.error || 'Submission failed');
+        setFormError(data.error || (isGj ? 'સબમિટ કરવામાં નિષ્ફળ' : 'Submission failed'));
       }
     } catch (err) {
-      setFormError('Network error. Please try again.');
+      setFormError(isGj ? 'કૃપા કરીને ઇન્ટરનેટ તપાસો અને ફરી પ્રયાસ કરો.' : 'Please check your internet and try again.');
     } finally {
+      clearTimeout(timer);
+      submittingRef.current = false;
       setFormSubmitting(false);
     }
   };
@@ -351,9 +361,16 @@ export default function ReviewsSection({ initialReviews }: { initialReviews?: Te
                 <button
                   type="submit"
                   disabled={formSubmitting}
-                  className="w-full py-3 bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-black rounded-2xl shadow-md transition-colors cursor-pointer disabled:opacity-50"
+                  className="w-full min-h-[44px] py-3 bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-xs font-black rounded-2xl shadow-md transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-2"
                 >
-                  {formSubmitting ? 'Submitting...' : 'Submit Review'}
+                  {formSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>{isGj ? 'સબમિટ થઈ રહ્યું છે…' : 'Submitting…'}</span>
+                    </>
+                  ) : (
+                    <span>Submit Review</span>
+                  )}
                 </button>
               </form>
             )}

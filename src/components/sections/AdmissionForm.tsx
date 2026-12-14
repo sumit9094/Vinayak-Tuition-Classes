@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { Send, User, BookOpen, Languages, MessageSquare, CheckCircle2, Phone } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { Send, User, BookOpen, Languages, MessageSquare, CheckCircle2, Phone, Loader2, AlertCircle } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import SectionHeader from '@/components/home/SectionHeader';
 
@@ -10,6 +10,8 @@ export default function AdmissionForm() {
   const isGj = language === 'GJ';
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const submittingRef = useRef(false);
 
   const waMessage = isGj
     ? 'નમસ્તે, મારે વિનાયક ટ્યુશન ક્લાસમાં પ્રવેશ વિશે માહિતી જોઈએ છે.'
@@ -30,7 +32,13 @@ export default function AdmissionForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setIsSubmitting(true);
+    setErrorMsg(null);
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
 
     try {
       const response = await fetch('/api/admission-enquiry', {
@@ -38,6 +46,7 @@ export default function AdmissionForm() {
         headers: {
           'Content-Type': 'application/json',
         },
+        signal: controller.signal,
         body: JSON.stringify({
           name: formData.name,
           parentContact: formData.contact,
@@ -52,13 +61,15 @@ export default function AdmissionForm() {
         setFormData({ name: '', contact: '', standard: '', medium: '', message: '' });
         setTimeout(() => setIsSuccess(false), 5000);
       } else {
-        const errData = await response.json();
-        alert(errData.error || 'Submission failed. Please try again.');
+        const errData = await response.json().catch(() => ({}));
+        setErrorMsg(errData.error || (isGj ? 'સબમિટ કરવામાં નિષ્ફળ. ફરી પ્રયાસ કરો.' : 'Submission failed. Please try again.'));
       }
     } catch (error) {
       console.error('Submission failed:', error);
-      alert('Network error. Please check your connection and try again.');
+      setErrorMsg(isGj ? 'કૃપા કરીને ઇન્ટરનેટ તપાસો અને ફરી પ્રયાસ કરો.' : 'Please check your internet and try again.');
     } finally {
+      clearTimeout(timer);
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   };
@@ -98,6 +109,12 @@ export default function AdmissionForm() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
+                {errorMsg && (
+                  <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-xs font-semibold flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{errorMsg}</span>
+                  </div>
+                )}
                 {/* Student Name (Full width) */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300 ml-1 block">
@@ -226,10 +243,19 @@ export default function AdmissionForm() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-[#8B5CF6] hover:bg-[#7C3AED] text-white font-black rounded-2xl px-5 py-3.5 shadow-lg shadow-[#8B5CF6]/25 flex items-center justify-center gap-2 text-sm sm:text-base transition-colors cursor-pointer disabled:opacity-60"
+                  className="w-full min-h-[44px] bg-[#8B5CF6] hover:bg-[#7C3AED] text-white font-black rounded-2xl px-5 py-3.5 shadow-lg shadow-[#8B5CF6]/25 flex items-center justify-center gap-2 text-sm sm:text-base transition-colors cursor-pointer disabled:opacity-60"
                 >
-                  <span>{isSubmitting ? t('admissionButtonSubmitting') : t('admissionButtonSubmit')}</span>
-                  {!isSubmitting && <Send className="w-4 h-4" />}
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>{isGj ? 'સબમિટ થઈ રહ્યું છે…' : 'Submitting…'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{t('admissionButtonSubmit')}</span>
+                      <Send className="w-4 h-4" />
+                    </>
+                  )}
                 </button>
               </form>
             )}
