@@ -54,7 +54,7 @@ export default function WhyChooseUs() {
   ];
 
   return (
-    <section className="py-10 sm:py-14 bg-white dark:bg-slate-950">
+    <section className="py-8 sm:py-12">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 text-left">
         <SectionHeader eyebrow={t('whyEyebrow')} title={t('whySectionTitle')} />
 

@@ -11,7 +11,7 @@ export default function About() {
 
   return (
     <>
-      <section id="about-us" className="app-bg py-10 sm:py-14 scroll-mt-20">
+      <section id="about-us" className="py-8 sm:py-12 scroll-mt-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 text-left">
           <SectionHeader title={t('aboutShortTitle')} />
 

@@ -10,7 +10,7 @@ export default function SectionHeader({
   center?: boolean;
 }) {
   return (
-    <div className={`mb-6 ${center ? 'text-center' : ''}`}>
+    <div className={`mb-5 ${center ? 'text-center' : ''}`}>
       {eyebrow && (
         <span className="inline-block text-[10px] font-black uppercase tracking-[0.18em] text-[#8B5CF6] mb-1.5">
           {eyebrow}

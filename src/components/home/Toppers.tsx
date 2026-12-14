@@ -5,10 +5,12 @@ import Image from 'next/image';
 import { X } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import SectionHeader from '@/components/home/SectionHeader';
+import std12Img from '../../../public/img/std-12-2025.jpeg';
+import std10Img from '../../../public/img/std-10-2025.jpeg';
 
 const SLIDES = [
-  { src: '/img/std-12-2025.jpeg', label: 'Std. 12' },
-  { src: '/img/std-10-2025.jpeg', label: 'Std. 10' },
+  { img: std12Img, label: 'Std. 12' },
+  { img: std10Img, label: 'Std. 10' },
 ];
 
 export default function Toppers() {
@@ -33,22 +35,22 @@ export default function Toppers() {
   }, [lightboxOpen]);
 
   return (
-    <section className="py-10 sm:py-14 bg-white dark:bg-slate-950">
+    <section className="py-8 sm:py-12">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 text-left">
-        <div className="flex items-end justify-between gap-3 mb-6">
+        <div className="flex items-end justify-between gap-3 mb-5">
           <div className="[&>div]:mb-0">
             <SectionHeader eyebrow={t('toppersEyebrow')} title={t('toppersTitle')} />
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             {SLIDES.map((slide, idx) => (
               <button
-                key={slide.src}
+                key={slide.label}
                 type="button"
                 onClick={() => setActiveIdx(idx)}
-                className={`px-3 py-1 rounded-full text-xs font-black transition-colors cursor-pointer ${
+                className={`min-h-[36px] px-3 py-1 rounded-full text-xs font-black transition-colors cursor-pointer ${
                   activeIdx === idx
                     ? 'bg-[#8B5CF6] text-white'
-                    : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
+                    : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
                 }`}
               >
                 {slide.label}
@@ -60,17 +62,14 @@ export default function Toppers() {
         <button
           type="button"
           onClick={() => setLightboxOpen(true)}
-          className="w-full rounded-2xl bg-[#F5F3FF] dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden p-3 sm:p-4 cursor-pointer block"
+          className="w-full max-w-[460px] mx-auto rounded-2xl bg-[#F5F3FF] dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden p-3 cursor-pointer block"
         >
-          <div className="relative w-full h-[260px] sm:h-[380px]">
-            <Image
-              src={SLIDES[activeIdx].src}
-              alt={`${SLIDES[activeIdx].label} Toppers - Vinayak Tuition Classes`}
-              fill
-              sizes="(max-width: 768px) 100vw, 960px"
-              className="object-contain"
-            />
-          </div>
+          <Image
+            src={SLIDES[activeIdx].img}
+            alt={`${SLIDES[activeIdx].label} Toppers - Vinayak Tuition Classes`}
+            sizes="(max-width: 640px) 92vw, 460px"
+            className="w-full h-auto object-contain max-w-[460px] mx-auto block rounded-xl"
+          />
         </button>
       </div>
 
@@ -87,13 +86,12 @@ export default function Toppers() {
           >
             <X className="w-5 h-5" />
           </button>
-          <div onClick={(e) => e.stopPropagation()} className="relative w-full max-w-4xl h-[85vh]">
+          <div onClick={(e) => e.stopPropagation()} className="relative w-full max-w-4xl max-h-[90vh] flex items-center justify-center">
             <Image
-              src={SLIDES[activeIdx].src}
+              src={SLIDES[activeIdx].img}
               alt={`${SLIDES[activeIdx].label} Toppers - Vinayak Tuition Classes`}
-              fill
               sizes="100vw"
-              className="object-contain max-h-[90vh]"
+              className="w-auto h-auto max-w-full max-h-[90vh] object-contain rounded-xl"
             />
           </div>
         </div>

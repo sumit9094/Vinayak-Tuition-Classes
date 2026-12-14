@@ -6,6 +6,7 @@ import Medium from '@/components/sections/Medium';
 import ReviewsSection from '@/components/sections/ReviewsSection';
 import AdmissionForm from '@/components/sections/AdmissionForm';
 import Contact from '@/components/sections/Contact';
+import BackToTop from '@/components/home/BackToTop';
 import { connectDB } from '@/lib/mongodb';
 import Review from '@/models/Review';
 
@@ -42,7 +43,7 @@ export default async function Home() {
   const reviews = await getApprovedReviews();
 
   return (
-    <div className="flex flex-col overflow-hidden">
+    <div className="app-bg flex flex-col overflow-x-hidden pb-24 lg:pb-0">
       <Hero />
       <WhyChooseUs />
       <About />
@@ -51,6 +52,7 @@ export default async function Home() {
       <ReviewsSection initialReviews={reviews} />
       <AdmissionForm />
       <Contact />
+      <BackToTop />
     </div>
   );
 }

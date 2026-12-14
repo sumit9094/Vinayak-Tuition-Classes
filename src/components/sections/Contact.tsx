@@ -18,7 +18,7 @@ export default function Contact() {
   const [showMap, setShowMap] = useState(false);
 
   return (
-    <section id="contact" className="app-bg py-10 sm:py-14 scroll-mt-20">
+    <section id="contact" className="py-8 sm:py-12 scroll-mt-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 text-left space-y-5">
         <SectionHeader title={t('branchesTitle')} />
 
