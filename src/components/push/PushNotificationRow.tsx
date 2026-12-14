@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Bell, Send } from 'lucide-react';
-import { isPushSupported, subscribeWithRepair } from '@/lib/pushClient';
+import { usePushSubscription } from '@/hooks/usePushSubscription';
 
 interface PushNotificationRowProps {
   isGj: boolean;
@@ -10,97 +10,59 @@ interface PushNotificationRowProps {
 }
 
 export default function PushNotificationRow({ isGj, variant = 'row' }: PushNotificationRowProps) {
-  const [supported, setSupported] = useState(false);
-  const [permission, setPermission] = useState<NotificationPermission>('default');
-  const [hasSub, setHasSub] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [testState, setTestState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
-  const [failDetail, setFailDetail] = useState<string>('');
-  const [showDeniedHint, setShowDeniedHint] = useState(false);
-
-  const refreshState = useCallback(async () => {
-    if (!isPushSupported()) {
-      setSupported(false);
-      return;
-    }
-    setSupported(true);
-    const perm = Notification.permission;
-    setPermission(perm);
-    try {
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.getSubscription();
-      setHasSub(Boolean(sub));
-    } catch {
-      setHasSub(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    refreshState();
-  }, [refreshState]);
+  const { status, busy, error, isIosSafariHint, enable, sendTest } = usePushSubscription();
+  const [testState, setTestState] = useState<'idle' | 'sending' | 'done'>('idle');
+  const [resultLabel, setResultLabel] = useState<string>('');
+  const [toast, setToast] = useState(false);
 
   const handleEnable = async () => {
-    if (!supported || busy) return;
-    if (Notification.permission === 'denied') {
-      setShowDeniedHint(true);
-      return;
-    }
-    setBusy(true);
-    setShowDeniedHint(false);
-    try {
-      const perm = Notification.permission === 'granted'
-        ? 'granted'
-        : await Notification.requestPermission();
-      setPermission(perm);
-      if (perm === 'granted') {
-        const res = await subscribeWithRepair();
-        setHasSub(Boolean(res.subscription));
-      } else if (perm === 'denied') {
-        setShowDeniedHint(true);
-      }
-    } catch (err) {
-      console.error('Enable notifications error:', err);
-    } finally {
-      setBusy(false);
+    const res = await enable();
+    if (res.ok) {
+      setToast(true);
+      setTimeout(() => setToast(false), 2500);
     }
   };
 
   const handleSendTest = async () => {
     if (testState === 'sending') return;
     setTestState('sending');
-    setFailDetail('');
+    setResultLabel('');
     try {
-      await subscribeWithRepair();
-      const res = await fetch('/api/push/test', { method: 'POST' });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && (data.sent ?? 0) > 0) {
-        setTestState('sent');
+      const res = await sendTest();
+      const statusKeys = Object.entries(res.statuses || {})
+        .map(([code, count]) => `${code}×${count}`)
+        .join(', ');
+      if (res.ok) {
+        setResultLabel(
+          `Sent ${res.sent}, Failed ${res.failed}${statusKeys ? ` (${statusKeys})` : ''}`
+        );
       } else {
-        const codes = data?.statuses ? Object.keys(data.statuses).filter((c) => c !== '201') : [];
-        const reason = codes.length > 0 ? codes.join(',') : (!res.ok ? String(res.status) : '0 sub');
-        setFailDetail(reason);
-        setTestState('failed');
+        setResultLabel(
+          `Sent ${res.sent}, Failed ${res.failed}${statusKeys ? ` (${statusKeys})` : ` (HTTP ${res.httpStatus})`}`
+        );
       }
+      setTestState('done');
     } catch {
-      setFailDetail('network');
-      setTestState('failed');
+      setResultLabel('Failed (network)');
+      setTestState('done');
     }
     setTimeout(() => {
       setTestState('idle');
-      setFailDetail('');
+      setResultLabel('');
     }, 4000);
   };
 
-  const isOn = supported && permission === 'granted' && hasSub;
-  const isBlocked = supported && permission === 'denied';
+  const isOn = status === 'on';
+  const isBlocked = status === 'blocked';
 
-  const statusLabel = !supported
-    ? (isGj ? 'બંધ' : 'Off')
-    : isBlocked
-      ? (isGj ? 'બ્લોક' : 'Blocked')
-      : isOn
-        ? (isGj ? 'ચાલુ' : 'On')
-        : (isGj ? 'બંધ' : 'Off');
+  const statusLabel =
+    status === 'unsupported'
+      ? (isGj ? 'અસમર્થિત' : 'Off')
+      : isBlocked
+        ? (isGj ? 'બ્લોક' : 'Blocked')
+        : isOn
+          ? (isGj ? 'ચાલુ' : 'On')
+          : (isGj ? 'બંધ' : 'Off');
 
   const statusClass = isOn
     ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
@@ -111,15 +73,23 @@ export default function PushNotificationRow({ isGj, variant = 'row' }: PushNotif
   const testLabel =
     testState === 'sending'
       ? '...'
-      : testState === 'sent'
-        ? (isGj ? 'મોકલ્યું ✓' : 'Sent ✓')
-        : testState === 'failed'
-          ? `${isGj ? 'નિષ્ફળ' : 'Failed'}${failDetail ? ` (${failDetail})` : ''}`
-          : (isGj ? 'ટેસ્ટ મોકલો' : 'Send test');
+      : testState === 'done' && resultLabel
+        ? resultLabel
+        : (isGj ? 'ટેસ્ટ મોકલો' : 'Send test');
 
   return (
     <div className={variant === 'drawer' ? 'px-3 py-2.5 rounded-2xl bg-slate-100/80 dark:bg-slate-800/60' : 'p-4'}>
-      <div className="flex items-center justify-between gap-2">
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4 py-2 rounded-full bg-emerald-600 text-white text-xs font-black shadow-lg"
+        >
+          {isGj ? 'નોટિફિકેશન ચાલુ ✓' : 'Notifications on ✓'}
+        </div>
+      )}
+
+      <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2 min-w-0">
           <Bell className="w-4 h-4 text-[#8B5CF6] shrink-0" />
           <span className="text-xs font-black text-slate-900 dark:text-white truncate">
@@ -131,7 +101,7 @@ export default function PushNotificationRow({ isGj, variant = 'row' }: PushNotif
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          {!isOn && supported && (
+          {!isOn && status !== 'unsupported' && !isBlocked && (
             <button
               type="button"
               onClick={handleEnable}
@@ -155,12 +125,24 @@ export default function PushNotificationRow({ isGj, variant = 'row' }: PushNotif
         </div>
       </div>
 
-      {showDeniedHint && (
+      {isBlocked && (
         <p className="mt-2 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
           {isGj
-            ? 'બ્રાઉઝરની સાઇટ સેટિંગ્સમાં નોટિફિકેશન ચાલુ કરો'
-            : "Allow notifications in your browser's site settings"}
+            ? 'બ્રાઉઝરની સાઇટ સેટિંગ્સમાં નોટિફિકેશન ચાલુ કરો.'
+            : "Allow notifications in your browser's site settings."}
         </p>
+      )}
+
+      {status === 'unsupported' && isIosSafariHint && (
+        <p className="mt-2 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+          {isGj
+            ? 'નોટિફિકેશન માટે આ સાઇટ હોમ સ્ક્રીન પર ઉમેરો.'
+            : 'Add this site to Home Screen to get notifications.'}
+        </p>
+      )}
+
+      {error && (
+        <p className="mt-1.5 text-[11px] font-bold text-red-500">{error}</p>
       )}
     </div>
   );

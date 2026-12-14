@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import PushNotificationRow from '@/components/push/PushNotificationRow';
+import PushEnableBanner from '@/components/push/PushEnableBanner';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -405,6 +406,7 @@ function TeacherDashboardContent() {
       {/* TAB 1: TEACHER HOME OVERVIEW SCREEN (3 slim tappable rows) */}
       {activeTab === 'home' && (
         <div className="space-y-2.5 text-left">
+          <PushEnableBanner isGj={isGj} />
           <div
             onClick={() => handleTabChange('attendance')}
             className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-sm hover:border-[#8B5CF6]/40 transition-all cursor-pointer flex items-center justify-between gap-3"

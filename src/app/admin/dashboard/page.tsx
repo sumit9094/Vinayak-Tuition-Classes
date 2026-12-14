@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, Suspense } from 'react';
 import PushNotificationRow from '@/components/push/PushNotificationRow';
+import PushEnableBanner from '@/components/push/PushEnableBanner';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -1141,6 +1142,7 @@ function AdminDashboardContent() {
       {/* Home Overview (2x2 Grid + Needs Attention) */}
       {activeTab === null && (
         <div className="space-y-4 text-left">
+          <PushEnableBanner isGj={isGj} />
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"

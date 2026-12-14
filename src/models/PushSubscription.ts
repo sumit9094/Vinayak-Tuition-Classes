@@ -12,6 +12,10 @@ const PushSubscriptionSchema = new Schema(
       enum: ['student', 'staff'],
       required: true,
     },
+    role: {
+      type: String,
+      required: false,
+    },
     endpoint: {
       type: String,
       required: true,
@@ -27,6 +31,10 @@ const PushSubscriptionSchema = new Schema(
       },
     },
     applicationServerKeyHash: {
+      type: String,
+      required: false,
+    },
+    userAgent: {
       type: String,
       required: false,
     },

@@ -74,7 +74,7 @@ export async function POST() {
             },
             payload,
             {
-              TTL: 86400,
+              TTL: 259200,
               urgency: 'high',
               contentEncoding: 'aes128gcm',
             }

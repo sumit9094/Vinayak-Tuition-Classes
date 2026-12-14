@@ -52,7 +52,13 @@ export async function sendPushToUser(
     summary.total = subscriptions.length;
 
     if (subscriptions.length === 0) {
-      console.log(`[Push Notification] No subscriptions found for user ${targetUserId} (${userType})`);
+      const [totalInDb, roleCountInDb] = await Promise.all([
+        PushSubscription.countDocuments({}),
+        PushSubscription.countDocuments({ userType }),
+      ]);
+      console.log(
+        `[Push Notification] No subscriptions found for user ${targetUserId} (${userType}). DB counts: total=${totalInDb}, userType(${userType})=${roleCountInDb}`
+      );
       return summary;
     }
 
@@ -83,7 +89,7 @@ export async function sendPushToUser(
       try {
         console.log(`[Push Notification] Attempting to send to endpoint: ${sub.endpoint}`);
         const result = await webPush.sendNotification(pushSubscription, jsonPayload, {
-          TTL: 86400, // 24 hours
+          TTL: 259200, // 3 days
           urgency: 'high',
           topic: 'vtc-alert',
           contentEncoding: 'aes128gcm',

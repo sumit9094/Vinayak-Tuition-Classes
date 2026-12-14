@@ -1,74 +1,67 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 import { connectDB } from '@/lib/mongodb';
+import { getSession } from '@/lib/auth';
 import PushSubscription from '@/models/PushSubscription';
-import jwt from 'jsonwebtoken';
-
-const JWT_SECRET = process.env.JWT_SECRET;
 
 export async function POST(req: Request) {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('auth_token')?.value;
-
-    if (!token) {
+    const session = await getSession();
+    if (!session) {
       return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
     }
 
-    let decoded: any;
-    try {
-      decoded = jwt.verify(token, JWT_SECRET!);
-    } catch (err) {
-      return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
-    }
+    const userType: 'student' | 'staff' = session.type === 'student' ? 'student' : 'staff';
+    const userId = userType === 'student' ? session.studentId : session.userId;
+    const role = userType === 'student' ? 'student' : (session.role || 'teacher');
 
-    let userId: string;
-    let userType: 'student' | 'staff';
-
-    if (decoded.studentId && decoded.type === 'student') {
-      userId = decoded.studentId;
-      userType = 'student';
-    } else if (decoded.userId) {
-      userId = decoded.userId;
-      userType = 'staff';
-    } else {
+    if (!userId) {
       return NextResponse.json({ error: 'Invalid session structure' }, { status: 401 });
     }
 
     const body = await req.json();
-    const { endpoint, keys, applicationServerKeyHash } = body;
+    const sub = body?.subscription ?? body;
+    const endpoint = sub?.endpoint;
+    const keys = sub?.keys;
+    const applicationServerKeyHash = body?.applicationServerKeyHash;
 
-    if (!endpoint || !keys?.p256dh || !keys?.auth) {
+    if (
+      typeof endpoint !== 'string' ||
+      !endpoint ||
+      typeof keys?.p256dh !== 'string' ||
+      !keys.p256dh ||
+      typeof keys?.auth !== 'string' ||
+      !keys.auth
+    ) {
       return NextResponse.json({ error: 'Invalid subscription object' }, { status: 400 });
     }
 
+    const userAgent = (req.headers.get('user-agent') || '').slice(0, 200);
+    const now = new Date();
+
     await connectDB();
 
-    const existing = await PushSubscription.findOne({ endpoint });
+    await PushSubscription.findOneAndUpdate(
+      { endpoint },
+      {
+        $set: {
+          userId,
+          userType,
+          role,
+          keys: { p256dh: keys.p256dh, auth: keys.auth },
+          ...(typeof applicationServerKeyHash === 'string' && applicationServerKeyHash
+            ? { applicationServerKeyHash }
+            : {}),
+          userAgent,
+          lastSeen: now,
+        },
+        $setOnInsert: {
+          createdAt: now,
+        },
+      },
+      { upsert: true, new: true }
+    );
 
-    if (existing) {
-      existing.userId = userId;
-      existing.userType = userType;
-      existing.keys = keys;
-      if (typeof applicationServerKeyHash === 'string' && applicationServerKeyHash) {
-        existing.applicationServerKeyHash = applicationServerKeyHash;
-      }
-      existing.lastSeen = new Date();
-      await existing.save();
-    } else {
-      await PushSubscription.create({
-        userId,
-        userType,
-        endpoint,
-        keys,
-        ...(typeof applicationServerKeyHash === 'string' && applicationServerKeyHash
-          ? { applicationServerKeyHash }
-          : {}),
-        lastSeen: new Date(),
-      });
-    }
-
-    return NextResponse.json({ success: true }, { status: 201 });
+    return NextResponse.json({ ok: true }, { status: 200 });
   } catch (error: any) {
     console.error('Push subscribe error:', error);
     return NextResponse.json({ error: error.message || 'Internal Server Error' }, { status: 500 });

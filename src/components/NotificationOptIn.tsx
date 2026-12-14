@@ -1,152 +1,18 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Bell, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
-
-import { isPushSupported, subscribeWithRepair } from '@/lib/pushClient';
+import { usePushSubscription } from '@/hooks/usePushSubscription';
 
 export default function NotificationOptIn() {
   const { user } = useAuth();
-  const [showBanner, setShowBanner] = useState(false);
-  const [isSupported, setIsSupported] = useState(false);
-  const [swRegistration, setSwRegistration] = useState<ServiceWorkerRegistration | null>(null);
-
-  // Sync subscription whenever user logs in or registration becomes available
-  useEffect(() => {
-    if (user && swRegistration && Notification.permission === 'granted') {
-      syncSubscription(swRegistration);
-    }
-  }, [user, swRegistration]);
+  const { sync } = usePushSubscription();
 
   useEffect(() => {
-    const supported = isPushSupported();
-    
-    setIsSupported(supported);
-
-    if (!supported) return;
-
-    // Fetch and store registration immediately
-    navigator.serviceWorker.ready.then((reg) => {
-      setSwRegistration(reg);
-      
-      // If permission is already granted, silently register/sync subscription in background
-      if (Notification.permission === 'granted') {
-        syncSubscription(reg);
-      }
-    }).catch((err) => {
-      console.error('Service worker not ready:', err);
-    });
-
-    // If permission is already granted or denied, don't show banner
-    if (Notification.permission === 'granted' || Notification.permission === 'denied') {
-      return;
+    if (user?._id) {
+      sync();
     }
+  }, [user?._id, sync]);
 
-    // Check if dismissed in current session
-    const sessionDismissed = sessionStorage.getItem('push_opt_in_dismissed');
-    if (sessionDismissed === 'true') {
-      return;
-    }
-
-    // Show opt-in banner after a short delay (1.5 seconds)
-    const timer = setTimeout(() => {
-      setShowBanner(true);
-    }, 1500);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  // For silent background sync when permission is already granted
-  const syncSubscription = async (registration: ServiceWorkerRegistration) => {
-    try {
-      await subscribeWithRepair(registration);
-    } catch (err) {
-      console.error('Failed to sync push subscription:', err);
-    }
-  };
-
-  // Directly call subscribe inside the synchronous event execution path of a user gesture
-  const subscribeDirectly = (registration: ServiceWorkerRegistration) => {
-    subscribeWithRepair(registration).catch((err) => {
-      console.error('Failed to subscribe directly:', err);
-    });
-  };
-
-  const handleEnable = () => {
-    setShowBanner(false);
-    sessionStorage.setItem('push_opt_in_dismissed', 'true');
-    if (typeof Notification !== 'undefined') {
-      Notification.requestPermission()
-        .then((permission) => {
-          if (permission === 'granted') {
-            if (swRegistration) {
-              subscribeDirectly(swRegistration);
-            } else if ('serviceWorker' in navigator) {
-              navigator.serviceWorker.ready.then((reg) => {
-                setSwRegistration(reg);
-                subscribeDirectly(reg);
-              });
-            }
-          }
-        })
-        .catch((err) => {
-          console.error('Error requesting notification permission:', err);
-        });
-    }
-  };
-
-  const handleDismiss = () => {
-    setShowBanner(false);
-    sessionStorage.setItem('push_opt_in_dismissed', 'true');
-  };
-
-  if (!isSupported || !showBanner) return null;
-
-  return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0, y: 50, scale: 0.95 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 20, scale: 0.95 }}
-        className="fixed bottom-4 right-4 z-[9999] max-w-sm w-[calc(100vw-2rem)] p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md shadow-xl flex flex-col space-y-3"
-      >
-        <div className="flex items-start justify-between space-x-3">
-          <div className="p-1.5 bg-[#8B5CF6]/10 rounded-xl shrink-0">
-            <img src="/logo.png" alt="Vinayak Tuition Logo" className="w-7 h-7 object-contain rounded-lg shadow-sm" />
-          </div>
-          <div className="flex-1 text-left">
-            <h4 className="text-xs font-black text-slate-900 dark:text-white uppercase tracking-wider">
-              Enable Alerts
-            </h4>
-            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-              Get real-time updates about marks, attendance, and fee alerts directly on your device.
-            </p>
-          </div>
-          <button
-            onClick={handleDismiss}
-            className="p-1 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="flex items-center justify-end space-x-2 pt-1">
-          <button
-            onClick={handleDismiss}
-            className="px-3.5 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-900 transition-colors"
-          >
-            Not Now
-          </button>
-          <button
-            onClick={handleEnable}
-            className="px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider bg-blue-600 text-white hover:bg-blue-700 shadow-md shadow-blue-600/20 transition-all"
-          >
-            Enable
-          </button>
-        </div>
-      </motion.div>
-    </AnimatePresence>
-  );
+  return null;
 }
