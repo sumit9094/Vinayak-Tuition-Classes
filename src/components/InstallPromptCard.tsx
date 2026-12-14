@@ -95,7 +95,10 @@ export default function InstallPromptCard() {
   if (!showCard) return null;
 
   return (
-    <div className="fixed bottom-20 right-4 z-40 flex flex-col items-end gap-2 max-w-[calc(100vw-2rem)]">
+    <div
+      style={{ bottom: 'calc(1.25rem + env(safe-area-inset-bottom))' }}
+      className="fixed left-4 z-40 flex flex-col items-start gap-2 max-w-[calc(100vw-6rem)]"
+    >
       {fallbackHint && (
         <div className="max-w-xs p-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-start gap-2 text-left">
           <Share className="w-4 h-4 text-[#8B5CF6] shrink-0 mt-0.5" />

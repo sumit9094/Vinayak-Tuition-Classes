@@ -1,14 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import { Send, User, BookOpen, Languages, MessageSquare, CheckCircle2 } from 'lucide-react';
+import { Send, User, BookOpen, Languages, MessageSquare, CheckCircle2, Phone } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import SectionHeader from '@/components/home/SectionHeader';
 
 export default function AdmissionForm() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const isGj = language === 'GJ';
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+
+  const waMessage = isGj
+    ? 'નમસ્તે, મારે વિનાયક ટ્યુશન ક્લાસમાં પ્રવેશ વિશે માહિતી જોઈએ છે.'
+    : 'Hello, I would like to know about admission at Vinayak Tuition Classes.';
+  const waUrl = `https://wa.me/919228174188?text=${encodeURIComponent(waMessage)}`;
 
   const [formData, setFormData] = useState({
     name: '',
@@ -58,19 +64,37 @@ export default function AdmissionForm() {
   };
 
   return (
-    <section id="admission" className="py-10 sm:py-14 bg-white dark:bg-slate-950 scroll-mt-20">
+    <section id="admission" className="py-8 sm:py-12 scroll-mt-20">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 text-left">
         <SectionHeader title={t('navApplyNow')} subtitle={t('admissionSubtitle')} />
 
         <div className="max-w-2xl">
           <div className="glass rounded-3xl p-5">
             {isSuccess ? (
-              <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/25 p-5 text-center space-y-2">
+              <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/25 p-5 text-center space-y-3">
                 <div className="w-10 h-10 bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-black text-slate-900 dark:text-white">{t('admissionSuccessTitle')}</h3>
-                <p className="text-xs font-medium text-slate-600 dark:text-slate-300">{t('admissionSuccessDesc')}</p>
+                <p className="text-sm font-black text-slate-900 dark:text-white">
+                  {isGj ? 'આભાર! અમે જલ્દી તમને કૉલ કરીશું.' : 'Thank you! We will call you soon.'}
+                </p>
+                <div className="flex items-center justify-center gap-2.5 pt-1">
+                  <a
+                    href="tel:+919228174188"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-[#8B5CF6]" />
+                    <span>{isGj ? 'કૉલ' : 'Call'}</span>
+                  </a>
+                  <a
+                    href={waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#25D366] text-white text-xs font-black"
+                  >
+                    <span>WhatsApp</span>
+                  </a>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
