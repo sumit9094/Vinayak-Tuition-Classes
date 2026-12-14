@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import PushNotificationRow from '@/components/push/PushNotificationRow';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -28,8 +28,6 @@ import {
   ChevronRight,
   Shield
 } from 'lucide-react';
-import { AnimatePresence } from 'framer-motion';
-import SuccessOverlay from '@/components/ui/SuccessOverlay';
 import { SkeletonRows } from '@/components/ui/Skeleton';
 
 interface Student {
@@ -95,10 +93,21 @@ function TeacherDashboardContent() {
   const [searchQuery, setSearchQuery] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
-  const [successOverlay, setSuccessOverlay] = useState<{ show: boolean; message: string }>({ show: false, message: '' });
+  const [savedToast, setSavedToast] = useState(false);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showSuccess = (message: string) => {
-    setSuccessOverlay({ show: true, message });
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const showSuccess = (_message: string) => {
+    setSavedToast(true);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => {
+      setSavedToast(false);
+    }, 1800);
   };
 
   // Form states
@@ -779,15 +788,16 @@ function TeacherDashboardContent() {
       )}
     </div>
 
-    {/* Success Overlay */}
-    <AnimatePresence>
-      {successOverlay.show && (
-        <SuccessOverlay
-          message={successOverlay.message}
-          onClose={() => setSuccessOverlay({ show: false, message: '' })}
-        />
-      )}
-    </AnimatePresence>
+    {/* Tiny non-blocking saved toast */}
+    {savedToast && (
+      <div
+        role="status"
+        aria-live="polite"
+        className="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4 py-2 rounded-full bg-emerald-600 text-white text-xs font-black shadow-lg"
+      >
+        {isGj ? 'સાચવ્યું ✓' : 'Saved ✓'}
+      </div>
+    )}
 
     {/* Fixed Bottom Navigation Bar for Teacher Workspace */}
     <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 glass glass-liquid border-t border-white/40 dark:border-white/10 shadow-xl">
