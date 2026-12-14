@@ -15,6 +15,7 @@ export default function PushNotificationRow({ isGj, variant = 'row' }: PushNotif
   const [hasSub, setHasSub] = useState(false);
   const [busy, setBusy] = useState(false);
   const [testState, setTestState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
+  const [failDetail, setFailDetail] = useState<string>('');
   const [showDeniedHint, setShowDeniedHint] = useState(false);
 
   const refreshState = useCallback(async () => {
@@ -67,6 +68,7 @@ export default function PushNotificationRow({ isGj, variant = 'row' }: PushNotif
   const handleSendTest = async () => {
     if (testState === 'sending') return;
     setTestState('sending');
+    setFailDetail('');
     try {
       await subscribeWithRepair();
       const res = await fetch('/api/push/test', { method: 'POST' });
@@ -74,12 +76,19 @@ export default function PushNotificationRow({ isGj, variant = 'row' }: PushNotif
       if (res.ok && (data.sent ?? 0) > 0) {
         setTestState('sent');
       } else {
+        const codes = data?.statuses ? Object.keys(data.statuses).filter((c) => c !== '201') : [];
+        const reason = codes.length > 0 ? codes.join(',') : (!res.ok ? String(res.status) : '0 sub');
+        setFailDetail(reason);
         setTestState('failed');
       }
     } catch {
+      setFailDetail('network');
       setTestState('failed');
     }
-    setTimeout(() => setTestState('idle'), 3000);
+    setTimeout(() => {
+      setTestState('idle');
+      setFailDetail('');
+    }, 4000);
   };
 
   const isOn = supported && permission === 'granted' && hasSub;
@@ -105,7 +114,7 @@ export default function PushNotificationRow({ isGj, variant = 'row' }: PushNotif
       : testState === 'sent'
         ? (isGj ? 'મોકલ્યું ✓' : 'Sent ✓')
         : testState === 'failed'
-          ? (isGj ? 'નિષ્ફળ' : 'Failed')
+          ? `${isGj ? 'નિષ્ફળ' : 'Failed'}${failDetail ? ` (${failDetail})` : ''}`
           : (isGj ? 'ટેસ્ટ મોકલો' : 'Send test');
 
   return (

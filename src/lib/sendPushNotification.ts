@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import webPush from 'web-push';
 import PushSubscription from '@/models/PushSubscription';
 import { connectDB } from './mongodb';
@@ -22,21 +23,40 @@ interface PushPayload {
   url: string;
 }
 
+export interface PushSendResult {
+  total: number;
+  sent: number;
+  failed: number;
+  skippedMismatched: number;
+  statuses: Record<string, number>;
+}
+
 export async function sendPushToUser(
   userId: string,
   userType: 'student' | 'staff',
   payload: PushPayload
-) {
+): Promise<PushSendResult> {
+  const summary: PushSendResult = {
+    total: 0,
+    sent: 0,
+    failed: 0,
+    skippedMismatched: 0,
+    statuses: {},
+  };
+
   try {
     await connectDB();
     const targetUserId = String(userId);
 
     const subscriptions = await PushSubscription.find({ userId: targetUserId, userType });
+    summary.total = subscriptions.length;
 
     if (subscriptions.length === 0) {
       console.log(`[Push Notification] No subscriptions found for user ${targetUserId} (${userType})`);
-      return;
+      return summary;
     }
+
+    const currentKeyHash = crypto.createHash('sha256').update(VAPID_PUBLIC_KEY).digest('hex');
 
     console.log(`[Push Notification] Found ${subscriptions.length} subscription(s) for user ${targetUserId} (${userType})`, {
       vapidConfigured: Boolean(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY && VAPID_SUBJECT),
@@ -45,6 +65,13 @@ export async function sendPushToUser(
     const jsonPayload = JSON.stringify(payload);
 
     const sendPromises = subscriptions.map(async (sub) => {
+      if (sub.applicationServerKeyHash && sub.applicationServerKeyHash !== currentKeyHash) {
+        summary.skippedMismatched += 1;
+        console.log(`[Push Notification] Deleting subscription with mismatched VAPID key hash: ${sub.endpoint}`);
+        await PushSubscription.deleteOne({ _id: sub._id });
+        return;
+      }
+
       const pushSubscription = {
         endpoint: sub.endpoint,
         keys: {
@@ -65,14 +92,21 @@ export async function sendPushToUser(
             'Topic': 'vtc-alert'
           }
         });
+        const code = String(result.statusCode || 201);
+        summary.sent += 1;
+        summary.statuses[code] = (summary.statuses[code] || 0) + 1;
         console.log(`[Push Notification] Success! Deployed to endpoint: ${sub.endpoint}. Status: ${result.statusCode}`);
       } catch (err: any) {
+        const status = Number(err?.statusCode) || 500;
+        const code = String(status);
+        summary.failed += 1;
+        summary.statuses[code] = (summary.statuses[code] || 0) + 1;
         console.error(`[Push Notification] Error sending to ${sub.endpoint}:`, {
           statusCode: err?.statusCode,
           body: err?.body,
           message: err?.message || err,
         });
-        if (err.statusCode === 410 || err.statusCode === 404) {
+        if (status === 410 || status === 404) {
           console.log(`[Push Notification] Deleting expired/invalid subscription: ${sub.endpoint}`);
           await PushSubscription.deleteOne({ _id: sub._id });
         }
@@ -80,7 +114,9 @@ export async function sendPushToUser(
     });
 
     await Promise.all(sendPromises);
+    return summary;
   } catch (error) {
     console.error('sendPushToUser general error:', error);
+    return summary;
   }
 }

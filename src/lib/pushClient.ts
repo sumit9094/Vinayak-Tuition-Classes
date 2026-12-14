@@ -31,6 +31,19 @@ export function isPushSupported(): boolean {
   );
 }
 
+async function sha256Hex(input: string): Promise<string | undefined> {
+  try {
+    if (!window.crypto?.subtle) return undefined;
+    const data = new TextEncoder().encode(input);
+    const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hashBuffer))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('');
+  } catch {
+    return undefined;
+  }
+}
+
 export async function subscribeWithRepair(
   registration?: ServiceWorkerRegistration
 ): Promise<{ ok: boolean; subscription: PushSubscription | null }> {
@@ -81,10 +94,16 @@ export async function subscribeWithRepair(
     }
   }
 
+  const applicationServerKeyHash = await sha256Hex(vapidPublicKey);
+  const subJson = subscription.toJSON();
+
   const res = await fetch('/api/push/subscribe', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(subscription),
+    body: JSON.stringify({
+      ...subJson,
+      ...(applicationServerKeyHash ? { applicationServerKeyHash } : {}),
+    }),
   });
 
   return { ok: res.ok, subscription };

@@ -85,7 +85,7 @@ export async function PUT(
       await claim.save();
 
       // Send Push notification to student
-      sendPushToUser(studentObjId.toString(), 'student', {
+      await sendPushToUser(studentObjId.toString(), 'student', {
         title: 'Payment Confirmed! ✅',
         body: `Your payment of ₹${claim.amount.toLocaleString()} for ${claim.monthYear} (UTR: ${claim.transactionId}) has been verified & confirmed by Admin.`,
         url: '/student/dashboard?tab=fees',
@@ -103,7 +103,7 @@ export async function PUT(
       await claim.save();
 
       // Send Push notification to student alerting them of rejection
-      sendPushToUser(studentObjId.toString(), 'student', {
+      await sendPushToUser(studentObjId.toString(), 'student', {
         title: 'Payment Verification Alert ⚠️',
         body: `We couldn't verify your payment of ₹${claim.amount.toLocaleString()} for ${claim.monthYear} (UTR: ${claim.transactionId}). Please check your transaction ID and resubmit in your Fees tab.`,
         url: '/student/dashboard?tab=fees',

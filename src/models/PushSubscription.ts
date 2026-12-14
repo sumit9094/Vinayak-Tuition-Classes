@@ -26,6 +26,14 @@ const PushSubscriptionSchema = new Schema(
         required: true,
       },
     },
+    applicationServerKeyHash: {
+      type: String,
+      required: false,
+    },
+    lastSeen: {
+      type: Date,
+      required: false,
+    },
   },
   {
     timestamps: true,

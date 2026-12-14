@@ -48,7 +48,7 @@ export async function POST() {
     const subscriptions = await PushSubscription.find({ userId, userType });
 
     if (subscriptions.length === 0) {
-      return NextResponse.json({ subscriptions: 0, sent: 0, failed: 0, errors: [] });
+      return NextResponse.json({ subscriptions: 0, sent: 0, failed: 0, statuses: {} });
     }
 
     const payload = JSON.stringify({
@@ -59,12 +59,12 @@ export async function POST() {
 
     let sent = 0;
     let failed = 0;
-    const errors: { status: number }[] = [];
+    const statuses: Record<string, number> = {};
 
     await Promise.all(
       subscriptions.map(async (sub) => {
         try {
-          await webPush.sendNotification(
+          const res = await webPush.sendNotification(
             {
               endpoint: sub.endpoint,
               keys: {
@@ -79,11 +79,14 @@ export async function POST() {
               contentEncoding: 'aes128gcm',
             }
           );
+          const code = String(res.statusCode || 201);
           sent += 1;
+          statuses[code] = (statuses[code] || 0) + 1;
         } catch (err: any) {
           failed += 1;
           const status = Number(err?.statusCode) || 500;
-          errors.push({ status });
+          const code = String(status);
+          statuses[code] = (statuses[code] || 0) + 1;
           console.error('[Push Test] Error sending to endpoint:', {
             statusCode: err?.statusCode,
             body: err?.body,
@@ -100,7 +103,7 @@ export async function POST() {
       subscriptions: subscriptions.length,
       sent,
       failed,
-      errors,
+      statuses,
     });
   } catch (err: any) {
     console.error('POST /api/push/test error:', err);

@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { endpoint, keys } = body;
+    const { endpoint, keys, applicationServerKeyHash } = body;
 
     if (!endpoint || !keys?.p256dh || !keys?.auth) {
       return NextResponse.json({ error: 'Invalid subscription object' }, { status: 400 });
@@ -50,6 +50,10 @@ export async function POST(req: Request) {
       existing.userId = userId;
       existing.userType = userType;
       existing.keys = keys;
+      if (typeof applicationServerKeyHash === 'string' && applicationServerKeyHash) {
+        existing.applicationServerKeyHash = applicationServerKeyHash;
+      }
+      existing.lastSeen = new Date();
       await existing.save();
     } else {
       await PushSubscription.create({
@@ -57,6 +61,10 @@ export async function POST(req: Request) {
         userType,
         endpoint,
         keys,
+        ...(typeof applicationServerKeyHash === 'string' && applicationServerKeyHash
+          ? { applicationServerKeyHash }
+          : {}),
+        lastSeen: new Date(),
       });
     }
 
