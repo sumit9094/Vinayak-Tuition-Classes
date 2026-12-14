@@ -16,6 +16,9 @@ export default function NotificationOptIn() {
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((err) => {
+      console.error('SW register failed:', err);
+    });
     const hadController = Boolean(navigator.serviceWorker.controller);
     const onControllerChange = () => {
       if (!hadController) return;

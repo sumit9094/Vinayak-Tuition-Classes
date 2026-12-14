@@ -90,13 +90,20 @@ async function waitForServiceWorkerReady(timeoutMs = 5000): Promise<ServiceWorke
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return null;
   let timer: ReturnType<typeof setTimeout> | null = null;
   try {
-    const reg = await Promise.race<ServiceWorkerRegistration | null>([
+    let reg = await navigator.serviceWorker.getRegistration('/');
+    if (!reg) {
+      reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    }
+    const readyReg = await Promise.race<ServiceWorkerRegistration | null>([
       navigator.serviceWorker.ready,
-      new Promise<null>((resolve) => {
-        timer = setTimeout(() => resolve(null), timeoutMs);
+      new Promise<ServiceWorkerRegistration | null>((resolve) => {
+        timer = setTimeout(() => resolve(reg || null), timeoutMs);
       }),
     ]);
-    return reg;
+    return readyReg;
+  } catch (err) {
+    console.error('Service worker registration error:', err);
+    return null;
   } finally {
     if (timer) clearTimeout(timer);
   }
