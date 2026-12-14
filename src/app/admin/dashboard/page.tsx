@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -169,6 +169,12 @@ function AdminDashboardContent() {
   const [confirmState, setConfirmState] = useState<null | { title: string; message: string; danger: boolean; onConfirm: () => void }>(null);
   const askConfirm = (title: string, message: string, onConfirm: () => void, danger = true) =>
     setConfirmState({ title, message, danger, onConfirm });
+  const [deleteErrorToast, setDeleteErrorToast] = useState<string | null>(null);
+  const deletingIdsRef = useRef<Set<string>>(new Set());
+  const showDeleteError = () => {
+    setDeleteErrorToast(language === 'GJ' ? 'ડિલીટ થઈ શક્યું નહીં. ફરી પ્રયાસ કરો.' : 'Could not delete. Please try again.');
+    setTimeout(() => setDeleteErrorToast(null), 3000);
+  };
 
   const [students, setStudents] = useState<Student[]>([]);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
@@ -252,22 +258,25 @@ function AdminDashboardContent() {
   };
 
   const handleDeleteGalleryImage = async (id: string) => {
+    if (deletingIdsRef.current.has(id)) return;
+    deletingIdsRef.current.add(id);
+    const prevImages = galleryImages;
+    setGalleryImages((prev) => prev.filter((img) => img._id !== id));
     setDeletingGalleryId(id);
     try {
       const res = await fetch(`/api/gallery/${id}`, {
         method: 'DELETE',
       });
-      if (res.ok) {
-        showSuccess('Photo deleted from gallery.');
-        fetchGalleryImages();
-      } else {
-        const data = await res.json();
-        alert(data.error || 'Failed to delete photo.');
+      if (!res.ok) {
+        setGalleryImages(prevImages);
+        showDeleteError();
       }
     } catch (err) {
       console.error(err);
-      alert('Network error. Failed to delete photo.');
+      setGalleryImages(prevImages);
+      showDeleteError();
     } finally {
+      deletingIdsRef.current.delete(id);
       setDeletingGalleryId(null);
     }
   };
@@ -408,41 +417,43 @@ function AdminDashboardContent() {
   const [teacherBranchFilter, setTeacherBranchFilter] = useState<string>('');
   const [teacherStandardFilter, setTeacherStandardFilter] = useState<string>('');
 
-  const handleDeleteStudent = async (studentId: string, studentName: string) => {
-    setErrorMsg(null);
-    setSuccessMsg(null);
+  const handleDeleteStudent = async (studentId: string, _studentName: string) => {
+    if (deletingIdsRef.current.has(studentId)) return;
+    deletingIdsRef.current.add(studentId);
+    const prevStudents = students;
+    setStudents((prev) => prev.filter((s) => s._id !== studentId));
     try {
       const res = await fetch(`/api/students/${studentId}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (res.ok) {
-        setSuccessMsg(`Student account "${studentName}" deleted successfully.`);
-        showSuccess(`Student "${studentName}" removed.`);
-        fetchData();
-      } else {
-        setErrorMsg(data.error || 'Failed to delete student.');
+      if (!res.ok) {
+        setStudents(prevStudents);
+        showDeleteError();
       }
     } catch (e) {
       console.error(e);
-      setErrorMsg('Network error. Failed to delete student.');
+      setStudents(prevStudents);
+      showDeleteError();
+    } finally {
+      deletingIdsRef.current.delete(studentId);
     }
   };
 
-  const handleDeleteTeacher = async (teacherId: string, teacherName: string) => {
-    setErrorMsg(null);
-    setSuccessMsg(null);
+  const handleDeleteTeacher = async (teacherId: string, _teacherName: string) => {
+    if (deletingIdsRef.current.has(teacherId)) return;
+    deletingIdsRef.current.add(teacherId);
+    const prevTeachers = teachers;
+    setTeachers((prev) => prev.filter((t) => t._id !== teacherId));
     try {
       const res = await fetch(`/api/teachers/${teacherId}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (res.ok) {
-        setSuccessMsg(`Teacher account "${teacherName}" deleted successfully.`);
-        showSuccess(`Teacher "${teacherName}" removed.`);
-        fetchData();
-      } else {
-        setErrorMsg(data.error || 'Failed to delete teacher.');
+      if (!res.ok) {
+        setTeachers(prevTeachers);
+        showDeleteError();
       }
     } catch (e) {
       console.error(e);
-      setErrorMsg('Network error. Failed to delete teacher.');
+      setTeachers(prevTeachers);
+      showDeleteError();
+    } finally {
+      deletingIdsRef.current.delete(teacherId);
     }
   };
 
@@ -473,22 +484,23 @@ function AdminDashboardContent() {
     }
   };
 
-  const handleDeleteEnquiry = async (enqId: string, visitorName: string) => {
-    setErrorMsg(null);
-    setSuccessMsg(null);
+  const handleDeleteEnquiry = async (enqId: string, _visitorName: string) => {
+    if (deletingIdsRef.current.has(enqId)) return;
+    deletingIdsRef.current.add(enqId);
+    const prevEnquiries = enquiries;
+    setEnquiries((prev) => prev.filter((e) => e._id !== enqId));
     try {
       const res = await fetch(`/api/admission-enquiry/${enqId}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (res.ok) {
-        setSuccessMsg(`Enquiry from "${visitorName}" deleted successfully.`);
-        showSuccess(`Enquiry from "${visitorName}" deleted.`);
-        fetchData();
-      } else {
-        setErrorMsg(data.error || 'Failed to delete enquiry.');
+      if (!res.ok) {
+        setEnquiries(prevEnquiries);
+        showDeleteError();
       }
     } catch (e) {
       console.error(e);
-      setErrorMsg('Network error. Failed to delete enquiry.');
+      setEnquiries(prevEnquiries);
+      showDeleteError();
+    } finally {
+      deletingIdsRef.current.delete(enqId);
     }
   };
 
@@ -550,27 +562,42 @@ function AdminDashboardContent() {
   };
 
   const handleRemovePayment = async (monthYear: string) => {
+    const key = `pay-${selectedStudentId}-${monthYear}`;
+    if (deletingIdsRef.current.has(key)) return;
+    deletingIdsRef.current.add(key);
+    const prevDetails = studentDetails;
+    if (studentDetails?.breakdown) {
+      setStudentDetails({
+        ...studentDetails,
+        breakdown: studentDetails.breakdown.map((b: any) =>
+          b.monthYear === monthYear ? { ...b, paid: false, mode: undefined, paidAt: undefined, paymentId: undefined } : b
+        ),
+      });
+    }
     try {
       const res = await fetch(`/api/fees/${selectedStudentId}/payments`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ monthYear }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
         setStudentDetails({ ...studentDetails, breakdown: data.breakdown });
-        // Refresh main list
         const feesRes = await fetch('/api/fees');
         if (feesRes.ok) {
           const feesData = await feesRes.json();
           setFees(feesData.fees || []);
         }
       } else {
-        alert(data.error || 'Failed to remove payment');
+        setStudentDetails(prevDetails);
+        showDeleteError();
       }
     } catch (e) {
       console.error(e);
-      alert('Network error. Failed to delete payment.');
+      setStudentDetails(prevDetails);
+      showDeleteError();
+    } finally {
+      deletingIdsRef.current.delete(key);
     }
   };
 
@@ -822,22 +849,27 @@ function AdminDashboardContent() {
   };
 
   const handleDeleteReview = async (id: string) => {
-    setErrorMsg(null);
-    setSuccessMsg(null);
+    if (deletingIdsRef.current.has(id)) return;
+    deletingIdsRef.current.add(id);
+    const prevPending = reviewsPending;
+    const prevApproved = reviewsApproved;
+    setReviewsPending((prev) => prev.filter((r) => r._id !== id));
+    setReviewsApproved((prev) => prev.filter((r) => r._id !== id));
     try {
       const res = await fetch(`/api/reviews/${id}`, {
         method: 'DELETE',
       });
-      if (res.ok) {
-        setSuccessMsg('Review deleted successfully!');
-        showSuccess('Review deleted.');
-        fetchData();
-      } else {
-        const data = await res.json();
-        setErrorMsg(data.error || 'Failed to delete review');
+      if (!res.ok) {
+        setReviewsPending(prevPending);
+        setReviewsApproved(prevApproved);
+        showDeleteError();
       }
     } catch (e) {
-      setErrorMsg('Failed to connect to the server');
+      setReviewsPending(prevPending);
+      setReviewsApproved(prevApproved);
+      showDeleteError();
+    } finally {
+      deletingIdsRef.current.delete(id);
     }
   };
 
@@ -3671,6 +3703,12 @@ function AdminDashboardContent() {
           })}
         </div>
       </nav>
+
+      {deleteErrorToast && (
+        <div className="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[110] px-4 py-2.5 rounded-xl bg-red-500 text-white text-xs font-bold shadow-lg whitespace-nowrap">
+          {deleteErrorToast}
+        </div>
+      )}
 
       <ConfirmDialog
         open={!!confirmState}
