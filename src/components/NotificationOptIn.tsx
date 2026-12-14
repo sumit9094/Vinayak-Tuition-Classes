@@ -5,18 +5,7 @@ import { Bell, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/context/AuthContext';
 
-const DEFAULT_VAPID_PUBLIC_KEY = 'BMoGwGL1vbYPUVtZJuua1j0UISy8hFs3B_z24EFw16DBiUjeFFyGPyp77PyHAu9cDCJu2CADw7CmPdzmP-3yC1U';
-
-function urlBase64ToUint8Array(base64String: string) {
-  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
-}
+import { isPushSupported, subscribeWithRepair } from '@/lib/pushClient';
 
 export default function NotificationOptIn() {
   const { user } = useAuth();
@@ -32,11 +21,7 @@ export default function NotificationOptIn() {
   }, [user, swRegistration]);
 
   useEffect(() => {
-    // Graceful feature detection for Push notifications (PWA support check)
-    const supported =
-      'serviceWorker' in navigator &&
-      'PushManager' in window &&
-      'Notification' in window;
+    const supported = isPushSupported();
     
     setIsSupported(supported);
 
@@ -76,29 +61,7 @@ export default function NotificationOptIn() {
   // For silent background sync when permission is already granted
   const syncSubscription = async (registration: ServiceWorkerRegistration) => {
     try {
-      let subscription = await registration.pushManager.getSubscription();
-
-      // If no subscription exists, create one using our VAPID public key
-      if (!subscription) {
-        const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || DEFAULT_VAPID_PUBLIC_KEY;
-        if (!vapidPublicKey) {
-          console.error('VAPID public key is missing.');
-          return;
-        }
-
-        const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: convertedVapidKey,
-        });
-      }
-
-      // Send subscription object to our server
-      await fetch('/api/push/subscribe', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(subscription),
-      });
+      await subscribeWithRepair(registration);
     } catch (err) {
       console.error('Failed to sync push subscription:', err);
     }
@@ -106,31 +69,9 @@ export default function NotificationOptIn() {
 
   // Directly call subscribe inside the synchronous event execution path of a user gesture
   const subscribeDirectly = (registration: ServiceWorkerRegistration) => {
-    const vapidPublicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || DEFAULT_VAPID_PUBLIC_KEY;
-    if (!vapidPublicKey) {
-      console.error('VAPID public key is missing.');
-      return;
-    }
-
-    try {
-      const convertedVapidKey = urlBase64ToUint8Array(vapidPublicKey);
-      
-      registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: convertedVapidKey,
-      }).then((subscription) => {
-        // Send subscription object to our server
-        fetch('/api/push/subscribe', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(subscription),
-        });
-      }).catch((err) => {
-        console.error('Failed to subscribe directly:', err);
-      });
-    } catch (err) {
-      console.error('Error in conversion or subscribe call:', err);
-    }
+    subscribeWithRepair(registration).catch((err) => {
+      console.error('Failed to subscribe directly:', err);
+    });
   };
 
   const handleEnable = () => {

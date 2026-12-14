@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import webPush from 'web-push';
 import { connectDB } from '@/lib/mongodb';
 import PushSubscription from '@/models/PushSubscription';
+import { getSession } from '@/lib/auth';
 
 const DEFAULT_VAPID_PUBLIC_KEY = 'BMoGwGL1vbYPUVtZJuua1j0UISy8hFs3B_z24EFw16DBiUjeFFyGPyp77PyHAu9cDCJu2CADw7CmPdzmP-3yC1U';
 const DEFAULT_VAPID_PRIVATE_KEY = 'uAaqDiduSpvnFa-sZxfFkBmtUIb3oTycsjLj0NZEaOE';
@@ -16,6 +17,96 @@ webPush.setVapidDetails(
   VAPID_PUBLIC_KEY,
   VAPID_PRIVATE_KEY
 );
+
+const lastTestCallByUser = new Map<string, number>();
+
+export async function POST() {
+  try {
+    const session = await getSession();
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const userType = session.type === 'student' ? 'student' : 'staff';
+    const userId = session.type === 'student' ? session.studentId : session.userId;
+    if (!userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const rateKey = `${userType}:${userId}`;
+    const now = Date.now();
+    const lastCall = lastTestCallByUser.get(rateKey) || 0;
+    if (now - lastCall < 10_000) {
+      return NextResponse.json(
+        { error: 'Please wait a few seconds before sending another test notification.' },
+        { status: 429 }
+      );
+    }
+    lastTestCallByUser.set(rateKey, now);
+
+    await connectDB();
+    const subscriptions = await PushSubscription.find({ userId, userType });
+
+    if (subscriptions.length === 0) {
+      return NextResponse.json({ subscriptions: 0, sent: 0, failed: 0, errors: [] });
+    }
+
+    const payload = JSON.stringify({
+      title: 'Vinayak Tuition Classes',
+      body: 'Test notification ✅',
+      url: '/',
+    });
+
+    let sent = 0;
+    let failed = 0;
+    const errors: { status: number }[] = [];
+
+    await Promise.all(
+      subscriptions.map(async (sub) => {
+        try {
+          await webPush.sendNotification(
+            {
+              endpoint: sub.endpoint,
+              keys: {
+                p256dh: sub.keys.p256dh,
+                auth: sub.keys.auth,
+              },
+            },
+            payload,
+            {
+              TTL: 86400,
+              urgency: 'high',
+              contentEncoding: 'aes128gcm',
+            }
+          );
+          sent += 1;
+        } catch (err: any) {
+          failed += 1;
+          const status = Number(err?.statusCode) || 500;
+          errors.push({ status });
+          console.error('[Push Test] Error sending to endpoint:', {
+            statusCode: err?.statusCode,
+            body: err?.body,
+            message: err?.message,
+          });
+          if (status === 410 || status === 404) {
+            await PushSubscription.deleteOne({ _id: sub._id });
+          }
+        }
+      })
+    );
+
+    return NextResponse.json({
+      subscriptions: subscriptions.length,
+      sent,
+      failed,
+      errors,
+    });
+  } catch (err: any) {
+    console.error('POST /api/push/test error:', err);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
 
 export async function GET() {
   try {

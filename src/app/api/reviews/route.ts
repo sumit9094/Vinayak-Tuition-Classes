@@ -82,7 +82,7 @@ export async function POST(req: Request) {
           import('@/lib/sendPushNotification'),
         ]);
         const admins = await User.find({ role: 'admin' }).select('_id');
-        await Promise.allSettled(
+        const results = await Promise.allSettled(
           admins.map((admin) =>
             sendPushToUser(admin._id.toString(), 'staff', {
               title: 'New Review Pending',
@@ -91,6 +91,11 @@ export async function POST(req: Request) {
             })
           )
         );
+        results.forEach((r) => {
+          if (r.status === 'rejected') {
+            console.error('[Reviews] Background push rejected:', r.reason);
+          }
+        });
       } catch (pushErr) {
         console.error('Background push notification error:', pushErr);
       }

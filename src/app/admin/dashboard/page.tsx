@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, Suspense } from 'react';
+import PushNotificationRow from '@/components/push/PushNotificationRow';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -1315,6 +1316,8 @@ function AdminDashboardContent() {
             </div>
             <ChevronRight className="w-4 h-4 text-slate-400" />
           </button>
+
+          <PushNotificationRow isGj={isGj} />
 
           <div className="h-2 bg-slate-50 dark:bg-slate-950/60" />
 
@@ -3640,6 +3643,7 @@ function AdminDashboardContent() {
 
               {/* Drawer Footer Info & Logout Option */}
               <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 space-y-3">
+                <PushNotificationRow isGj={language === 'GJ'} variant="drawer" />
                 <button
                   onClick={() => {
                     setIsNavDrawerOpen(false);

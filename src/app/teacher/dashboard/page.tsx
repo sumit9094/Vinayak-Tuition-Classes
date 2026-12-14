@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
+import PushNotificationRow from '@/components/push/PushNotificationRow';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -771,6 +772,7 @@ function TeacherDashboardContent() {
                   ))}
                 </div>
               </div>
+              <PushNotificationRow isGj={isGj} />
             </div>
           </div>
         </div>

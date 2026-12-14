@@ -2,6 +2,7 @@
 import { SkeletonCards, SkeletonRows } from '@/components/ui/Skeleton';
 
 import React, { useState, useEffect, useRef, Suspense } from 'react';
+import PushNotificationRow from '@/components/push/PushNotificationRow';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -764,6 +765,7 @@ function StudentDashboardContent() {
               ))}
             </div>
           </div>
+          <PushNotificationRow isGj={isGj} />
         </div>
       )}
 

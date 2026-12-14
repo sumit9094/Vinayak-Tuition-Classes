@@ -38,7 +38,9 @@ export async function sendPushToUser(
       return;
     }
 
-    console.log(`[Push Notification] Found ${subscriptions.length} subscription(s) for user ${targetUserId} (${userType})`);
+    console.log(`[Push Notification] Found ${subscriptions.length} subscription(s) for user ${targetUserId} (${userType})`, {
+      vapidConfigured: Boolean(VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY && VAPID_SUBJECT),
+    });
 
     const jsonPayload = JSON.stringify(payload);
 
@@ -65,12 +67,14 @@ export async function sendPushToUser(
         });
         console.log(`[Push Notification] Success! Deployed to endpoint: ${sub.endpoint}. Status: ${result.statusCode}`);
       } catch (err: any) {
-        console.error(`[Push Notification] Error sending to ${sub.endpoint}:`, err.message || err);
+        console.error(`[Push Notification] Error sending to ${sub.endpoint}:`, {
+          statusCode: err?.statusCode,
+          body: err?.body,
+          message: err?.message || err,
+        });
         if (err.statusCode === 410 || err.statusCode === 404) {
           console.log(`[Push Notification] Deleting expired/invalid subscription: ${sub.endpoint}`);
           await PushSubscription.deleteOne({ _id: sub._id });
-        } else {
-          console.error('[Push Notification] Non-expired push error details:', err);
         }
       }
     });
