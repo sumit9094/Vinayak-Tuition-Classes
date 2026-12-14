@@ -3,12 +3,13 @@
 import Image from 'next/image';
 import { Phone, ArrowRight, BookOpen, Briefcase, MapPin, GraduationCap } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
+import heroImg from '../../../public/hero-main.jpg';
 
 export default function Hero() {
   const { t } = useLanguage();
 
   return (
-    <section id="home" className="app-bg pt-5 pb-8 scroll-mt-20">
+    <section id="home" className="py-8 sm:py-12 pt-5 scroll-mt-20">
       <div className="container mx-auto max-w-6xl px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 items-center gap-5 md:gap-10">
         {/* Text Column */}
         <div className="text-left space-y-4">
@@ -68,28 +69,30 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Photo Column (Compact) */}
-        <div className="relative mx-auto w-[56%] max-w-[220px] aspect-[4/5] max-h-[280px] rounded-3xl overflow-hidden border border-white/60 dark:border-white/10 shadow-xl shadow-[#8B5CF6]/15 md:w-full md:max-w-[380px] md:max-h-[460px]">
-          <Image
-            src="/hero-main.jpg"
-            alt="Chirag Sir, Vinayak Tuition Classes"
-            fill
-            priority
-            sizes="(max-width: 768px) 60vw, 380px"
-            className="object-cover object-top"
-          />
-          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#4C1D95]/45 to-transparent" />
-          <div className="absolute left-3 bottom-3 glass rounded-2xl px-2.5 py-1.5 flex items-center gap-2">
-            <div className="w-7 h-7 rounded-xl bg-[#8B5CF6] text-white flex items-center justify-center shrink-0">
-              <GraduationCap className="w-3.5 h-3.5" />
-            </div>
-            <div className="text-left">
-              <p className="font-black text-xs text-slate-900 dark:text-white leading-tight">
-                {t('heroFacultyName')}
-              </p>
-              <p className="text-[10px] font-semibold text-slate-600 dark:text-slate-300 leading-tight">
-                {t('heroFacultyRole')}
-              </p>
+        {/* Photo Column (Centered, Uncropped) */}
+        <div className="w-full flex justify-center">
+          <div className="relative w-full max-w-[300px] sm:max-w-[340px] md:max-w-[380px] rounded-3xl overflow-hidden border border-white/60 dark:border-white/10 shadow-xl shadow-[#8B5CF6]/15">
+            <Image
+              src={heroImg}
+              alt="Chirag Sir, Vinayak Tuition Classes"
+              priority
+              placeholder="blur"
+              sizes="(max-width: 640px) 300px, (max-width: 768px) 340px, 380px"
+              className="w-full h-auto block"
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-[#4C1D95]/45 to-transparent" />
+            <div className="absolute left-3 bottom-3 glass rounded-2xl px-2.5 py-1.5 flex items-center gap-2">
+              <div className="w-7 h-7 rounded-xl bg-[#8B5CF6] text-white flex items-center justify-center shrink-0">
+                <GraduationCap className="w-3.5 h-3.5" />
+              </div>
+              <div className="text-left">
+                <p className="font-black text-xs text-slate-900 dark:text-white leading-tight">
+                  {t('heroFacultyName')}
+                </p>
+                <p className="text-[10px] font-semibold text-slate-600 dark:text-slate-300 leading-tight">
+                  {t('heroFacultyRole')}
+                </p>
+              </div>
             </div>
           </div>
         </div>
