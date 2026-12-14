@@ -1,6 +1,8 @@
-import { precacheAndRoute } from 'workbox-precaching';
+import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching';
 
 declare const self: any;
+
+const SW_CACHE_VERSION = 'vtc-sw-v3';
 
 // Force activate service worker immediately on install
 self.addEventListener('install', () => {
@@ -8,11 +10,31 @@ self.addEventListener('install', () => {
 });
 
 self.addEventListener('activate', (event: any) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((k) => k.startsWith('vtc-sw-') && k !== SW_CACHE_VERSION)
+          .map((k) => caches.delete(k))
+      );
+      await self.clients.claim();
+    })()
+  );
 });
 
-// Precache resources. The build tool will inject self.__WB_MANIFEST here.
-precacheAndRoute(self.__WB_MANIFEST || []);
+// Clean old precaches and precache only static icons/manifest (never app JS/CSS/HTML)
+cleanupOutdatedCaches();
+const safeManifest = (self.__WB_MANIFEST || []).filter((entry: any) => {
+  const url = typeof entry === 'string' ? entry : entry?.url || '';
+  return (
+    !url.includes('/_next/static') &&
+    !url.endsWith('.js') &&
+    !url.endsWith('.css') &&
+    !url.endsWith('.html')
+  );
+});
+precacheAndRoute(safeManifest);
 
 // Listen for push events
 self.addEventListener('push', (event: any) => {

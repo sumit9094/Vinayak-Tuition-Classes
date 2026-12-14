@@ -14,5 +14,22 @@ export default function NotificationOptIn() {
     }
   }, [user?._id, sync]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    const onControllerChange = () => {
+      if (!hadController) return;
+      try {
+        if (sessionStorage.getItem('vtc_sw_reloaded') === '1') return;
+        sessionStorage.setItem('vtc_sw_reloaded', '1');
+      } catch {}
+      window.location.reload();
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+    return () => {
+      navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+    };
+  }, []);
+
   return null;
 }
