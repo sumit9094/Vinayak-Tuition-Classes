@@ -2,7 +2,20 @@ import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching';
 
 declare const self: any;
 
-const SW_CACHE_VERSION = 'vtc-sw-v3';
+const SW_CACHE_VERSION = 'vtc-sw-v4';
+const DEFAULT_VAPID_PUBLIC_KEY =
+  'BMoGwGL1vbYPUVtZJuua1j0UISy8hFs3B_z24EFw16DBiUjeFFyGPyp77PyHAu9cDCJu2CADw7CmPdzmP-3yC1U';
+
+function urlBase64ToUint8Array(base64String: string): Uint8Array {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
 
 // Force activate service worker immediately on install
 self.addEventListener('install', () => {
@@ -39,46 +52,73 @@ precacheAndRoute(safeManifest);
 // Listen for push events
 self.addEventListener('push', (event: any) => {
   let title = 'Vinayak Tuition Classes';
-  let body = '';
+  let body = 'You have a new update';
   let url = '/';
+  let tag = 'vtc-update';
 
   if (event?.data) {
     try {
       const data = event.data.json();
-      title = data.title || title;
-      body = data.body || body;
-      url = data.url || url;
-    } catch (err) {
+      if (data?.title) title = String(data.title);
+      if (data?.body) body = String(data.body);
+      if (data?.url) url = String(data.url);
+      if (data?.tag) tag = String(data.tag);
+      else if (data?.url) tag = `vtc-${String(data.url)}`;
+    } catch {
       try {
-        body = event.data.text();
-      } catch (e) {}
+        const txt = event.data.text();
+        if (txt && txt.trim()) body = txt.trim();
+      } catch {}
     }
   }
 
-  let iconUrl = 'https://vinayak-tuition.vercel.app/logo.png';
-  let badgeUrl = 'https://vinayak-tuition.vercel.app/badge.png';
+  let iconUrl = '/logo.png';
+  let badgeUrl = '/badge.png';
 
   try {
     if (self.location?.origin) {
       iconUrl = new URL('/logo.png', self.location.origin).href;
       badgeUrl = new URL('/badge.png', self.location.origin).href;
     }
-  } catch (e) {}
+  } catch {}
 
   const options: any = {
     body,
     icon: iconUrl,
     badge: badgeUrl,
-    vibrate: [300, 100, 300, 100, 300],
-    tag: 'vtc-' + Date.now(),
+    vibrate: [200, 100, 200],
+    tag,
+    renotify: true,
+    requireInteraction: false,
     timestamp: Date.now(),
     data: {
-      url
-    }
+      url,
+    },
   };
 
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+// Re-subscribe automatically if the browser rotates push keys
+self.addEventListener('pushsubscriptionchange', (event: any) => {
   event.waitUntil(
-    self.registration.showNotification(title, options)
+    (async () => {
+      try {
+        const appKey =
+          event?.oldSubscription?.options?.applicationServerKey ||
+          urlBase64ToUint8Array(DEFAULT_VAPID_PUBLIC_KEY);
+        const newSub = await self.registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: appKey,
+        });
+        await fetch('/api/push/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ subscription: newSub.toJSON() }),
+        });
+      } catch {}
+    })()
   );
 });
 

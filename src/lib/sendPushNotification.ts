@@ -107,13 +107,8 @@ export async function sendPushToUser(
         const code = String(status);
         summary.failed += 1;
         summary.statuses[code] = (summary.statuses[code] || 0) + 1;
-        console.error(`[Push Notification] Error sending to ${sub.endpoint}:`, {
-          statusCode: err?.statusCode,
-          body: err?.body,
-          message: err?.message || err,
-        });
+        console.error('[Push Notification] Send failed', { statusCode: status });
         if (status === 410 || status === 404) {
-          console.log(`[Push Notification] Deleting expired/invalid subscription: ${sub.endpoint}`);
           await PushSubscription.deleteOne({ _id: sub._id });
         }
       }
