@@ -226,7 +226,7 @@ self.addEventListener('push', (event: any) => {
   let title = 'Vinayak Tuition Classes';
   let body = 'You have a new update';
   let url = '/';
-  let tag = 'vtc-update';
+  let tag = `vtc-${Date.now()}`;
 
   if (event?.data) {
     try {
@@ -235,7 +235,6 @@ self.addEventListener('push', (event: any) => {
       if (data?.body) body = String(data.body);
       if (data?.url) url = String(data.url);
       if (data?.tag) tag = String(data.tag);
-      else if (data?.url) tag = `vtc-${String(data.url)}`;
     } catch {
       try {
         const txt = event.data.text();
@@ -245,12 +244,12 @@ self.addEventListener('push', (event: any) => {
   }
 
   let iconUrl = '/logo.png';
-  let badgeUrl = '/badge.png';
+  let badgeUrl = '/badge-96.png';
 
   try {
     if (self.location?.origin) {
       iconUrl = new URL('/logo.png', self.location.origin).href;
-      badgeUrl = new URL('/badge.png', self.location.origin).href;
+      badgeUrl = new URL('/badge-96.png', self.location.origin).href;
     }
   } catch {}
 
@@ -261,6 +260,7 @@ self.addEventListener('push', (event: any) => {
     vibrate: [200, 100, 200],
     tag,
     renotify: true,
+    silent: false,
     requireInteraction: false,
     timestamp: Date.now(),
     data: {
@@ -268,7 +268,25 @@ self.addEventListener('push', (event: any) => {
     },
   };
 
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil(
+    (async () => {
+      await self.registration.showNotification(title, options);
+      try {
+        if (self.navigator && 'setAppBadge' in self.navigator) {
+          await self.navigator.setAppBadge();
+        }
+      } catch {}
+      try {
+        const windowClients = await self.clients.matchAll({
+          type: 'window',
+          includeUncontrolled: true,
+        });
+        for (const client of windowClients) {
+          client.postMessage({ type: 'PUSH_RECEIVED', title, body, url });
+        }
+      } catch {}
+    })()
+  );
 });
 
 // Re-subscribe automatically if the browser rotates push keys
@@ -301,7 +319,13 @@ self.addEventListener('notificationclick', (event: any) => {
   const urlToOpen = new URL(event.notification.data?.url || '/', self.location.origin).href;
 
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients: any[]) => {
+    (async () => {
+      try {
+        if (self.navigator && 'clearAppBadge' in self.navigator) {
+          await self.navigator.clearAppBadge();
+        }
+      } catch {}
+      const windowClients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       for (const client of windowClients) {
         if (client.url === urlToOpen && 'focus' in client) {
           return client.focus();
@@ -314,6 +338,6 @@ self.addEventListener('notificationclick', (event: any) => {
       if (self.clients.openWindow) {
         return self.clients.openWindow(urlToOpen);
       }
-    })
+    })()
   );
 });
