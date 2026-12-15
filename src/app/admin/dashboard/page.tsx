@@ -49,7 +49,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SUBJECTS_BY_STANDARD } from '@/lib/constants';
-import SuccessOverlay from '@/components/ui/SuccessOverlay';
+import Toast from '@/components/ui/Toast';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { SkeletonRows } from '@/components/ui/Skeleton';
 import Segmented from '@/components/admin/Segmented';
@@ -647,7 +647,7 @@ function AdminDashboardContent() {
       });
 
       if (res.ok) {
-        setSuccessOverlay({ show: true, message: `Push Reminder Sent to ${student.name}!` });
+        showSuccess(language === 'GJ' ? 'રિમાઇન્ડર મોકલ્યું ✓' : 'Reminder sent ✓');
       } else {
         const data = await res.json();
         alert(data.error || 'Failed to send push reminder');
@@ -701,10 +701,19 @@ function AdminDashboardContent() {
   const [searchQuery, setSearchQuery] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
-  const [successOverlay, setSuccessOverlay] = useState<{ show: boolean; message: string }>({ show: false, message: '' });
+  const [toastState, setToastState] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const showSuccess = (message: string) => {
-    setSuccessOverlay({ show: true, message });
+    setToastState({ message, type: 'success' });
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToastState(null), 1800);
   };
 
   // New Teacher Form States
@@ -3529,15 +3538,8 @@ function AdminDashboardContent() {
         )}
       </AnimatePresence>
 
-      {/* Success Overlay */}
-      <AnimatePresence>
-        {successOverlay.show && (
-          <SuccessOverlay
-            message={successOverlay.message}
-            onClose={() => setSuccessOverlay({ show: false, message: '' })}
-          />
-        )}
-      </AnimatePresence>
+      {/* Non-blocking Toast */}
+      <Toast message={toastState?.message || null} type={toastState?.type} />
 
       {/* Navigation Sidebar Drawer */}
       <AnimatePresence>
