@@ -5,7 +5,7 @@ import React, { useState, useEffect, useRef, Suspense } from 'react';
 import PushNotificationRow from '@/components/push/PushNotificationRow';
 import PushEnableBanner from '@/components/push/PushEnableBanner';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { 
@@ -87,23 +87,45 @@ function SummaryCard({ onClick, Icon, iconClass, badge, badgeClass, label, child
 function StudentDashboardContent() {
   const { user } = useAuth();
   const { language } = useLanguage();
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const subjects = user?.subjects || [];
   const [selectedSubject, setSelectedSubject] = useState<string>('');
-  
-  const initialTab = (searchParams.get('tab') as any) || 'home';
-  const [activeTab, setActiveTab] = useState<'home' | 'attendance' | 'marks' | 'fees' | 'profile'>(
-    ['home', 'attendance', 'marks', 'fees', 'profile'].includes(initialTab) ? initialTab : 'home'
-  );
-  
+
+  const validStudentTabs = ['home', 'attendance', 'marks', 'fees', 'profile'];
+  const [activeTab, setActiveTab] = useState<'home' | 'attendance' | 'marks' | 'fees' | 'profile'>(() => {
+    const param = (searchParams.get('tab') || '').toLowerCase();
+    if (validStudentTabs.includes(param)) return param as any;
+    if (typeof window !== 'undefined') {
+      const saved = (sessionStorage.getItem('vtc_student_tab') || '').toLowerCase();
+      if (validStudentTabs.includes(saved)) return saved as any;
+    }
+    return 'home';
+  });
+
+  const syncStudentParams = (nextTab: string, nextSubject: string) => {
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.setItem('vtc_student_tab', nextTab);
+        if (nextSubject) sessionStorage.setItem('vtc_student_subject', nextSubject);
+      } catch {}
+    }
+    const params = new URLSearchParams();
+    if (nextTab) params.set('tab', nextTab);
+    if (nextSubject) params.set('subject', nextSubject);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
+
   const handleTabChange = (tab: any) => {
     setActiveTab(tab);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('tab', tab);
-      window.history.replaceState(null, '', url.pathname + url.search);
-    }
+    syncStudentParams(tab, selectedSubject);
+  };
+
+  const handleSubjectChange = (sub: string) => {
+    setSelectedSubject(sub);
+    syncStudentParams(activeTab, sub);
   };
 
   const [attendance, setAttendance] = useState<AttendanceRecord[]>([]);
@@ -235,17 +257,20 @@ function StudentDashboardContent() {
     return date.toLocaleDateString('default', { month: 'long', year: 'numeric' });
   };
 
-  // Handle deep-linked tab auto-select and subject parameter
+  // Handle deep-linked tab auto-select and subject parameter (with sessionStorage fallback)
   useEffect(() => {
-    const subjectParam = searchParams.get('subject');
+    const subjectParam = searchParams.get('subject') || '';
+    const savedSubject = typeof window !== 'undefined' ? (sessionStorage.getItem('vtc_student_subject') || '') : '';
     if (subjectParam && subjects.includes(subjectParam)) {
       setSelectedSubject(subjectParam);
+    } else if (savedSubject && subjects.includes(savedSubject) && !selectedSubject) {
+      setSelectedSubject(savedSubject);
     } else if (subjects.length > 0 && !selectedSubject) {
       setSelectedSubject(subjects[0]);
     }
 
-    const tab = searchParams.get('tab');
-    if (tab && ['home', 'attendance', 'marks', 'fees', 'profile'].includes(tab)) {
+    const tab = (searchParams.get('tab') || '').toLowerCase();
+    if (tab && validStudentTabs.includes(tab)) {
       setActiveTab(tab as any);
     }
   }, [searchParams, subjects]);
@@ -382,7 +407,7 @@ function StudentDashboardContent() {
             {subjects.map((sub) => (
               <button
                 key={sub}
-                onClick={() => setSelectedSubject(sub)}
+                onClick={() => handleSubjectChange(sub)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl transition-all border shrink-0 cursor-pointer ${
                   selectedSubject === sub
                     ? 'bg-[#8B5CF6] text-white border-[#8B5CF6] shadow-sm'

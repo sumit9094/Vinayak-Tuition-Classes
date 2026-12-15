@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, Suspense } from 'react';
 import PushNotificationRow from '@/components/push/PushNotificationRow';
 import PushEnableBanner from '@/components/push/PushEnableBanner';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { 
@@ -52,6 +52,8 @@ export default function TeacherDashboardPage() {
 function TeacherDashboardContent() {
   const { user } = useAuth();
   const { language } = useLanguage();
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const isGj = language === 'GJ';
 
@@ -73,19 +75,56 @@ function TeacherDashboardContent() {
   const [activeBranch, setActiveBranch] = useState<string>('');
   const [activeStandard, setActiveStandard] = useState<string>('');
   const [activeSubject, setActiveSubject] = useState<string>('');
-  
-  const initialTab = (searchParams.get('tab') as any) || 'home';
-  const [activeTab, setActiveTab] = useState<'home' | 'attendance' | 'marks' | 'profile'>(
-    ['home', 'attendance', 'marks', 'profile'].includes(initialTab) ? initialTab : 'home'
-  );
+
+  const validTeacherTabs = ['home', 'attendance', 'marks', 'profile'];
+  const [activeTab, setActiveTab] = useState<'home' | 'attendance' | 'marks' | 'profile'>(() => {
+    const param = (searchParams.get('tab') || '').toLowerCase();
+    if (validTeacherTabs.includes(param)) return param as any;
+    if (typeof window !== 'undefined') {
+      const saved = (sessionStorage.getItem('vtc_teacher_tab') || '').toLowerCase();
+      if (validTeacherTabs.includes(saved)) return saved as any;
+    }
+    return 'home';
+  });
+
+  const syncTeacherParams = (nextTab: string, nextBranch: string, nextStd: string, nextSub: string) => {
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.setItem('vtc_teacher_tab', nextTab);
+        if (nextBranch) sessionStorage.setItem('vtc_teacher_branch', nextBranch);
+        if (nextStd) sessionStorage.setItem('vtc_teacher_standard', nextStd);
+        if (nextSub) sessionStorage.setItem('vtc_teacher_subject', nextSub);
+      } catch {}
+    }
+    const params = new URLSearchParams();
+    if (nextTab) params.set('tab', nextTab);
+    if (nextBranch) params.set('branch', nextBranch);
+    if (nextStd) params.set('standard', nextStd);
+    if (nextSub) params.set('subject', nextSub);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+  };
 
   const handleTabChange = (tab: any) => {
     setActiveTab(tab);
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      url.searchParams.set('tab', tab);
-      window.history.replaceState(null, '', url.pathname + url.search);
-    }
+    syncTeacherParams(tab, activeBranch, activeStandard, activeSubject);
+  };
+
+  const handleBranchChange = (br: string) => {
+    setActiveBranch(br);
+    syncTeacherParams(activeTab, br, activeStandard, activeSubject);
+  };
+
+  const handleStandardChange = (std: string) => {
+    setActiveStandard(std);
+    const avail = getAvailableSubjects(std);
+    const nextSub = avail.includes(activeSubject) ? activeSubject : (avail[0] || '');
+    setActiveSubject(nextSub);
+    syncTeacherParams(activeTab, activeBranch, std, nextSub);
+  };
+
+  const handleSubjectChange = (sub: string) => {
+    setActiveSubject(sub);
+    syncTeacherParams(activeTab, activeBranch, activeStandard, sub);
   };
   
   const [students, setStudents] = useState<Student[]>([]);
@@ -122,15 +161,29 @@ function TeacherDashboardContent() {
   const [gridAttendance, setGridAttendance] = useState<Record<string, 'present' | 'absent'>>({});
   const [gridMarks, setGridMarks] = useState<Record<string, string>>({});
 
-  // Set default values on load
+  // Set default values on load (restoring from URL or sessionStorage when valid)
   useEffect(() => {
     if (assignedBranches.length > 0 && !activeBranch) {
-      setActiveBranch(assignedBranches[0]);
+      const urlBranch = searchParams.get('branch') || '';
+      const savedBranch = typeof window !== 'undefined' ? (sessionStorage.getItem('vtc_teacher_branch') || '') : '';
+      const nextBranch = assignedBranches.includes(urlBranch)
+        ? urlBranch
+        : assignedBranches.includes(savedBranch)
+          ? savedBranch
+          : assignedBranches[0];
+      setActiveBranch(nextBranch);
     }
     if (assignedStandards.length > 0 && !activeStandard) {
-      setActiveStandard(assignedStandards[0]);
+      const urlStd = searchParams.get('standard') || '';
+      const savedStd = typeof window !== 'undefined' ? (sessionStorage.getItem('vtc_teacher_standard') || '') : '';
+      const nextStd = assignedStandards.includes(urlStd)
+        ? urlStd
+        : assignedStandards.includes(savedStd)
+          ? savedStd
+          : assignedStandards[0];
+      setActiveStandard(nextStd);
     }
-  }, [assignedBranches, activeBranch, assignedStandards, activeStandard]);
+  }, [assignedBranches, activeBranch, assignedStandards, activeStandard, searchParams]);
 
   // Update active subject when standard changes
   useEffect(() => {
@@ -138,7 +191,14 @@ function TeacherDashboardContent() {
       const avail = getAvailableSubjects(activeStandard);
       if (avail.length > 0) {
         if (!avail.includes(activeSubject)) {
-          setActiveSubject(avail[0]);
+          const urlSub = searchParams.get('subject') || '';
+          const savedSub = typeof window !== 'undefined' ? (sessionStorage.getItem('vtc_teacher_subject') || '') : '';
+          const nextSub = avail.includes(urlSub)
+            ? urlSub
+            : avail.includes(savedSub)
+              ? savedSub
+              : avail[0];
+          setActiveSubject(nextSub);
         }
       } else {
         setActiveSubject('');
@@ -146,7 +206,7 @@ function TeacherDashboardContent() {
     } else {
       setActiveSubject('');
     }
-  }, [activeStandard, activeSubject]);
+  }, [activeStandard, activeSubject, searchParams]);
 
   // Fetch student list and existing records when branch, standard, tab, date, or sync action changes
   const fetchStudentsAndExistingLogs = async () => {
@@ -481,7 +541,7 @@ function TeacherDashboardContent() {
                 {assignedBranches.map((br) => (
                   <button
                     key={br}
-                    onClick={() => setActiveBranch(br)}
+                    onClick={() => handleBranchChange(br)}
                     className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all border shrink-0 cursor-pointer ${
                       activeBranch === br
                         ? 'bg-[#8B5CF6] text-white border-[#8B5CF6] shadow-sm'
@@ -501,7 +561,7 @@ function TeacherDashboardContent() {
               {assignedStandards.map((std, idx) => (
                 <button
                   key={std}
-                  onClick={() => setActiveStandard(std)}
+                  onClick={() => handleStandardChange(std)}
                   className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all border shrink-0 cursor-pointer ${
                     activeStandard === std
                       ? 'bg-[#8B5CF6] text-white border-[#8B5CF6] shadow-sm'
@@ -518,7 +578,7 @@ function TeacherDashboardContent() {
                 {getAvailableSubjects(activeStandard).map((sub) => (
                   <button
                     key={sub}
-                    onClick={() => setActiveSubject(sub)}
+                    onClick={() => handleSubjectChange(sub)}
                     className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all border shrink-0 cursor-pointer ${
                       activeSubject === sub
                         ? 'bg-[#8B5CF6] text-white border-[#8B5CF6] shadow-sm'

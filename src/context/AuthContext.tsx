@@ -113,6 +113,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = async () => {
     setIsLoading(true);
     try {
+      if (typeof window !== 'undefined') {
+        [
+          'vtc_admin_section',
+          'vtc_teacher_tab',
+          'vtc_teacher_branch',
+          'vtc_teacher_standard',
+          'vtc_teacher_subject',
+          'vtc_student_tab',
+          'vtc_student_subject',
+        ].forEach((k) => sessionStorage.removeItem(k));
+      }
       await unsubscribeCurrentDevice();
       await fetch('/api/auth/logout', { method: 'POST' });
     } catch (err) {

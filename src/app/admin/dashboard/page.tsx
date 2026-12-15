@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, Suspense } from 'react';
 import PushNotificationRow from '@/components/push/PushNotificationRow';
 import PushEnableBanner from '@/components/push/PushEnableBanner';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { 
@@ -122,13 +122,27 @@ function toTitleCase(str: string) {
 function AdminDashboardContent() {
   const { user, logout } = useAuth();
   const { language } = useLanguage();
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const tabParam = searchParams.get('tab');
   const validTabs = ['students', 'teachers', 'enquiries', 'reviews', 'attendance', 'marks', 'fees', 'claims', 'gallery'];
-  const initialTab = tabParam && validTabs.includes(tabParam.toLowerCase()) ? tabParam.toLowerCase() : null;
 
-  const [activeTab, setActiveTab] = useState<string | null>(initialTab);
+  const [activeTab, setActiveTab] = useState<string | null>(() => {
+    const param = (searchParams.get('section') || searchParams.get('tab') || '').toLowerCase();
+    if (param && validTabs.includes(param)) return param;
+    if (typeof window !== 'undefined') {
+      const saved = (sessionStorage.getItem('vtc_admin_section') || '').toLowerCase();
+      if (saved && validTabs.includes(saved)) return saved;
+    }
+    return null;
+  });
+
+  useEffect(() => {
+    if (activeTab && !searchParams.get('section')) {
+      router.replace(`${pathname}?section=${encodeURIComponent(activeTab)}`, { scroll: false });
+    }
+  }, []);
   const [isNavDrawerOpen, setIsNavDrawerOpen] = useState<boolean>(false);
   const [expandedCardId, setExpandedCardId] = useState<string | null>(null);
   const [showSearch, setShowSearch] = useState<boolean>(false);
@@ -146,14 +160,12 @@ function AdminDashboardContent() {
   const handleTabChange = (tab: any) => {
     setActiveTab(tab);
     if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      if (tab) {
-        url.searchParams.set('tab', tab);
-      } else {
-        url.searchParams.delete('tab');
-      }
-      window.history.replaceState(null, '', url.pathname + url.search);
+      try {
+        if (tab) sessionStorage.setItem('vtc_admin_section', tab);
+        else sessionStorage.removeItem('vtc_admin_section');
+      } catch {}
     }
+    router.replace(tab ? `${pathname}?section=${encodeURIComponent(tab)}` : pathname, { scroll: false });
   };
 
   const SECTION_INFO: Record<string, { labelEN: string; labelGJ: string; icon: any; desc: string }> = {
