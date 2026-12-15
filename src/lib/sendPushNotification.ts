@@ -91,12 +91,7 @@ export async function sendPushToUser(
         const result = await webPush.sendNotification(pushSubscription, jsonPayload, {
           TTL: 259200, // 3 days
           urgency: 'high',
-          topic: 'vtc-alert',
           contentEncoding: 'aes128gcm',
-          headers: {
-            'Urgency': 'high',
-            'Topic': 'vtc-alert'
-          }
         });
         const code = String(result.statusCode || 201);
         summary.sent += 1;

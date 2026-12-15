@@ -2,12 +2,20 @@ import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching';
 
 declare const self: any;
 
-const STATIC_CACHE = 'vtc-static-v2';
-const IMG_CACHE = 'vtc-img-v2';
-const PAGES_CACHE = 'vtc-pages-v2';
-const API_CACHE = 'vtc-api-v2';
+const STATIC_CACHE = 'vtc-static-v3';
+const IMG_CACHE = 'vtc-img-v3';
+const PAGES_CACHE = 'vtc-pages-v3';
+const API_CACHE = 'vtc-api-v3';
 const ALLOWED_CACHES = [STATIC_CACHE, IMG_CACHE, PAGES_CACHE, API_CACHE];
-const PUBLIC_CACHEABLE_PAGES = ['/', '/gallery', '/login-select', '/offline'];
+const CACHEABLE_PAGES = [
+  '/',
+  '/gallery',
+  '/login-select',
+  '/offline',
+  '/student/dashboard',
+  '/teacher/dashboard',
+  '/admin/dashboard',
+];
 
 const DEFAULT_VAPID_PUBLIC_KEY =
   'BMoGwGL1vbYPUVtZJuua1j0UISy8hFs3B_z24EFw16DBiUjeFFyGPyp77PyHAu9cDCJu2CADw7CmPdzmP-3yC1U';
@@ -27,10 +35,14 @@ function isAllowedApiGet(pathname: string): boolean {
   if (pathname === '/api/attendance') return true;
   if (pathname === '/api/marks') return true;
   if (pathname === '/api/students') return true;
+  if (pathname === '/api/teachers') return true;
+  if (pathname === '/api/admission-enquiry') return true;
+  if (pathname === '/api/reviews' || pathname === '/api/reviews/pending') return true;
+  if (pathname === '/api/gallery') return true;
+  if (pathname === '/api/settings/upi') return true;
   if (
-    pathname.startsWith('/api/fees/') &&
+    (pathname === '/api/fees' || pathname.startsWith('/api/fees/')) &&
     !pathname.startsWith('/api/fees/receipt/') &&
-    !pathname.startsWith('/api/fees/claims') &&
     !pathname.startsWith('/api/fees/notify-payment') &&
     !pathname.startsWith('/api/fees/remind')
   ) {
@@ -149,13 +161,13 @@ self.addEventListener('fetch', (event: any) => {
     return;
   }
 
-  // 3. API GET allowlist -> network-first (5s timeout), cache 200 JSON, X-Served-From: cache on fallback
+  // 3. API GET allowlist -> network-first (10s timeout), cache 200 JSON, X-Served-From: cache on fallback
   if (url.pathname.startsWith('/api/')) {
     if (!isAllowedApiGet(url.pathname)) return;
     event.respondWith(
       caches.open(API_CACHE).then(async (cache) => {
         try {
-          const net = await fetchWithTimeout(request, 5000);
+          const net = await fetchWithTimeout(request, 10000);
           const ct = net.headers.get('content-type') || '';
           if (net.status === 200 && ct.includes('application/json')) {
             await cache.put(request, net.clone());
@@ -182,18 +194,18 @@ self.addEventListener('fetch', (event: any) => {
     return;
   }
 
-  // 4. Navigation requests -> network-first (4s timeout), cache only public routes, fallback to /offline
+  // 4. Navigation requests -> network-first (15s timeout), cache app shell & public routes by pathname, fallback to /offline
   if (request.mode === 'navigate') {
     event.respondWith(
       caches.open(PAGES_CACHE).then(async (cache) => {
         try {
-          const net = await fetchWithTimeout(request, 4000);
-          if (net && net.status === 200 && PUBLIC_CACHEABLE_PAGES.includes(url.pathname)) {
-            await cache.put(request, net.clone());
+          const net = await fetchWithTimeout(request, 15000);
+          if (net && net.status === 200 && CACHEABLE_PAGES.includes(url.pathname)) {
+            await cache.put(url.pathname, net.clone());
           }
           return net;
         } catch {
-          const cached = await cache.match(request);
+          const cached = (await cache.match(url.pathname)) || (await cache.match(request));
           if (cached) return cached;
           const offlinePage = await cache.match('/offline');
           return (

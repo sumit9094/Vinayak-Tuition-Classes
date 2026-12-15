@@ -9,8 +9,28 @@ export async function clearOfflineApiCache(): Promise<void> {
     navigator.serviceWorker?.controller?.postMessage({ type: 'CLEAR_API_CACHE' });
   } catch {}
   try {
-    await caches?.delete('vtc-api-v2');
+    await caches?.delete('vtc-api-v3');
   } catch {}
+}
+
+const OFFLINE_USER_KEY = 'vtc_offline_user_v1';
+
+function saveOfflineUser(u: User | null) {
+  if (typeof window === 'undefined') return;
+  try {
+    if (u) localStorage.setItem(OFFLINE_USER_KEY, JSON.stringify(u));
+    else localStorage.removeItem(OFFLINE_USER_KEY);
+  } catch {}
+}
+
+function readOfflineUser(): User | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(OFFLINE_USER_KEY);
+    return raw ? (JSON.parse(raw) as User) : null;
+  } catch {
+    return null;
+  }
 }
 
 export interface User {
@@ -58,13 +78,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         });
         if (response.ok) {
           const data = await response.json();
-          setUser({ ...data.user, type: data.type });
-        } else {
+          const authedUser: User = { ...data.user, type: data.type };
+          saveOfflineUser(authedUser);
+          setUser(authedUser);
+        } else if (response.status === 401 || response.status === 403) {
+          saveOfflineUser(null);
           setUser(null);
+        } else {
+          setUser(readOfflineUser());
         }
       } catch (e) {
         console.error('Session check failed', e);
-        setUser(null);
+        setUser(readOfflineUser());
       } finally {
         setIsLoading(false);
       }
@@ -86,6 +111,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const data = await response.json();
         await clearOfflineApiCache();
         const studentUser: User = { ...data.student, type: 'student' };
+        saveOfflineUser(studentUser);
         setUser(studentUser);
         return studentUser;
       }
@@ -101,6 +127,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const data = await response.json();
         await clearOfflineApiCache();
         const staffUser: User = { ...data.user, type: 'staff' };
+        saveOfflineUser(staffUser);
         setUser(staffUser);
         return staffUser;
       }
@@ -147,6 +174,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       await unsubscribeCurrentDevice();
       await clearOfflineApiCache();
+      saveOfflineUser(null);
       await fetch('/api/auth/logout', { method: 'POST' });
     } catch (err) {
       console.error('Logout error:', err);
