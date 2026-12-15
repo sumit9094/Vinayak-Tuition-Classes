@@ -1,180 +1,91 @@
-<div align="center">
+# Vinayak Tuition Classes
 
-<img src="public/logo.png" alt="Vinayak Tuition Classes Logo" width="100" height="100" style="border-radius:16px"/>
+A mobile-first, bilingual (English / Gujarati) coaching institute management platform and Progressive Web App (PWA) for **Vinayak Tuition Classes, Kalol**.
 
-# 🎓 Vinayak Tuition Classes
+[![Next.js](https://img.shields.io/badge/Next.js-16.2.7-black?logo=next.js)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4.1-38BDF8?logo=tailwindcss)](https://tailwindcss.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_9.7.4-47A248?logo=mongodb)](https://www.mongodb.com/)
+[![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?logo=vercel)](https://vinayak-tuition.vercel.app)
 
-### Premium Coaching Institute — Kalol, Gandhinagar, Gujarat
-
-[![Live Demo](https://img.shields.io/badge/🚀%20Live%20Demo-vinayak--tuition.vercel.app-8B5CF6?style=for-the-badge)](https://vinayak-tuition.vercel.app)
-[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=for-the-badge&logo=mongodb)](https://www.mongodb.com/)
-[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-000000?style=for-the-badge&logo=vercel)](https://vercel.com/)
-
-</div>
+**Live Site:** [https://vinayak-tuition.vercel.app](https://vinayak-tuition.vercel.app)
 
 ---
 
-## 📌 Project Overview
+## 📖 Overview
 
-**Vinayak Tuition Classes** is a full-stack web platform built for a premium coaching institute in Kalol, Gujarat. It handles everything — from a public-facing website with admission forms to a complete internal management system for students, teachers, and admins.
+Vinayak Tuition Classes digitizes daily academic operations across **Primary, Secondary, and Higher Secondary (Std. 1–12, English & Gujarati Medium, Commerce)** batches in Kalol, Gujarat. It provides a public institute website, role-based portals for Students, Teachers, and Administrators, PDF fee receipts, UPI fee claim workflows, Web Push alerts, and read-only offline PWA support.
 
-The platform is a **Progressive Web App (PWA)** — it can be installed on any Android or iPhone like a native app, works offline, and sends push notifications.
-
----
-
-## 🌐 Live Application
-
-| Portal | URL |
-|---|---|
-| 🏠 Public Website | [vinayak-tuition.vercel.app](https://vinayak-tuition.vercel.app) |
-| 🎓 Student Login | [vinayak-tuition.vercel.app/login](https://vinayak-tuition.vercel.app/login) |
-| 👨‍🏫 Teacher Login | [vinayak-tuition.vercel.app/login](https://vinayak-tuition.vercel.app/login) |
-| 🛡️ Admin Dashboard | [vinayak-tuition.vercel.app/admin/dashboard](https://vinayak-tuition.vercel.app/admin/dashboard) |
+| Role | Access | Capabilities |
+| :--- | :--- | :--- |
+| **Public Visitor** | Open (`/`, `/gallery`, `/login-select`) | View courses, toppers, gallery, approved reviews, and submit admission enquiries or reviews |
+| **Student** | `/student/dashboard` | View attendance, test marks & trend chart, fee status, pay via UPI & submit claim, download PDF receipts, manage push alerts |
+| **Teacher** | `/teacher/dashboard` | Filter students by branch/standard/subject, mark bulk attendance, enter test marks, manage push alerts |
+| **Admin** | `/admin/dashboard` | Full management of students, teachers, admissions, reviews, attendance, marks, fees, payment claims, gallery, UPI settings, CSV export, WhatsApp/push fee reminders |
 
 ---
 
-## ✨ Features
+## ✨ Features by Role
 
-### 🏠 Public Website
-- **Bilingual Support** — Full English & Gujarati (GU) language toggling
-- **Online Admission Form** — Students can apply for Std. 1–12 online; admin gets instant notification
-- **Student Reviews & Testimonials** — Submit and display reviews (admin approval required)
-- **Photo Gallery** — Classroom activities, events, and sessions with Cloudinary image hosting
-- **WhatsApp Integration** — Direct quick contact button
-- **Dark / Light Mode** — System-aware theme with manual toggle
-- **SEO Optimized** — Sitemap, robots.txt, Open Graph meta tags
+### 🌐 Public Website
+- Bilingual **English / Gujarati** toggle and **Light / Dark** theme across all pages.
+- Hero, Why Choose Us, About Us, Toppers showcase (Std. 10 & Std. 12), Courses (Primary, Secondary, Higher Secondary Commerce), Mediums, and Branches/Contact with Maps & WhatsApp links.
+- Public **Admission Enquiry** form (`POST /api/admission-enquiry`) and **Student Review** submission (`POST /api/reviews`) with instant response and background admin notifications.
+- Public **Gallery** (`/gallery`) backed by Cloudinary-hosted images.
 
-### 🎓 Student Portal
-- Personalized **Dashboard** with profile overview
-- **Marks / Results** — Subject-wise marks display with grade calculation
-- **Attendance Tracker** — Monthly attendance percentage and calendar view
-- **Fee Management** — View fee status (Paid/Pending), submit payment claims
-- **Fee Receipt Download** — Auto-generated PDF receipt with QR code
-- **Push Notifications** — Real-time alerts for marks, fees, and announcements
+### 🎓 Student Portal (`/student/dashboard`)
+- **Home**: 2×2 summary cards (Attendance rate, Latest test score, Tuition fees pending/paid, Student profile) with subject filter chips.
+- **Attendance**: Subject-wise present/absent history with attendance percentage.
+- **Marks**: Test score history and score trend visualization (`TrendChart`).
+- **Fees & Receipts**: Monthly fee status, UPI QR / intent payment modal, transaction ID (UTR) claim submission (`POST /api/fees/notify-payment`), and PDF fee receipt download (`GET /api/fees/receipt/[paymentId]`).
+- **Profile**: Student details, subjects, and Web Push notification toggle.
 
-### 👨‍🏫 Teacher Portal
-- View assigned **student list** and their details
-- Mark and update **attendance** for each student
-- Add and update **marks** (subject-wise)
-- Access **student fee status**
+### 👩‍🏫 Teacher Portal (`/teacher/dashboard`)
+- Branch, standard, and subject selectors persisted in URL query & `sessionStorage` across refreshes.
+- Bulk **Attendance** marking (`POST /api/attendance`) with **Mark All Present / Absent** and automatic student push notifications.
+- Bulk **Test Marks** entry (`POST /api/marks`) with automatic student push notifications.
+- **Profile**: Assigned branches, standards, and Web Push notification toggle.
 
-### 🛡️ Admin Dashboard
-- **Student Management** — Add, edit, delete students; set class and batch
-- **Teacher Management** — Add and manage teachers; assign to classes
-- **Fee Management** — Record payments, generate receipts, send reminders
-- **Fee Payment Claims** — Approve/reject student-submitted payment claims
-- **Marks Management** — Enter marks for all subjects for any student
-- **Attendance Management** — Full attendance records with monthly summaries
-- **Gallery Management** — Upload/delete gallery images (Cloudinary integration)
-- **Admission Enquiries** — View and manage all online admission applications
-- **Push Notification System** — Send instant alerts to students or all users
-- **Review Moderation** — Approve or reject student/parent reviews before publishing
-- **UPI Settings** — Update UPI payment ID shown on student fee payment page
+### 🛡️ Admin Portal (`/admin/dashboard`)
+- Overview tiles with **Needs Attention** counters (unread admission enquiries, pending UPI payment claims, pending reviews).
+- **Students & Teachers**: Create, view, search, and delete student/faculty accounts; **CSV export** for student records.
+- **Fees & Claims**: Record cash/online payments, approve or reject student UPI payment claims (`PUT /api/fees/claims/[id]`), send **WhatsApp** or **Web Push** fee reminders (`POST /api/fees/remind`), and configure UPI ID / payee name with OTP verification.
+- **Admissions, Reviews & Gallery**: Review/delete enquiries, approve/delete student reviews, and upload/delete gallery photos.
+- **Attendance & Marks Logs**: Inspect attendance and marks records by branch, standard, subject, and date.
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Category | Technology |
-|---|---|
-| **Framework** | [Next.js 16](https://nextjs.org/) (App Router) |
-| **Language** | [TypeScript 5](https://www.typescriptlang.org/) |
-| **Styling** | [Tailwind CSS 3](https://tailwindcss.com/) |
-| **Database** | [MongoDB Atlas](https://www.mongodb.com/) via [Mongoose](https://mongoosejs.com/) |
-| **Authentication** | JWT (JSON Web Tokens) + bcrypt password hashing |
-| **Email Service** | [Resend](https://resend.com/) (Forgot password, notifications) |
-| **Image Hosting** | [Cloudinary](https://cloudinary.com/) |
-| **PDF Generation** | [PDFKit](https://pdfkit.org/) (Fee receipts with QR code) |
-| **Push Notifications** | Web Push API + VAPID keys + [web-push](https://www.npmjs.com/package/web-push) |
-| **Animations** | [Framer Motion](https://www.framer.com/motion/) |
-| **Icons** | [Lucide React](https://lucide.dev/) |
-| **PWA** | [@ducanh2912/next-pwa](https://www.npmjs.com/package/@ducanh2912/next-pwa) + Workbox |
-| **Deployment** | [Vercel](https://vercel.com/) |
+| Layer | Technology | Version (`package.json`) |
+| :--- | :--- | :--- |
+| **Framework** | Next.js (App Router) | `^16.2.7` |
+| **Language** | TypeScript | `^5` |
+| **UI & Styling** | React / Tailwind CSS / Lucide Icons / Framer Motion | `^18.2.0` / `^3.4.1` / `^0.300.0` / `^11.0.0` |
+| **Database** | MongoDB + Mongoose | `^9.7.4` |
+| **Auth & Security** | `jsonwebtoken` + `bcryptjs` | `^9.0.3` / `^3.0.3` |
+| **PWA & Push** | `@ducanh2912/next-pwa` + `web-push` | `^10.2.9` / `^3.6.7` |
+| **PDF & QR** | `pdfkit` / `@react-pdf/renderer` + `qrcode` | `^0.19.1` / `^3.4.5` / `^1.5.4` |
+| **Media & Email** | `cloudinary` + `resend` | `^2.10.0` / `^6.17.2` |
 
 ---
 
-## 📂 Project Structure
+## 📁 Project Structure
 
-```
-vinayak-tuition-classes/
-│
-├── public/                        # Static assets
-│   ├── manifest.json              # PWA manifest
-│   ├── sw.js                      # Compiled Service Worker
-│   ├── logo.png                   # App logo
-│   ├── badge.png                  # Notification badge icon
-│   └── ...                        # Other images
-│
-├── worker/
-│   └── sw.ts                      # Service Worker source (push notifications)
-│
-├── scripts/
-│   └── create-admin.ts            # Script to seed admin user in DB
-│
+```text
+├── public/                 # Static assets, manifest.json, icons, and compiled sw.js
+├── scripts/                # Utility scripts (admin seeding, VAPID check, DB/PDF tests)
 ├── src/
-│   ├── app/                       # Next.js App Router
-│   │   ├── page.tsx               # 🏠 Public Homepage
-│   │   ├── gallery/               # 📸 Gallery Page
-│   │   ├── login/                 # 🔐 Login Page
-│   │   ├── login-select/          # Choose Student / Teacher login
-│   │   ├── register/              # Student Registration
-│   │   ├── forgot-password/       # Forgot Password
-│   │   ├── reset-password/        # Reset Password (via email link)
-│   │   ├── student/dashboard/     # 🎓 Student Portal
-│   │   ├── teacher/dashboard/     # 👨‍🏫 Teacher Portal
-│   │   ├── admin/dashboard/       # 🛡️ Admin Dashboard
-│   │   ├── privacy-policy/        # Privacy Policy
-│   │   ├── terms-of-service/      # Terms of Service
-│   │   ├── sitemap.ts             # Auto-generated Sitemap
-│   │   └── robots.ts              # Robots.txt
-│   │
-│   ├── api/                       # Backend API Routes
-│   │   ├── auth/                  # Login, Logout, Register, Password Reset
-│   │   ├── students/              # Student CRUD
-│   │   ├── teachers/              # Teacher CRUD
-│   │   ├── fees/                  # Fees, Payments, Receipts, Reminders
-│   │   ├── marks/                 # Marks CRUD
-│   │   ├── attendance/            # Attendance CRUD
-│   │   ├── gallery/               # Gallery Image Upload/Delete
-│   │   ├── reviews/               # Reviews (Submit, Approve, Pending)
-│   │   ├── admission-enquiry/     # Admission Form Submissions
-│   │   ├── push/                  # Push Notification Subscribe/Send/Test
-│   │   └── settings/upi/          # UPI Payment Settings
-│   │
-│   ├── components/
-│   │   ├── layout/                # Header & Footer
-│   │   ├── sections/              # Homepage Sections (Hero, About, Courses, etc.)
-│   │   ├── ui/                    # Reusable UI (GlassCard, CursorGlow, etc.)
-│   │   └── NotificationOptIn.tsx  # Push Notification permission banner
-│   │
-│   ├── context/
-│   │   ├── AuthContext.tsx        # Authentication state (logged-in user)
-│   │   ├── ThemeContext.tsx       # Dark/Light mode
-│   │   └── LanguageContext.tsx    # EN/GU language toggle
-│   │
-│   ├── lib/
-│   │   ├── mongodb.ts             # MongoDB connection
-│   │   ├── auth.ts                # JWT utility functions
-│   │   ├── pdfGenerator.ts        # PDFKit fee receipt generator
-│   │   └── sendPushNotification.ts # Web Push notification sender
-│   │
-│   └── models/                    # Mongoose DB Schemas
-│       ├── Student.ts
-│       ├── Teacher.ts
-│       ├── Admin.ts
-│       ├── Fee.ts
-│       ├── Marks.ts
-│       ├── Attendance.ts
-│       ├── Review.ts
-│       ├── Gallery.ts
-│       ├── AdmissionEnquiry.ts
-│       └── PushSubscription.ts
-│
-├── next.config.mjs                # Next.js config (PWA, Turbopack)
-├── tailwind.config.ts             # Tailwind configuration
-└── tsconfig.json                  # TypeScript configuration
+│   ├── app/                # Next.js App Router pages and /api/* route handlers
+│   ├── components/         # Shared UI, home sections, PDF, and push/offline components
+│   ├── context/            # AuthContext, ThemeContext, LanguageContext
+│   ├── hooks/              # Custom hooks (usePushSubscription)
+│   ├── lib/                # DB connection, auth/JWT helpers, push sender, offline guard
+│   └── models/             # Mongoose schemas
+├── worker/                 # Custom Service Worker source (worker/sw.ts)
+├── middleware.ts           # Route protection and role checks
+├── next.config.mjs         # Next.js, PWA InjectManifest, and SW cache headers config
+└── vercel.json             # Vercel project configuration
 ```
 
 ---
@@ -182,141 +93,117 @@ vinayak-tuition-classes/
 ## 🚀 Getting Started
 
 ### Prerequisites
+- Node.js 20+ and npm
+- A MongoDB Atlas (or local MongoDB) database
 
-- **Node.js** v18 or higher
-- **MongoDB Atlas** account (free tier works fine)
-- **Cloudinary** account (free tier for image uploads)
-- **Resend** account (free tier for emails)
+### Installation & Local Development
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Create `.env.local` from `.env.example` and fill in your credentials:
+   ```bash
+   cp .env.example .env.local
+   ```
+3. (Optional) Seed the initial admin user:
+   ```bash
+   npm run seed:admin
+   ```
+4. Run the development server:
+   ```bash
+   npm run dev
+   ```
+5. Build, start production server, or lint:
+   ```bash
+   npm run build
+   npm run start
+   npm run lint
+   ```
 
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/sumit9094/Vinayak-Tuition-Classes.git
-cd "Vinayak Tuition Classes"
-```
-
-### 2. Install Dependencies
-
-```bash
-npm install
-```
-
-### 3. Setup Environment Variables
-
-Create a `.env.local` file in the project root:
-
-```env
-# ── Database ──────────────────────────────────────────
-MONGODB_URI=mongodb+srv://<user>:<password>@cluster.mongodb.net/vinayak-tuition
-
-# ── Authentication ────────────────────────────────────
-JWT_SECRET=your_super_secret_jwt_key_here
-
-# ── Email (Resend) ────────────────────────────────────
-RESEND_API_KEY=re_xxxxxxxxxxxxxxxxxxxxxxxx
-EMAIL_FROM=noreply@yourdomain.com
-
-# ── Cloudinary (Image Uploads) ────────────────────────
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-
-# ── Web Push Notifications (VAPID) ────────────────────
-NEXT_PUBLIC_VAPID_PUBLIC_KEY=your_vapid_public_key
-VAPID_PRIVATE_KEY=your_vapid_private_key
-VAPID_SUBJECT=mailto:your@email.com
-
-# ── App URL ───────────────────────────────────────────
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-```
-
-> **Generate VAPID Keys:** Run `npx web-push generate-vapid-keys` to generate your VAPID key pair.
-
-### 4. Create Admin User
-
-```bash
-npm run seed:admin
-```
-
-This seeds the first admin account into the database.
-
-### 5. Run Development Server
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
----
-
-## 📦 Build & Deploy
-
-### Production Build (Local)
-
-```bash
-npm run build
-npm run start
-```
-
-### Deploy to Vercel
-
-```bash
-npx vercel --prod
-```
-
-Make sure to add all the `.env.local` variables in your **Vercel Project Settings → Environment Variables**.
-
----
-
-## 📱 PWA (Install as App)
-
-This app is a fully functional **Progressive Web App**:
-
-- Open [vinayak-tuition.vercel.app](https://vinayak-tuition.vercel.app) in Chrome on Android
-- Tap the **"Add to Home Screen"** banner or use the browser menu
-- The app will install like a native app with an icon on your home screen
-- Works **offline** for cached pages
-- Receives **push notifications** (requires permission)
+> **Note:** Real `.env*` files are gitignored in `.gitignore`. Never commit `.env.local` or secrets.
 
 ---
 
 ## 🔔 Push Notifications
 
-The system uses **Web Push API** with VAPID keys:
-
-- Students are prompted to enable notifications on login
-- Notifications are sent server-side for: fee reminders, marks updates, and announcements
-- The Service Worker (`worker/sw.ts`) handles background push events
-
-> **Note:** For background notifications to work reliably on Android, Chrome must be allowed to run in the background in device Battery Settings (set Chrome to "Unrestricted / No restrictions").
-
----
-
-## 🔐 Authentication & Security
-
-- Passwords are hashed using **bcrypt** (no plain-text storage)
-- Sessions managed via **HTTP-only JWT cookies** (XSS-safe)
-- Role-based access control: `admin`, `teacher`, `student`
-- Password reset via secure email link with expiring tokens
-- Protected routes via **Next.js Middleware**
+- **Generate VAPID Keys:**
+  ```bash
+  npx web-push generate-vapid-keys
+  ```
+- **Required Environment Variables:** `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` (`mailto:...` or `https://...`). You can verify key consistency locally with `node scripts/check-vapid.mjs`.
+- **Enabling Notifications:** Logged-in users can enable or disable notifications from the dashboard home banner or the **Notifications** toggle in Profile / More.
+- **Delivery Behaviour:** Messages are sent with `TTL: 259200` (3 days) and `urgency: 'high'`. Expired (`404`/`410`) or mismatched-key subscriptions are automatically removed.
+- **Phone Tips (Android):** For best background delivery when the app is closed, install the app to the Home Screen, set Battery usage to **Unrestricted / Don't optimize** for Chrome and the installed app, enable **Autostart** if available, and avoid Force-stopping the app.
 
 ---
 
-## 📜 License
+## 📴 PWA & Offline Mode (Read-Only)
 
-This project is **private and proprietary**. All rights reserved by **Vinayak Tuition Classes**, Kalol, Gujarat.
-
----
-
-## 👨‍💻 Developer
-
-Built with ❤️ by **Sumit** — for Vinayak Tuition Classes
-
-[![GitHub](https://img.shields.io/badge/GitHub-sumit9094-181717?style=flat-square&logo=github)](https://github.com/sumit9094)
+- **Works Offline (Read-Only):**
+  - Public pages (`/`, `/gallery`, `/login-select`, `/offline`) and hashed `/_next/static/*` assets + images.
+  - Previously loaded student/teacher read data (`/api/attendance`, `/api/marks`, `/api/students`, `/api/fees/<studentId>`), served with `X-Served-From: cache` and an amber offline indicator banner.
+  - Uncached routes fall back to `/offline`.
+- **Requires Internet:**
+  - All write actions (marking attendance/marks, submitting enquiries/reviews, fee claims, payments, deletes, uploads, login/logout, and notification toggles) check `navigator.onLine` and ask the user to reconnect without queuing writes.
+- **Privacy:** The runtime API cache (`vtc-api-v2`) is cleared automatically on logout, on login, and whenever the active user ID changes.
 
 ---
 
-<div align="center">
-<sub>© 2024–2025 Vinayak Tuition Classes, Kalol, Gujarat. All rights reserved.</sub>
-</div>
+## 🗄️ Database
+
+Mongoose models in `src/models/`:
+- `User` — Staff accounts (`admin` and `teacher`) with assigned branches/standards/subject.
+- `Student` — Student profiles, standard, branch, medium, and enrolled subjects.
+- `Attendance` — Daily per-student subject attendance records.
+- `TestMark` — Student exam/unit test scores.
+- `FeePayment` — Monthly fee payment records and receipt numbers.
+- `PaymentClaim` — Student-submitted UPI transaction claims awaiting admin verification.
+- `AdmissionEnquiry` — Public admission enquiry submissions.
+- `Review` — Public student testimonials with admin approval flag.
+- `GalleryImage` — Cloudinary-backed gallery photo metadata.
+- `PushSubscription` — Per-device Web Push endpoints, keys, role, and `applicationServerKeyHash`.
+- `AppSettings` — Institute settings (such as UPI ID and payee name).
+- `PasswordResetToken` — Hashed, expiring tokens for password reset / UPI verification flows.
+
+**Recommendations:** Host MongoDB Atlas in **Mumbai (`ap-south-1`)** to match Vercel's Mumbai function region, and always take a database backup before running migrations or cleanup scripts.
+
+---
+
+## ☁️ Deployment
+
+- Hosted on **Vercel** (`vinayak-tuition.vercel.app`) connected to GitHub `main` (pushes to `main` auto-deploy).
+- Configure all variables from `.env.example` in **Vercel Project Settings → Environment Variables** before deploying.
+- **Rollback:** In the Vercel Dashboard, open **Deployments**, select a previous healthy production deployment, and click **Promote to Production**.
+
+---
+
+## 🔒 Security
+
+- Passwords are hashed with `bcryptjs` (`User` and `Student` models).
+- Sessions use signed JWTs stored in HTTP-only cookies (`auth_token`).
+- Route access and API endpoints enforce role checks (`student`, `teacher`, `admin`) via `middleware.ts` and server handlers.
+- Request payloads are validated on the server; no secrets, private keys, or credentials are stored in the repository.
+
+---
+
+## 🧰 Scripts (`scripts/`)
+
+| Script | Purpose |
+| :--- | :--- |
+| `check-vapid.mjs` | Validates VAPID key formats, client/server key match, and signing round-trip without printing values |
+| `cleanup-test-data.ts` | Cleans up test records from MongoDB |
+| `create-admin.ts` | Seeds an admin user using `ADMIN_EMAIL` and `ADMIN_PASSWORD` |
+| `download-fonts.js` | Downloads font files into `src/fonts` |
+| `generate-vapid-keys.ts` | Generates a fresh VAPID keypair via `web-push` |
+| `test-db.ts` | Tests MongoDB connectivity using `.env.local` |
+| `test-pdf-render.ts` | Tests `@react-pdf/renderer` fee receipt generation |
+| `test-pdfkit.ts` | Tests `pdfkit` PDF buffer generation |
+
+---
+
+## 🗺️ Roadmap & License
+
+- **Ideas:** Admin-authored notices/announcements with push alerts, teacher-targeted push alerts, and optional attendance summary exports.
+- **License:** Private project for Vinayak Tuition Classes. All rights reserved.
+
+Built by Sumit for Vinayak Tuition Classes, Kalol.
