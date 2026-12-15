@@ -1,7 +1,17 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { unsubscribeCurrentDevice } from '@/hooks/usePushSubscription';
+
+export async function clearOfflineApiCache(): Promise<void> {
+  if (typeof window === 'undefined') return;
+  try {
+    navigator.serviceWorker?.controller?.postMessage({ type: 'CLEAR_API_CACHE' });
+  } catch {}
+  try {
+    await caches?.delete('vtc-api-v2');
+  } catch {}
+}
 
 export interface User {
   _id: string;
@@ -30,6 +40,15 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const prevUidRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const nextUid = user?._id || null;
+    if (prevUidRef.current && nextUid && prevUidRef.current !== nextUid) {
+      clearOfflineApiCache();
+    }
+    prevUidRef.current = nextUid;
+  }, [user?._id]);
 
   useEffect(() => {
     const checkSession = async () => {
@@ -65,6 +84,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       
       if (response.ok) {
         const data = await response.json();
+        await clearOfflineApiCache();
         const studentUser: User = { ...data.student, type: 'student' };
         setUser(studentUser);
         return studentUser;
@@ -79,6 +99,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       
       if (response.ok) {
         const data = await response.json();
+        await clearOfflineApiCache();
         const staffUser: User = { ...data.user, type: 'staff' };
         setUser(staffUser);
         return staffUser;
@@ -125,6 +146,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         ].forEach((k) => sessionStorage.removeItem(k));
       }
       await unsubscribeCurrentDevice();
+      await clearOfflineApiCache();
       await fetch('/api/auth/logout', { method: 'POST' });
     } catch (err) {
       console.error('Logout error:', err);

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { isOfflineNow, offlineWriteMsg } from '@/lib/offlineWriteGuard';
 import { Star, ExternalLink, MessageSquare, User, X, CheckCircle2, Loader2 } from 'lucide-react';
 import { useLanguage } from '@/context/LanguageContext';
 import SectionHeader from '@/components/home/SectionHeader';
@@ -106,6 +107,10 @@ export default function ReviewsSection({ initialReviews }: { initialReviews?: Te
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isOfflineNow()) {
+      setFormError(offlineWriteMsg(isGj));
+      return;
+    }
     if (!formName.trim() || !formMessage.trim()) return;
     if (submittingRef.current) return;
     submittingRef.current = true;

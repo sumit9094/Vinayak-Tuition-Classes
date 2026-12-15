@@ -1,12 +1,15 @@
 {
+  "id": "/",
   "name": "Vinayak Tuition Classes",
   "short_name": "Vinayak",
-  "description": "Premium Tuition Classes in Kalol, Gujarat",
+  "description": "Std. 1 to 12 English & Gujarati Medium Tuition Classes in Kalol, Gujarat",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#8B5CF6",
   "orientation": "portrait",
+  "lang": "en",
+  "background_color": "#F5F3FF",
+  "theme_color": "#8B5CF6",
   "gcm_sender_id": "103953800507",
   "icons": [
     {
@@ -20,6 +23,38 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Login",
+      "short_name": "Login",
+      "url": "/login-select",
+      "icons": [
+        {
+          "src": "/logo.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Apply Now",
+      "short_name": "Apply",
+      "url": "/#admission",
+      "icons": [
+        {
+          "src": "/logo.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

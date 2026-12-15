@@ -2,7 +2,13 @@ import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching';
 
 declare const self: any;
 
-const SW_CACHE_VERSION = 'vtc-sw-v4';
+const STATIC_CACHE = 'vtc-static-v2';
+const IMG_CACHE = 'vtc-img-v2';
+const PAGES_CACHE = 'vtc-pages-v2';
+const API_CACHE = 'vtc-api-v2';
+const ALLOWED_CACHES = [STATIC_CACHE, IMG_CACHE, PAGES_CACHE, API_CACHE];
+const PUBLIC_CACHEABLE_PAGES = ['/', '/gallery', '/login-select', '/offline'];
+
 const DEFAULT_VAPID_PUBLIC_KEY =
   'BMoGwGL1vbYPUVtZJuua1j0UISy8hFs3B_z24EFw16DBiUjeFFyGPyp77PyHAu9cDCJu2CADw7CmPdzmP-3yC1U';
 
@@ -17,9 +23,49 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return outputArray;
 }
 
-// Force activate service worker immediately on install
-self.addEventListener('install', () => {
+function isAllowedApiGet(pathname: string): boolean {
+  if (pathname === '/api/attendance') return true;
+  if (pathname === '/api/marks') return true;
+  if (pathname === '/api/students') return true;
+  if (
+    pathname.startsWith('/api/fees/') &&
+    !pathname.startsWith('/api/fees/receipt/') &&
+    !pathname.startsWith('/api/fees/claims') &&
+    !pathname.startsWith('/api/fees/notify-payment') &&
+    !pathname.startsWith('/api/fees/remind')
+  ) {
+    return true;
+  }
+  return false;
+}
+
+async function fetchWithTimeout(request: Request, timeoutMs: number): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(request, { signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function trimCache(cacheName: string, maxEntries: number) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  if (keys.length > maxEntries) {
+    const removeCount = keys.length - maxEntries;
+    for (let i = 0; i < removeCount; i += 1) {
+      await cache.delete(keys[i]);
+    }
+  }
+}
+
+// Force activate service worker immediately on install and precache /offline
+self.addEventListener('install', (event: any) => {
   self.skipWaiting();
+  event.waitUntil(
+    caches.open(PAGES_CACHE).then((cache) => cache.add('/offline').catch(() => {}))
+  );
 });
 
 self.addEventListener('activate', (event: any) => {
@@ -28,7 +74,7 @@ self.addEventListener('activate', (event: any) => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((k) => k.startsWith('vtc-sw-') && k !== SW_CACHE_VERSION)
+          .filter((k) => !ALLOWED_CACHES.includes(k) && !k.startsWith('workbox-precache'))
           .map((k) => caches.delete(k))
       );
       await self.clients.claim();
@@ -48,6 +94,120 @@ const safeManifest = (self.__WB_MANIFEST || []).filter((entry: any) => {
   );
 });
 precacheAndRoute(safeManifest);
+
+// Clear API cache on logout or user switch
+self.addEventListener('message', (event: any) => {
+  if (event?.data?.type === 'CLEAR_API_CACHE') {
+    event.waitUntil(caches.delete(API_CACHE));
+  }
+});
+
+// Read-only offline caching strategies
+self.addEventListener('fetch', (event: any) => {
+  const request: Request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // 1. /_next/static/* (hashed, immutable) -> cache-first
+  if (url.pathname.startsWith('/_next/static/')) {
+    event.respondWith(
+      caches.open(STATIC_CACHE).then(async (cache) => {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        const net = await fetch(request);
+        if (net && net.status === 200) {
+          cache.put(request, net.clone());
+        }
+        return net;
+      })
+    );
+    return;
+  }
+
+  // 2. Images and fonts under / and /_next/image -> stale-while-revalidate (max 60)
+  const isImageOrFont =
+    url.pathname.startsWith('/_next/image') ||
+    /\.(?:png|jpg|jpeg|svg|webp|ico|woff2?|ttf|otf)$/i.test(url.pathname);
+  if (isImageOrFont) {
+    event.respondWith(
+      caches.open(IMG_CACHE).then(async (cache) => {
+        const cached = await cache.match(request);
+        const networkPromise = fetch(request)
+          .then(async (net) => {
+            if (net && net.status === 200) {
+              await cache.put(request, net.clone());
+              await trimCache(IMG_CACHE, 60);
+            }
+            return net;
+          })
+          .catch(() => null);
+        return cached || (await networkPromise) || Response.error();
+      })
+    );
+    return;
+  }
+
+  // 3. API GET allowlist -> network-first (5s timeout), cache 200 JSON, X-Served-From: cache on fallback
+  if (url.pathname.startsWith('/api/')) {
+    if (!isAllowedApiGet(url.pathname)) return;
+    event.respondWith(
+      caches.open(API_CACHE).then(async (cache) => {
+        try {
+          const net = await fetchWithTimeout(request, 5000);
+          const ct = net.headers.get('content-type') || '';
+          if (net.status === 200 && ct.includes('application/json')) {
+            await cache.put(request, net.clone());
+          }
+          return net;
+        } catch {
+          const cached = await cache.match(request);
+          if (cached) {
+            const headers = new Headers(cached.headers);
+            headers.set('X-Served-From', 'cache');
+            return new Response(cached.body, {
+              status: cached.status,
+              statusText: cached.statusText,
+              headers,
+            });
+          }
+          return new Response(JSON.stringify({ error: 'Offline', offline: true }), {
+            status: 503,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+      })
+    );
+    return;
+  }
+
+  // 4. Navigation requests -> network-first (4s timeout), cache only public routes, fallback to /offline
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      caches.open(PAGES_CACHE).then(async (cache) => {
+        try {
+          const net = await fetchWithTimeout(request, 4000);
+          if (net && net.status === 200 && PUBLIC_CACHEABLE_PAGES.includes(url.pathname)) {
+            await cache.put(request, net.clone());
+          }
+          return net;
+        } catch {
+          const cached = await cache.match(request);
+          if (cached) return cached;
+          const offlinePage = await cache.match('/offline');
+          return (
+            offlinePage ||
+            new Response('Offline. Please reconnect.', {
+              status: 503,
+              headers: { 'Content-Type': 'text/plain' },
+            })
+          );
+        }
+      })
+    );
+  }
+});
 
 // Listen for push events
 self.addEventListener('push', (event: any) => {
@@ -130,18 +290,15 @@ self.addEventListener('notificationclick', (event: any) => {
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients: any[]) => {
-      // 1. If exact matching tab is open, focus it
       for (const client of windowClients) {
         if (client.url === urlToOpen && 'focus' in client) {
           return client.focus();
         }
       }
-      // 2. Handle "app already open" case: navigate existing open tab to new deep link & focus
       const openClient = windowClients.find((client: any) => 'navigate' in client && 'focus' in client);
       if (openClient) {
         return openClient.navigate(urlToOpen).then((c: any) => c?.focus() || openClient.focus());
       }
-      // 3. Fallback: Open a fresh window tab
       if (self.clients.openWindow) {
         return self.clients.openWindow(urlToOpen);
       }

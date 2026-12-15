@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
+import { isOfflineNow, offlineWriteMsg } from '@/lib/offlineWriteGuard';
 
 export type PushStatus = 'loading' | 'unsupported' | 'blocked' | 'off' | 'on';
 
@@ -341,6 +342,16 @@ export function usePushSubscription() {
   const enable = useCallback(async (): Promise<EnableFeedback> => {
     clearFeedback();
 
+    if (isOfflineNow()) {
+      const fb: EnableFeedback = {
+        ok: false,
+        en: offlineWriteMsg(false),
+        gj: offlineWriteMsg(true),
+      };
+      showFeedback(fb);
+      return fb;
+    }
+
     // Step 1: Browser support
     if (!isPushBrowserSupported()) {
       setStatus('unsupported');
@@ -485,6 +496,14 @@ export function usePushSubscription() {
 
   const disable = useCallback(async (): Promise<void> => {
     clearFeedback();
+    if (isOfflineNow()) {
+      showFeedback({
+        ok: false,
+        en: offlineWriteMsg(false),
+        gj: offlineWriteMsg(true),
+      });
+      return;
+    }
     setBusy(true);
     try {
       if (isPushBrowserSupported()) {

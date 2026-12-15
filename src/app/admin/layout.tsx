@@ -8,6 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useTheme } from '@/context/ThemeContext';
 import NotificationOptIn from '@/components/NotificationOptIn';
+import OfflineBanner from '@/components/ui/OfflineBanner';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { user, logout, isLoading } = useAuth();
@@ -102,6 +103,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </div>
       </header>
+      <OfflineBanner />
 
       {/* Main Content Area */}
       <main className="flex-grow flex flex-col">

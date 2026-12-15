@@ -7,6 +7,7 @@ import ReviewsSection from '@/components/sections/ReviewsSection';
 import AdmissionForm from '@/components/sections/AdmissionForm';
 import Contact from '@/components/sections/Contact';
 import BackToTop from '@/components/home/BackToTop';
+import OfflineBanner from '@/components/ui/OfflineBanner';
 import { connectDB } from '@/lib/mongodb';
 import Review from '@/models/Review';
 
@@ -44,6 +45,7 @@ export default async function Home() {
 
   return (
     <div className="app-bg flex flex-col overflow-x-hidden pb-24 lg:pb-0">
+      <OfflineBanner />
       <Hero />
       <WhyChooseUs />
       <About />

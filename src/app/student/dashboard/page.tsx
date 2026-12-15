@@ -6,6 +6,7 @@ import PushNotificationRow from '@/components/push/PushNotificationRow';
 import PushEnableBanner from '@/components/push/PushEnableBanner';
 import Link from 'next/link';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { isOfflineNow, offlineWriteMsg } from '@/lib/offlineWriteGuard';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { 
@@ -153,6 +154,10 @@ function StudentDashboardContent() {
 
   const handleDownloadReceipt = async (paymentId: string, monthYear: string) => {
     if (!paymentId) return;
+    if (isOfflineNow()) {
+      alert(offlineWriteMsg(language === 'GJ'));
+      return;
+    }
     setDownloadingReceiptId(paymentId);
     try {
       const res = await fetch(`/api/fees/receipt/${paymentId}`);
@@ -310,12 +315,26 @@ function StudentDashboardContent() {
           subjectCacheRef.current[selectedSubject] = { attendance: attList, marks: marksList };
           setAttendance(attList);
           setMarks(marksList);
+        } else if (attRes.status === 503 || marksRes.status === 503) {
+          if (attendance.length === 0 && marks.length === 0) {
+            setError(
+              language === 'GJ'
+                ? 'હજુ કોઈ સાચવેલો ડેટા નથી. એકવાર ઇન્ટરનેટ જોડો.'
+                : 'No saved data yet. Connect to the internet once.'
+            );
+          }
         } else {
           setError(language === 'GJ' ? 'પર્ફોર્મન્સ માહિતી મેળવવામાં નિષ્ફળ' : 'Failed to retrieve performance logs');
         }
       } catch (err) {
         console.error('Fetch student data error:', err);
-        setError(language === 'GJ' ? 'નેટવર્ક ભૂલ. ડેશબોર્ડ ડેટા લોડ કરવામાં નિષ્ફળ.' : 'Network error. Failed to load dashboard data.');
+        if (attendance.length === 0 && marks.length === 0) {
+          setError(
+            language === 'GJ'
+              ? 'હજુ કોઈ સાચવેલો ડેટા નથી. એકવાર ઇન્ટરનેટ જોડો.'
+              : 'No saved data yet. Connect to the internet once.'
+          );
+        }
       } finally {
         setLoading(false);
       }

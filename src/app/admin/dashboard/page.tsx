@@ -5,6 +5,7 @@ import PushNotificationRow from '@/components/push/PushNotificationRow';
 import PushEnableBanner from '@/components/push/PushEnableBanner';
 import Link from 'next/link';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { isOfflineNow, offlineWriteMsg } from '@/lib/offlineWriteGuard';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { 
@@ -631,6 +632,12 @@ function AdminDashboardContent() {
   };
 
   const handleSendPushReminder = async (student: any, breakdown: any[]) => {
+    if (isOfflineNow()) {
+      setToastState({ message: offlineWriteMsg(language === 'GJ'), type: 'error' });
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = setTimeout(() => setToastState(null), 3000);
+      return;
+    }
     try {
       const pendingItems = breakdown.filter((b: any) => !b.paid);
       const totalPending = pendingItems.reduce((sum: number, b: any) => sum + b.amount, 0);

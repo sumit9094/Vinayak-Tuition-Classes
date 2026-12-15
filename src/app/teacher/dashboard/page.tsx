@@ -5,6 +5,7 @@ import PushNotificationRow from '@/components/push/PushNotificationRow';
 import PushEnableBanner from '@/components/push/PushEnableBanner';
 import Link from 'next/link';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { isOfflineNow, offlineWriteMsg } from '@/lib/offlineWriteGuard';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { 
@@ -297,6 +298,10 @@ function TeacherDashboardContent() {
   const handleBulkAttendanceSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (students.length === 0) return;
+    if (isOfflineNow()) {
+      setErrorMsg(offlineWriteMsg(isGj));
+      return;
+    }
 
     setSaving(true);
     setErrorMsg(null);
@@ -340,6 +345,10 @@ function TeacherDashboardContent() {
   const handleBulkMarksSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (students.length === 0) return;
+    if (isOfflineNow()) {
+      setErrorMsg(offlineWriteMsg(isGj));
+      return;
+    }
 
     if (!testName.trim()) {
       setErrorMsg(isGj ? 'મહેરબાની કરીને ટેસ્ટ નામ દાખલ કરો' : 'Test Name is required');
