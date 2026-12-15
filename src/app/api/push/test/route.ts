@@ -23,8 +23,8 @@ const lastTestCallByUser = new Map<string, number>();
 export async function POST() {
   try {
     const session = await getSession();
-    if (!session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!session || session.role !== 'admin') {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
     const userType = session.type === 'student' ? 'student' : 'staff';
@@ -113,6 +113,10 @@ export async function POST() {
 
 export async function GET() {
   try {
+    const session = await getSession();
+    if (!session || session.role !== 'admin') {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+    }
     await connectDB();
     const subscriptions = await PushSubscription.find({});
     

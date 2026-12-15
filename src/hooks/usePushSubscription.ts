@@ -173,7 +173,7 @@ export function usePushSubscription() {
     if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
     feedbackTimerRef.current = setTimeout(() => {
       setFeedback(null);
-    }, 8000);
+    }, 6000);
   }, []);
 
   const clearFeedback = useCallback(() => {
@@ -483,21 +483,32 @@ export function usePushSubscription() {
     }
   }, [clearFeedback, showFeedback, refreshStatus, postSubscriptionToServer]);
 
-  const sendTest = useCallback(async () => {
-    const res = await fetch('/api/push/test', {
-      method: 'POST',
-      credentials: 'include',
-    });
-    const data = await res.json().catch(() => ({}));
-    return {
-      ok: res.ok && (data.sent ?? 0) > 0,
-      httpStatus: res.status,
-      subscriptions: Number(data.subscriptions ?? 0),
-      sent: Number(data.sent ?? 0),
-      failed: Number(data.failed ?? 0),
-      statuses: (data.statuses || {}) as Record<string, number>,
-    };
-  }, []);
+  const disable = useCallback(async (): Promise<void> => {
+    clearFeedback();
+    setBusy(true);
+    try {
+      if (isPushBrowserSupported()) {
+        const reg = await waitForServiceWorkerReady(3000);
+        const sub = reg ? await reg.pushManager.getSubscription() : null;
+        if (sub?.endpoint) {
+          await fetch('/api/push/unsubscribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ endpoint: sub.endpoint }),
+          }).catch(() => {});
+          await sub.unsubscribe().catch(() => {});
+        }
+      }
+      try {
+        localStorage.removeItem(SAVED_UID_KEY);
+      } catch {}
+      await refreshStatus();
+      window.dispatchEvent(new Event(PUSH_EVENT));
+    } finally {
+      setBusy(false);
+    }
+  }, [clearFeedback, refreshStatus]);
 
   useEffect(() => {
     refreshStatus();
@@ -532,7 +543,7 @@ export function usePushSubscription() {
     details,
     getStatus,
     enable,
+    disable,
     sync,
-    sendTest,
   };
 }
