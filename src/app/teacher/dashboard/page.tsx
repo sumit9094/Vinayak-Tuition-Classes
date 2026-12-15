@@ -429,13 +429,24 @@ function TeacherDashboardContent() {
       {/* Header Info */}
       <div className="flex items-center justify-between mb-4 gap-2 text-left">
         <div className="flex items-center gap-2.5 min-w-0">
-          <Link
-            href="/"
-            aria-label={isGj ? 'પાછળ' : 'Back'}
-            className="w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#8B5CF6] shadow-sm shrink-0"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </Link>
+          {activeTab === 'home' ? (
+            <Link
+              href="/"
+              aria-label={isGj ? 'પાછળ' : 'Back'}
+              className="w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#8B5CF6] shadow-sm shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => handleTabChange('home')}
+              aria-label={isGj ? 'પાછળ' : 'Back'}
+              className="w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#8B5CF6] shadow-sm shrink-0 cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+          )}
           <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-white truncate">
             {isGj ? `નમસ્તે, ${user?.name}` : `Hello, ${user?.name}`}
             {(activeSubject || user?.subject) && (

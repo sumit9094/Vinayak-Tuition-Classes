@@ -403,13 +403,24 @@ function StudentDashboardContent() {
       {/* Compact Header */}
       <div className="mb-3 space-y-1">
         <div className="flex items-center gap-2.5">
-          <Link
-            href="/"
-            aria-label={isGj ? 'પાછળ' : 'Back'}
-            className="w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#8B5CF6] shadow-sm shrink-0"
-          >
-            <ArrowLeft className="w-4 h-4" />
-          </Link>
+          {activeTab === 'home' ? (
+            <Link
+              href="/"
+              aria-label={isGj ? 'પાછળ' : 'Back'}
+              className="w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#8B5CF6] shadow-sm shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => handleTabChange('home')}
+              aria-label={isGj ? 'પાછળ' : 'Back'}
+              className="w-9 h-9 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-[#8B5CF6] shadow-sm shrink-0 cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+          )}
           <h1 className="text-lg font-black text-slate-900 dark:text-white tracking-tight truncate">
             {isGj ? `નમસ્તે, ${firstName}` : `Hi, ${firstName}`}
           </h1>
