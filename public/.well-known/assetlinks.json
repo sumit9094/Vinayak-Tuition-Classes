@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.vinayaktuition.app",
+      "sha256_cert_fingerprints": [
+        "4D:43:59:DC:84:C9:32:2C:49:52:09:1B:7E:43:A0:92:01:92:C1:10:E5:96:3F:F9:3B:EC:46:91:B8:05:C5:3A"
+      ]
+    }
+  }
+]

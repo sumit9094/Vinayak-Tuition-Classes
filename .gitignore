@@ -26,8 +26,22 @@ yarn-error.log*
 # vercel
 .vercel
 
+# Android signing & build artifacts
+*.keystore
+*.jks
+signing-key-info.txt
+*.apk
+*.aab
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
 
 .vercel
+
+# Android signing & build artifacts
+*.keystore
+*.jks
+signing-key-info.txt
+*.apk
+*.aab
